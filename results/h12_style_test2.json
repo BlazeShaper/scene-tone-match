@@ -1,0 +1,48 @@
+{
+ "model": "kosullu_l3000_w3.0",
+ "genel": {
+  "ort": 0.9178,
+  "tam": 0.6722,
+  "ayar": {
+   "theme": 0.972,
+   "shade": 0.972,
+   "design": 0.861,
+   "fog": 0.872,
+   "grade": 0.911
+  }
+ },
+ "Liman": {
+  "ort": 0.9467,
+  "tam": 0.75,
+  "ayar": {
+   "theme": 0.983,
+   "shade": 1.0,
+   "design": 0.883,
+   "fog": 0.933,
+   "grade": 0.933
+  }
+ },
+ "Karlı geçit": {
+  "ort": 0.95,
+  "tam": 0.7833,
+  "ayar": {
+   "theme": 0.95,
+   "shade": 1.0,
+   "design": 0.95,
+   "fog": 0.933,
+   "grade": 0.917
+  }
+ },
+ "Maden": {
+  "ort": 0.8567,
+  "tam": 0.4833,
+  "ayar": {
+   "theme": 0.983,
+   "shade": 0.917,
+   "design": 0.75,
+   "fog": 0.75,
+   "grade": 0.883
+  }
+ },
+ "kabul": true
+}

@@ -3,6 +3,7 @@
 python -m scene_tone_match tone FRAME
 python -m scene_tone_match recommend REFERENCE CURRENT
 python -m scene_tone_match segment FRAME --out masks.png
+python -m scene_tone_match style REFERENCE
 """
 import argparse
 import json
@@ -22,10 +23,16 @@ def main():
     t = sub.add_parser("tone"); t.add_argument("frame")
     r = sub.add_parser("recommend"); r.add_argument("reference"); r.add_argument("current")
     s = sub.add_parser("segment"); s.add_argument("frame"); s.add_argument("--out", default="masks.png")
+    st = sub.add_parser("style"); st.add_argument("reference")
     a = p.parse_args()
     m = SceneToneMatch(dino=a.dino, device=a.device)
     if a.cmd == "tone":
         print(json.dumps(dict(tone=round(m.tone(a.frame), 3))))
+    elif a.cmd == "style":
+        from .style import StyleReader
+        r = StyleReader(base=m).read(a.reference)
+        r["godot_job"] = StyleReader.godot_job(r["levels"])
+        print(json.dumps(r, indent=1))
     elif a.cmd == "recommend":
         print(json.dumps(m.recommend(a.reference, a.current), indent=1))
     else:

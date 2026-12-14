@@ -1,0 +1,74 @@
+[
+ {
+  "reference": "A",
+  "truth": {
+   "theme": "neon night",
+   "shading": "ink outline",
+   "design": "rounded toy",
+   "fog": "clear",
+   "tone": "neutral"
+  },
+  "read": {
+   "theme": "neon night",
+   "shading": "ink outline",
+   "design": "classic",
+   "fog": "clear",
+   "tone": "neutral"
+  },
+  "correct": 4
+ },
+ {
+  "reference": "B",
+  "truth": {
+   "theme": "pastel",
+   "shading": "cel",
+   "design": "rounded toy",
+   "fog": "dense",
+   "tone": "neutral"
+  },
+  "read": {
+   "theme": "pastel",
+   "shading": "cel",
+   "design": "rounded toy",
+   "fog": "dense",
+   "tone": "neutral"
+  },
+  "correct": 5
+ },
+ {
+  "reference": "C",
+  "truth": {
+   "theme": "noir",
+   "shading": "ink outline",
+   "design": "wonky handmade",
+   "fog": "dense",
+   "tone": "neutral"
+  },
+  "read": {
+   "theme": "noir",
+   "shading": "ink outline",
+   "design": "rounded toy",
+   "fog": "dense",
+   "tone": "neutral"
+  },
+  "correct": 4
+ },
+ {
+  "reference": "D",
+  "truth": {
+   "theme": "sunset",
+   "shading": "smooth",
+   "design": "wonky handmade",
+   "fog": "normal",
+   "tone": "warm"
+  },
+  "read": {
+   "theme": "sunset",
+   "shading": "smooth",
+   "design": "wonky handmade",
+   "fog": "dense",
+   "tone": "warm"
+  },
+  "correct": 4
+ }
+]

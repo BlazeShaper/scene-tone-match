@@ -39,5 +39,38 @@
   "near (<6 m)",
   "mid (6-13 m)",
   "far (>13 m)"
- ]
+ ],
+ "style": {
+  "file": "style_head.npz",
+  "settings": {
+   "theme": [
+    "natural",
+    "neon night",
+    "pastel",
+    "noir",
+    "sunset"
+   ],
+   "shading": [
+    "smooth",
+    "cel",
+    "ink outline"
+   ],
+   "design": [
+    "classic",
+    "wonky handmade",
+    "rounded toy"
+   ],
+   "fog": [
+    "clear",
+    "normal",
+    "dense"
+   ],
+   "tone": [
+    "cold",
+    "neutral",
+    "warm"
+   ]
+  },
+  "classifier": "theme-conditional ridge, lambda 3000, colour weight 3, mirror averaging"
+ }
 }

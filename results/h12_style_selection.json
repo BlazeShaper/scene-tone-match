@@ -1,0 +1,199 @@
+{
+ "secilen": {
+  "aday": "kosullu_l3000_w3.0",
+  "ort": 0.9104,
+  "tam": 0.6188,
+  "ayar": {
+   "theme": 0.979,
+   "shade": 0.971,
+   "design": 0.931,
+   "fog": 0.841,
+   "grade": 0.83
+  },
+  "sn": 551
+ },
+ "hepsi": [
+  {
+   "aday": "ridge_l300_w1.0",
+   "ort": 0.8804,
+   "tam": 0.5111,
+   "ayar": {
+    "theme": 0.978,
+    "shade": 0.973,
+    "design": 0.917,
+    "fog": 0.761,
+    "grade": 0.773
+   },
+   "sn": 57
+  },
+  {
+   "aday": "ridge_l300_w3.0",
+   "ort": 0.8828,
+   "tam": 0.5153,
+   "ayar": {
+    "theme": 0.981,
+    "shade": 0.975,
+    "design": 0.917,
+    "fog": 0.765,
+    "grade": 0.776
+   },
+   "sn": 94
+  },
+  {
+   "aday": "ridge_l1000_w1.0",
+   "ort": 0.8871,
+   "tam": 0.5382,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 0.974,
+    "design": 0.924,
+    "fog": 0.78,
+    "grade": 0.783
+   },
+   "sn": 142
+  },
+  {
+   "aday": "ridge_l1000_w3.0",
+   "ort": 0.8907,
+   "tam": 0.55,
+   "ayar": {
+    "theme": 0.978,
+    "shade": 0.976,
+    "design": 0.922,
+    "fog": 0.786,
+    "grade": 0.791
+   },
+   "sn": 137
+  },
+  {
+   "aday": "ridge_l3000_w1.0",
+   "ort": 0.8899,
+   "tam": 0.5431,
+   "ayar": {
+    "theme": 0.974,
+    "shade": 0.97,
+    "design": 0.93,
+    "fog": 0.79,
+    "grade": 0.785
+   },
+   "sn": 77
+  },
+  {
+   "aday": "ridge_l3000_w3.0",
+   "ort": 0.8967,
+   "tam": 0.566,
+   "ayar": {
+    "theme": 0.979,
+    "shade": 0.974,
+    "design": 0.929,
+    "fog": 0.803,
+    "grade": 0.798
+   },
+   "sn": 65
+  },
+  {
+   "aday": "kosullu_l1000_w1.0",
+   "ort": 0.9012,
+   "tam": 0.5819,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 0.971,
+    "design": 0.924,
+    "fog": 0.826,
+    "grade": 0.81
+   },
+   "sn": 478
+  },
+  {
+   "aday": "kosullu_l1000_w3.0",
+   "ort": 0.9075,
+   "tam": 0.6097,
+   "ayar": {
+    "theme": 0.978,
+    "shade": 0.976,
+    "design": 0.925,
+    "fog": 0.831,
+    "grade": 0.827
+   },
+   "sn": 522
+  },
+  {
+   "aday": "kosullu_l3000_w1.0",
+   "ort": 0.8992,
+   "tam": 0.5799,
+   "ayar": {
+    "theme": 0.974,
+    "shade": 0.965,
+    "design": 0.93,
+    "fog": 0.822,
+    "grade": 0.805
+   },
+   "sn": 475
+  },
+  {
+   "aday": "kosullu_l3000_w3.0",
+   "ort": 0.9104,
+   "tam": 0.6188,
+   "ayar": {
+    "theme": 0.979,
+    "shade": 0.971,
+    "design": 0.931,
+    "fog": 0.841,
+    "grade": 0.83
+   },
+   "sn": 551
+  },
+  {
+   "aday": "mlp_h256_d0.3",
+   "ort": 0.8912,
+   "tam": 0.55,
+   "ayar": {
+    "theme": 0.98,
+    "shade": 0.958,
+    "design": 0.926,
+    "fog": 0.807,
+    "grade": 0.785
+   },
+   "sn": 559
+  },
+  {
+   "aday": "mlp_h256_d0.5",
+   "ort": 0.8967,
+   "tam": 0.566,
+   "ayar": {
+    "theme": 0.978,
+    "shade": 0.967,
+    "design": 0.928,
+    "fog": 0.806,
+    "grade": 0.804
+   },
+   "sn": 75
+  },
+  {
+   "aday": "mlp_h512_d0.3",
+   "ort": 0.8865,
+   "tam": 0.5389,
+   "ayar": {
+    "theme": 0.98,
+    "shade": 0.947,
+    "design": 0.925,
+    "fog": 0.805,
+    "grade": 0.776
+   },
+   "sn": 72
+  },
+  {
+   "aday": "mlp_h512_d0.5",
+   "ort": 0.8908,
+   "tam": 0.5507,
+   "ayar": {
+    "theme": 0.98,
+    "shade": 0.957,
+    "design": 0.927,
+    "fog": 0.808,
+    "grade": 0.782
+   },
+   "sn": 71
+  }
+ ]
+}

@@ -9,5 +9,6 @@ These are the original experiment scripts, kept as they were run. They are a rec
 | 3 | `h9.py` | Palette variation and fog-band features |
 | 4 | `h10.py`, `jit.py`, `cv.py`, `cv2.py`, `nonlin.py`, `haze.py`, `haze2.py`, `secim.py`, `final.py` | New worlds, material jitter, cross validation, rejected approaches, final test |
 | 5 | `h11.py` | Convolutional context head, out-of-fold bands, tone cross validation, lock, test, scoring |
+| 6 | `stage6_style/` | Art settings in the Godot world, style dataset, style reader (`h12.py` version 1, `h12b.py` version 2), showcase and export |
 
 Typical order for stage 5: `dino`, `baslik` (heads), `ton_oz` (tone features), `ton_cv`, `kilit` (lock), `test`, `puan` (score).

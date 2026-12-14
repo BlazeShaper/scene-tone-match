@@ -1,0 +1,47 @@
+{
+ "genel": {
+  "ort": 0.8533,
+  "tam": 0.4556,
+  "ayar": {
+   "theme": 0.911,
+   "shade": 0.944,
+   "design": 0.822,
+   "fog": 0.833,
+   "grade": 0.756
+  }
+ },
+ "Liman": {
+  "ort": 0.8733,
+  "tam": 0.4667,
+  "ayar": {
+   "theme": 0.867,
+   "shade": 0.967,
+   "design": 0.867,
+   "fog": 0.867,
+   "grade": 0.8
+  }
+ },
+ "Karlı geçit": {
+  "ort": 0.88,
+  "tam": 0.5333,
+  "ayar": {
+   "theme": 0.933,
+   "shade": 1.0,
+   "design": 0.8,
+   "fog": 0.9,
+   "grade": 0.767
+  }
+ },
+ "Maden": {
+  "ort": 0.8067,
+  "tam": 0.3667,
+  "ayar": {
+   "theme": 0.933,
+   "shade": 0.867,
+   "design": 0.8,
+   "fog": 0.733,
+   "grade": 0.7
+  }
+ },
+ "kabul": false
+}

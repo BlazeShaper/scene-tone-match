@@ -1,4 +1,5 @@
 from .model import SceneToneMatch, load_frame
+from .style import StyleReader, SETTINGS
 
-__all__ = ["SceneToneMatch", "load_frame"]
-__version__ = "0.1.0"
+__all__ = ["SceneToneMatch", "StyleReader", "SETTINGS", "load_frame"]
+__version__ = "0.2.0"

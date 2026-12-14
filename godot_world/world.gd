@@ -14,6 +14,31 @@ var palette=Vector3.ONE
 var jitter_seed=0
 var jitter_amt=0.0
 var base={}
+var design=0
+var outline:ShaderMaterial
+const THEMES=[
+    {},
+    {"duo":.85,"duo_dark":Vector3(.02,.35,.75),"duo_light":Vector3(1.,.15,.75),"sat":1.4,"contrast":1.25,"ambient":.2,"lw":.9,"atm_cold":Vector3(.09,.02,.18),"atm_warm":Vector3(.18,.03,.2),"glow_color":Vector3(.3,1.,.95)},
+    {"mult":Vector3(1.05,.98,1.06),"sat":.5,"contrast":.78,"lift":.3,"lift_color":Vector3(1.,.92,.96),"atm_cold":Vector3(.82,.83,.93),"atm_warm":Vector3(.95,.84,.86),"glow_color":Vector3(1.,.97,.85)},
+    {"sat":0.,"contrast":1.6,"ambient":.34,"lw":.85,"lift":.04,"atm_cold":Vector3(.2,.2,.21),"atm_warm":Vector3(.26,.25,.24),"glow_color":Vector3(1.,1.,1.)},
+    {"mult":Vector3(1.18,.78,.56),"sat":1.4,"contrast":1.15,"atm_cold":Vector3(.72,.32,.3),"atm_warm":Vector3(.95,.5,.28),"glow_color":Vector3(1.,.9,.45)},
+]
+const DEFAULTS={"lw":.62,"duo":0.,"duo_dark":Vector3.ZERO,"duo_light":Vector3.ONE,"steps":0,"ambient":.39,"mult":Vector3.ONE,"sat":1.,"contrast":1.,"lift":0.,"lift_color":Vector3.ONE,
+    "atm_cold":Vector3(.16,.223,.31),"atm_warm":Vector3(.73,.55,.34),"fog_k":.022,"glow_color":Vector3(-1.,-1.,-1.)}
+const SHADES=[{"steps":0,"width":0.},{"steps":2,"width":0.,"cel":true},{"steps":2,"width":.075,"cel":true}]
+const FOGS=[.0,.022,.11]
+func set_style(t:int,sh:int,f:int):
+    var u=DEFAULTS.duplicate()
+    for k in THEMES[t]:u[k]=THEMES[t][k]
+    u["steps"]=SHADES[sh]["steps"]
+    if SHADES[sh].get("cel",false):
+        u["ambient"]=u["ambient"]*.6
+        u["lw"]=u["lw"]*1.5
+        u["sat"]=u["sat"]*1.2
+    u["fog_k"]=FOGS[f]
+    for m in mats.values():
+        for k in u:m.set_shader_parameter(k,u[k])
+    outline.set_shader_parameter("width",SHADES[sh]["width"])
 
 func mat(color:String,role:int,lit:bool):
     var tag=color+str(role)+str(lit)
@@ -24,24 +49,38 @@ func mat(color:String,role:int,lit:bool):
     base[tag]=[Color(color),lit]
     m.set_shader_parameter("kind",role)
     m.set_shader_parameter("luminous",lit)
+    if not lit:m.next_pass=outline
     mats[tag]=m
     return m
 
+var wob=RandomNumberGenerator.new()
 func put(mesh:Mesh,p:Vector3,c:String,k:int,lit=false):
     var obj=MeshInstance3D.new()
     obj.mesh=mesh
     obj.position=p
+    if design==1 and k!=0:
+        obj.rotation=Vector3(wob.randf_range(-.2,.2),wob.randf_range(-.35,.35),wob.randf_range(-.2,.2))
+        obj.scale=Vector3(wob.randf_range(.85,1.2),wob.randf_range(.8,1.35),wob.randf_range(.85,1.2))
     obj.material_override=mat(c,k,lit)
     stage.add_child(obj)
     return obj
 
 func box(x,y,z,w,h,d,c,k=1,lit=false):
+    if design==2 and k!=0 and max(w,max(h,d))<6.:
+        var s=SphereMesh.new()
+        s.radius=.5
+        s.height=1.
+        s.radial_segments=24
+        s.rings=12
+        var o=put(s,Vector3(x,y,z),c,k,lit)
+        o.scale=Vector3(w,h,d)*1.12
+        return o
     var b=BoxMesh.new()
     b.size=Vector3(w,h,d)
     return put(b,Vector3(x,y,z),c,k,lit)
 func cone(x,y,z,r,h,t,c,k=1,lit=false,sides=12):
     var b=CylinderMesh.new()
-    b.radial_segments=sides
+    b.radial_segments=[sides,5,32][design]
     b.rings=1
     b.bottom_radius=r
     b.top_radius=t
@@ -51,8 +90,8 @@ func orb(x,y,z,r,c,k=2,lit=false):
     var b=SphereMesh.new()
     b.radius=r
     b.height=2*r
-    b.radial_segments=12
-    b.rings=6
+    b.radial_segments=[12,5,32][design]
+    b.rings=[6,2,16][design]
     return put(b,Vector3(x,y,z),c,k,lit)
 func rand(a,b):return rng.randf_range(a,b)
 func barrel(x,z):
@@ -337,6 +376,7 @@ func build(i:int):
     box(0,20,-48,180,110,1,"6e86a2")
     for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
     rng.seed=86650+i*137
+    wob.seed=4242+i
     stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37"][i]
     wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826"][i]
     trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44"][i]
@@ -368,12 +408,15 @@ func save_frame(dest:String,layer:int,tint:float):
         m.set_shader_parameter("mode",layer)
         m.set_shader_parameter("grade",tint)
         m.set_shader_parameter("palette",palette)
+    outline.set_shader_parameter("mode",layer)
     await get_tree().process_frame
     await RenderingServer.frame_post_draw
     var pic=get_viewport().get_texture().get_image()
     if pic.save_png(dest)!=OK:get_tree().quit(4)
 func _ready():
     shader=load("res://world.gdshader")
+    outline=ShaderMaterial.new()
+    outline.shader=load("res://outline.gdshader")
     cam=Camera3D.new()
     add_child(cam)
     cam.current=true
@@ -385,12 +428,13 @@ func _ready():
     var args=OS.get_cmdline_user_args()
     var folder=args[0]
     var jobs=JSON.parse_string(FileAccess.get_file_as_string(args[1]))
-    var built=-1
+    var built=""
     for j in jobs:
         var w=int(j["world"])
-        if w!=built:
+        design=int(j.get("design",0))
+        if str(w)+"_"+str(design)!=built:
             build(w)
-            built=w
+            built=str(w)+"_"+str(design)
         var cfg=RandomNumberGenerator.new()
         cfg.seed=4375+w*121+int(j["pose"])
         var z=cfg.randf_range(-3.7,6.4)
@@ -402,8 +446,10 @@ func _ready():
         jitter_seed=int(j.get("jseed",0))
         jitter_amt=float(j.get("jamt",0.0))
         apply_jitter()
+        set_style(int(j.get("theme",0)),int(j.get("shade",0)),int(j.get("fog",1)))
         var stem=folder.path_join(str(j["name"]))
         await save_frame(stem+"_img.png",0,float(j["grade"]))
+        if not j.get("masks",true):continue
         await save_frame(stem+"_class.png",1,0.)
         await save_frame(stem+"_range.png",2,0.)
         await save_frame(stem+"_keep.png",3,0.)
