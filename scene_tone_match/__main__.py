@@ -1,0 +1,41 @@
+"""Command line.
+
+python -m scene_tone_match tone FRAME
+python -m scene_tone_match recommend REFERENCE CURRENT
+python -m scene_tone_match segment FRAME --out masks.png
+"""
+import argparse
+import json
+import numpy as np
+from PIL import Image
+from .model import SceneToneMatch
+
+CLASS_COLORS = np.array([[201, 162, 92], [222, 92, 70], [86, 120, 190]], "u1")
+DEPTH_COLORS = np.array([[245, 245, 245], [150, 150, 150], [50, 50, 50]], "u1")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="scene_tone_match")
+    p.add_argument("--dino", help="local path or hub id of DINOv2-small")
+    p.add_argument("--device")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    t = sub.add_parser("tone"); t.add_argument("frame")
+    r = sub.add_parser("recommend"); r.add_argument("reference"); r.add_argument("current")
+    s = sub.add_parser("segment"); s.add_argument("frame"); s.add_argument("--out", default="masks.png")
+    a = p.parse_args()
+    m = SceneToneMatch(dino=a.dino, device=a.device)
+    if a.cmd == "tone":
+        print(json.dumps(dict(tone=round(m.tone(a.frame), 3))))
+    elif a.cmd == "recommend":
+        print(json.dumps(m.recommend(a.reference, a.current), indent=1))
+    else:
+        seg = m.segment(a.frame)
+        left = Image.fromarray(CLASS_COLORS[seg["classes"]]).resize((480, 300), Image.Resampling.NEAREST)
+        right = Image.fromarray(DEPTH_COLORS[seg["depth"]]).resize((480, 300), Image.Resampling.NEAREST)
+        out = Image.new("RGB", (960, 300)); out.paste(left, (0, 0)); out.paste(right, (480, 0)); out.save(a.out)
+        print(json.dumps(dict(saved=a.out, class_share=np.bincount(seg["classes"].ravel(), minlength=3).tolist(),
+                              depth_share=np.bincount(seg["depth"].ravel(), minlength=3).tolist())))
+
+
+if __name__ == "__main__":
+    main()

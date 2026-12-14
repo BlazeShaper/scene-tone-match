@@ -1,0 +1,193 @@
+"""scene-tone-match: fog-aware scene tone estimation and safe step-wise tone correction.
+
+Pipeline
+1. DINOv2-small patch features (layers 5, 9, 12) on a 30 x 48 grid plus simple tile statistics.
+2. A small convolutional head predicts, per tile, the surface class (ground / prop / structure)
+   and the depth band (near / mid / far).
+3. Tone features: global log colour ratios plus colour ratios inside each depth band
+   (far tiles carry the fog colour, which depends on the scene tone but not on the material palette).
+4. A ridge regressor maps the features to a tone value (-1 cold blue, 0 neutral, +1 warm amber).
+5. A conservative controller compares a reference frame with the current frame and takes at most
+   two single-level steps, reverting if the distance to the reference does not shrink.
+"""
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+WEIGHTS = ROOT / "weights"
+FRAME = (960, 600)
+MEAN = np.array([.485, .456, .406], "f4")
+STD = np.array([.229, .224, .225], "f4")
+LUMA = np.array([.213, .715, .072], "f4")
+
+
+def load_frame(path_or_image) -> Image.Image:
+    """Open an image and bring it to the 960 x 600 frame the models were trained on."""
+    im = path_or_image if isinstance(path_or_image, Image.Image) else Image.open(path_or_image)
+    im = ImageOps.exif_transpose(im).convert("RGB")
+    if im.size != FRAME:
+        im = im.resize(FRAME, Image.Resampling.LANCZOS)
+    return im
+
+
+def _head_module():
+    import torch.nn as nn
+
+    class Head(nn.Module):
+        def __init__(self, cin=1167, hidden=256, context=True):
+            super().__init__()
+            self.context = context
+            self.a = nn.Sequential(nn.Conv2d(cin, hidden, 1), nn.GELU(), nn.Dropout2d(.1))
+            if context:
+                self.b1 = nn.Sequential(nn.Conv2d(hidden, hidden, 3, padding=1), nn.GELU())
+                self.b2 = nn.Sequential(nn.Conv2d(hidden, hidden, 3, padding=2, dilation=2), nn.GELU())
+            else:
+                self.b1 = nn.Sequential(nn.Conv2d(hidden, hidden, 1), nn.GELU())
+            self.o = nn.Conv2d(hidden, 6, 1)
+
+        def forward(self, x):
+            x = self.a(x)
+            x = x + self.b1(x)
+            if self.context:
+                x = x + self.b2(x)
+            return self.o(x)
+
+    return Head
+
+
+class SceneToneMatch:
+    def __init__(self, weights: str | Path = WEIGHTS, dino: str | None = None, device: str | None = None):
+        import torch
+        from safetensors.torch import load_file
+        from transformers import AutoModel
+
+        self.torch = torch
+        w = Path(weights)
+        self.cfg = json.loads((w / "config.json").read_text())
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.dino = AutoModel.from_pretrained(dino or self.cfg["dino_model"], attn_implementation="eager").eval().to(self.device)
+        hc = self.cfg["head"]
+        self.head = _head_module()(hc["in_channels"], hc["hidden"], hc["context"])
+        self.head.load_state_dict(load_file(str(w / "head.safetensors")))
+        self.head.eval().to(self.device)
+        n = np.load(w / "head_norm.npz")
+        self.mu, self.sd = n["mu"], n["sd"]
+        t = np.load(w / "tone.npz")
+        self.tone_w = {k: t[k].astype("f8") for k in t.files}
+
+    # ---------- features
+    def _dino(self, im: Image.Image) -> np.ndarray:
+        torch = self.torch
+        a = (np.asarray(im.resize(tuple(self.cfg["dino_input"]), Image.Resampling.BICUBIC), "f4") / 255. - MEAN) / STD
+        x = torch.from_numpy(a[None]).permute(0, 3, 1, 2).contiguous().to(self.device)
+        with torch.inference_mode():
+            hs = self.dino(pixel_values=x, output_hidden_states=True).hidden_states
+            f = torch.cat([hs[i][:, 1:] for i in self.cfg["dino_layers"]], dim=2)
+        return f[0].float().cpu().numpy().astype("f2").astype("f4")      # (1440, 1152)
+
+    @staticmethod
+    def _tile_stats(im: Image.Image) -> np.ndarray:
+        a = np.asarray(im.resize(FRAME, Image.Resampling.LANCZOS), "f4") / 255.
+        t = a.reshape(30, 20, 48, 20, 3)
+        mean = t.mean((1, 3))
+        std = np.sqrt(np.maximum(0, (t ** 2).mean((1, 3)) - mean ** 2))
+        y, x = np.mgrid[-1:1:30j, -1:1:48j].astype("f4")
+        g = mean @ LUMA
+        dx, dy = np.gradient(g)
+        return np.dstack([mean, std, y, x, np.abs(x), x ** 2, y ** 2, x * y, abs(dx), abs(dy), g]).reshape(1440, -1)
+
+    def segment(self, image) -> dict:
+        """Per-tile surface class and depth band on the 30 x 48 grid."""
+        torch = self.torch
+        im = load_frame(image)
+        z = np.concatenate([self._dino(im), self._tile_stats(im)], 1)
+        z = (z - self.mu) / self.sd
+        x = torch.from_numpy(z.reshape(1, 30, 48, -1).transpose(0, 3, 1, 2).copy()).to(self.device)
+        with torch.inference_mode():
+            out = self.head(x)[0].float().cpu().numpy()
+        return dict(classes=out[:3].argmax(0), depth=out[3:].argmax(0), logits=out)
+
+    @staticmethod
+    def _tiles(a):
+        lum = a @ LUMA
+        ok = (lum > .03) & (lum < .85) & ~((a[..., 0] > .9) & (a[..., 1] > .7))
+        n = ok.reshape(30, 20, 48, 20).sum((1, 3))
+        s = (a * ok[..., None]).reshape(30, 20, 48, 20, 3).sum((1, 3))
+        return (s / np.maximum(n, 1)[..., None]).reshape(1440, 3), (n >= 40).reshape(1440)
+
+    @staticmethod
+    def _global(a, e=.02):
+        lum = a @ LUMA
+        ok = (lum > .03) & (lum < .85) & ~((a[..., 0] > .9) & (a[..., 1] > .7))
+        r, g, b = [a[..., i][ok] + e for i in range(3)]
+        l = lum[ok]
+        rows = []
+        for q in (np.log(r / b), np.log(g / b), np.log(r / g)):
+            rows += [q.mean(), *np.percentile(q, [10, 25, 50, 75, 90])]
+            for lo, hi in ((0, .25), (.25, .5), (.5, 1)):
+                k = (l >= lo) & (l < hi)
+                rows.append(q[k].mean() if k.sum() > 20 else q.mean())
+        return np.array(rows, "f4")
+
+    def _bands(self, a, band, e=.02):
+        m, v = self._tiles(a)
+        q = np.column_stack([np.log((m[:, 0] + e) / (m[:, 2] + e)), np.log((m[:, 1] + e) / (m[:, 2] + e)),
+                             np.log((m[:, 0] + e) / (m[:, 1] + e)), m @ LUMA])
+        allm = q[v].mean(0) if v.any() else np.zeros(4, "f4")
+        per = [q[v & (band == b)].mean(0) if (v & (band == b)).sum() >= 3 else allm for b in range(3)]
+        frac = [float((v & (band == b)).mean()) for b in range(3)]
+        return np.concatenate([*per, per[2] - per[0], per[1] - per[0], frac]).astype("f4")
+
+    def tone(self, image, depth: np.ndarray | None = None) -> float:
+        """Tone value: about -1 cold blue, 0 neutral, +1 warm amber."""
+        im = load_frame(image)
+        band = (self.segment(im)["depth"] if depth is None else depth).reshape(1440)
+        a = np.asarray(im, "f4") / 255.
+        x = np.concatenate([self._global(a), self._bands(a, band)]).astype("f8")
+        w = self.tone_w
+        return float(((x - w["mu"]) / w["sd"]) @ w["w"] + w["b"])
+
+    # ---------- decisions
+    def recommend(self, reference, current) -> dict:
+        """One-shot advice. Reference should come from the same game world as the current frame."""
+        ref, cur = self.tone(reference), self.tone(current)
+        d = ref - cur
+        tau = self.cfg["tone"]["tau"]
+        step = 0 if abs(d) < tau else (1 if d > 0 else -1)
+        return dict(reference=round(ref, 3), current=round(cur, 3), difference=round(d, 3),
+                    step=step, action={0: "keep", 1: "one step warmer", -1: "one step cooler"}[step])
+
+    def correct(self, reference, render, start: int, levels=(0, 1, 2), preserved=None) -> dict:
+        """Closed-loop correction.
+
+        render(level) -> image of the same camera and geometry at a tone level (levels ordered cold to warm).
+        preserved(level) -> optional bool check that lights and geometry are untouched.
+        Takes at most `max_steps` single-level steps. A step is kept only if the tone distance to the
+        reference shrinks and `preserved` passes; otherwise everything is reverted to `start`.
+        """
+        tau = self.cfg["tone"]["tau"]
+        ref = self.tone(reference)
+        cache = {}
+
+        def est(level):
+            if level not in cache:
+                cache[level] = self.tone(render(level))
+            return cache[level]
+
+        g, steps = start, []
+        for _ in range(self.cfg["tone"]["max_steps"]):
+            d = ref - est(g)
+            if abs(d) < tau:
+                break
+            s = 1 if d > 0 else -1
+            if g + s not in levels:
+                return dict(level=start, steps=[], status="stop: boundary", reference=round(ref, 3))
+            if (preserved is not None and not preserved(g + s)) or abs(ref - est(g + s)) >= abs(d):
+                return dict(level=start, steps=[], status="reverted", reference=round(ref, 3))
+            steps.append(s)
+            g += s
+        return dict(level=g, steps=steps, status="done", reference=round(ref, 3),
+                    estimates={k: round(v, 3) for k, v in cache.items()})

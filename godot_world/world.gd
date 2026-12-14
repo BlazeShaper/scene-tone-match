@@ -1,0 +1,411 @@
+extends Node3D
+var rng = RandomNumberGenerator.new()
+var cam:Camera3D
+var stage:Node3D
+var shader:Shader
+var mats={}
+var theme=0
+var stone:String
+var wood:String
+var trim:String
+var metal="354153"
+var glow="ffcb77"
+var palette=Vector3.ONE
+var jitter_seed=0
+var jitter_amt=0.0
+var base={}
+
+func mat(color:String,role:int,lit:bool):
+    var tag=color+str(role)+str(lit)
+    if mats.has(tag):return mats[tag]
+    var m=ShaderMaterial.new()
+    m.shader=shader
+    m.set_shader_parameter("pigment",Color(color))
+    base[tag]=[Color(color),lit]
+    m.set_shader_parameter("kind",role)
+    m.set_shader_parameter("luminous",lit)
+    mats[tag]=m
+    return m
+
+func put(mesh:Mesh,p:Vector3,c:String,k:int,lit=false):
+    var obj=MeshInstance3D.new()
+    obj.mesh=mesh
+    obj.position=p
+    obj.material_override=mat(c,k,lit)
+    stage.add_child(obj)
+    return obj
+
+func box(x,y,z,w,h,d,c,k=1,lit=false):
+    var b=BoxMesh.new()
+    b.size=Vector3(w,h,d)
+    return put(b,Vector3(x,y,z),c,k,lit)
+func cone(x,y,z,r,h,t,c,k=1,lit=false,sides=12):
+    var b=CylinderMesh.new()
+    b.radial_segments=sides
+    b.rings=1
+    b.bottom_radius=r
+    b.top_radius=t
+    b.height=h
+    return put(b,Vector3(x,y,z),c,k,lit)
+func orb(x,y,z,r,c,k=2,lit=false):
+    var b=SphereMesh.new()
+    b.radius=r
+    b.height=2*r
+    b.radial_segments=12
+    b.rings=6
+    return put(b,Vector3(x,y,z),c,k,lit)
+func rand(a,b):return rng.randf_range(a,b)
+func barrel(x,z):
+    cone(x,.49,z,.39,.98,.39,wood,2)
+    for h in [.14,.77,.97]:cone(x,h,z,.401,.057,.401,metal,2)
+func lightpost(x,z,h):
+    cone(x,h/2,z,.11,h,.055,metal,2)
+    cone(x,.22,z,.27,.44,.17,metal,2)
+    cone(x,h,z,.21,.13,.31,metal,2)
+    cone(x,h+.31,z,.19,.51,.25,glow,2,true,6)
+    cone(x,h+.69,z,.35,.24,.07,metal,2,false,6)
+    orb(x,h+.86,z,.065,trim)
+func crate(x,z,s):
+    box(x,s*.5,z,s,s,s,wood,2)
+    for j in [-1,1]:
+        box(x,s*(.5+j*.43),z+s*.51,s,.1,.06,trim,2)
+        box(x+j*s*.43,s*.5,z+s*.51,.1,s,.065,trim,2)
+    var plank=box(x,s*.5,z+s*.52,.09,s*1.18,.045,trim,2)
+    plank.rotation.z=.785
+func city():
+    box(0,-.13,-8,70,.26,85,"444958",0)
+    for j in range(13):
+        box(0,.01,8-j*3,.1,.02,1.45,"e1b66a",0)
+    for side in [-1,1]:
+        box(side*5,.09,-9,3.6,.2,60,"9896a1",0)
+        for i in range(8):
+            var z=7-i*5.4
+            var h=rand(5.,17.)
+            var x=side*rand(7.1,8.)
+            box(x,h*.5,z,5,h,5.2,["626977","435267","82695e","747781"][i%4])
+            for f in int(h/2):
+                for w in range(3):
+                    var on=rng.randf()<.36
+                    box(x-side*2.52,1.1+f*2,z+(w-1)*1.45,.09,1.1,1.15,glow if on else "263443",1,on)
+                box(x-side*2.56,f*2+.2,z,.17,.13,5.2,metal)
+            if i%2==0:lightpost(side*3.7,z,3.25)
+            else:
+                var v=side*2.2
+                box(v,.56,z,1.65,.66,3.5,["925444","4f8187","bf8850"][i%3],2)
+                box(v,1.08,z,1.45,.53,1.98,"314654",2)
+                box(v,1.38,z,1.47,.1,2.02,metal,2)
+                for s in [-1,1]:
+                    box(v+s*.55,.64,z+1.77,.35,.16,.06,glow,2,true)
+                    for dx in [-.84,.84]:
+                        cone(v+dx,.35,z+s*1.07,.34,.19,.34,"202330",2).rotation.z=1.5708
+    box(0,7,-32,23,14,4,"69768b")
+    for i in 4:box(0,3+i*2.4,-29.98,19,.6,.1,metal)
+func village():
+    box(0,-.12,-9,65,.24,80,"929464",0)
+    for i in 28:
+        box(rand(-.38,.38),.02,8-i*1.18,rand(4.,5.2),.07,1.12,"ad9672",0).rotation.y=rand(-.08,.08)
+    for s in [-1,1]:
+        for i in 6:
+            var z=5.-i*5.9
+            var x=s*rand(5.3,6.8)
+            box(x,1.65,z,4.5,3.3,4.9,"cfb280")
+            cone(x,4.36,z,4.15,2.66,0.,["834835","4d7062","5b566b"][i%3],1,false,4).rotation.y=.7854
+            box(x+.83,4.85,z-.7,.56,2.15,.55,stone)
+            for dz in [-2.33,0,2.33]:
+                box(x-s*2.27,1.65,z+dz,.15,3.3,.17,wood)
+            for y in [.26,2.78,3.18]:box(x-s*2.29,y,z,.14,.19,5.05,wood)
+            for pos in [-1.18,1.18]:
+                box(x-s*2.32,1.76,z+pos,.06,1.12,.92,glow,1,true)
+                box(x-s*2.4,1.76,z+pos,.1,1.14,.08,wood)
+            if i%2:barrel(s*2.31,z)
+            else:crate(s*2.25,z,.94)
+            lightpost(s*2.89,z-1.4,2.15)
+    cone(0,4,-23,2.6,8.,2.4,stone)
+    cone(0,10.3,-23,3.3,5,0.,metal)
+func room():
+    box(0,-.12,-6,14,.24,35,"885c42",0)
+    box(0,6,-6,14,.25,35,"75503b")
+    for i in 22:box(0,.01,8-i*1.21,14,.02,.026,wood,0)
+    for s in [-1,1]:
+        box(s*6,3,-6,.25,6,35,"695141")
+        for i in 7:
+            var z=6-i*3.8
+            box(s*5.28,2.45,z,1.22,4.9,3.72,wood)
+            for j in range(5):
+                box(s*4.53,.54+j*.85,z,1.,.12,3.7,trim)
+                for n in range(8):
+                    var h=rand(.45,.74)
+                    box(s*4.42,.61+j*.85+h*.5,z+(n-3.5)*.41,.59,h,.36,["734638","305860","713242","99865e","566649"][rng.randi()%5])
+            box(s*4.34,2.54,z-1.86,.55,5.08,.22,trim)
+            if i%2:
+                box(s*2.76,1.,z,1.82,.17,2.62,trim,2)
+                for a in [-.67,.67]:
+                    for c in [-1.,1.]:box(s*2.76+a,.5,z+c,.14,1,.14,wood,2)
+                cone(s*2.76,1.4,z,.09,.68,.08,metal,2)
+                cone(s*2.76,1.81,z,.44,.52,.25,glow,2,true)
+                for j in range(3):box(s*2.5,1.17+j*.145,z+.77,.68,.115,.47,["642936","455a48","886044"][j],2).rotation.y=j*.17
+    box(0,3,-17,14,6,.3,stone)
+    for i in range(-2,3):box(i*1.18,3.7,-16.78,.97,3.44,.2,"ffc28f",1,true)
+    box(0,.032,-5,2.8,.045,28,"83374a",0)
+    for i in range(7):box(0,5.72,6-i*4,12,.33,.4,wood)
+func station():
+    box(0,-.18,-12,14,.36,50,"445969",0)
+    box(0,6.25,-12,14,.3,50,"526273")
+    for i in 14:
+        var z=7-i*2.94
+        box(0,.01,z,8,.02,.06,"253045",0)
+        box(0,6,z,12,.38,.21,"243752")
+        box(0,5.76,z,3.42,.055,.19,"6efbff",1,true)
+        for s in [-1,1]:
+            box(s*5.32,3,z,.3,6,3.0,"607b91")
+            box(s*4.91,3,z,.65,6,.28,metal)
+            box(s*4.5,3,z,.13,3.4,.15,"76eeff",1,true)
+            box(s*4.63,.62,z,1.,1.,2.82,"293445")
+            box(s*2.2,.025,z,.08,.03,2.46,"a5eff0",0)
+            if (i+s)%3==0:
+                cone(s*2.58,.78,z,.75,1.56,.63,stone,2,false,8)
+                for y in [.19,1.,1.48]:cone(s*2.58,y,z,.77,.09,.77,"64e4e1" if y==1. else metal,2,y==1.,8)
+                orb(s*2.58,1.89,z,.41,trim)
+    box(0,3,-29,12,6,.28,metal)
+    box(0,2.42,-28.81,3.39,4.84,.08,"58c4e3",1,true)
+func forest():
+    box(0,-.17,-12,82,.34,80,"495d3b",0)
+    for j in 45:
+        var z=10.-j*.88
+        var x=sin(z*.28)*.8
+        box(x,.007,z,3.47,.032,1.01,"937550",0).rotation.y=rand(-.1,.1)
+        for side in [-1,1]:
+            var xx=x+side*rand(1.6,3.45)
+            var r=rand(.23,.82)
+            var rock=orb(xx,.08,z,r,["697267","625e54","546550"][j%3])
+            rock.scale=Vector3(1.32,rand(.4,1.),.86)
+            if j%3==1:
+                for k in range(3):
+                    cone(xx+k*.21,.32,z,.09,.68,.02,"789451",1,false,5).rotation.z=rand(-.6,.6)
+    for j in 108:
+        var x=rand(3.38,18.)*(-1 if j%2 else 1)
+        var z=rand(-34.,9.)
+        var h=rand(4.,13.)
+        cone(x,h*.35,z,.36,h*.73,.16,"543c2b",1,false,8)
+        for l in range(3):
+            cone(x,h*(.49+.19*l),z,h*(.24-.046*l),h*.51,0.,["254a3e","325c46","476943"][l],1,false,9)
+    for i in range(5):
+        var x=sin(i*1.7)*.7
+        for s in [-1,1]:
+            cone(x+s*1.83,.82,3-i*6,.1,1.64,.1,wood,2)
+            orb(x+s*1.83,1.68,3-i*6,.21,glow)
+            box(x+s*1.83,1.32,3-i*6,.15,.18,.84,trim,2)
+    for j in range(5):cone(-14+j*7,4,-35,10,16,0.,"394b52",1,false,8)
+func castle():
+    box(0,-.15,-10,28,.3,48,"494559",0)
+    for i in 18:
+        var z=7-i*2
+        for c in range(-2,3):box(c*2.21,.01,z,2.17,.04,1.965,["585269","59576c"][(i+c+2)%2],0)
+    box(0,.05,-8,2.8,.045,31,"712338",0)
+    for i in range(7):
+        var z=5-i*5.
+        for s in [-1,1]:
+            var x=5.5*s
+            box(8*s,6,z,.58,12,5.,stone)
+            cone(x,4,z,.59,8,.5,stone,1,false,8)
+            for h in [.25,.67,6.86,7.33]:cone(x,h,z,.83,.35,.78,trim,1,false,8)
+            box(x*.53,8.34,z,.58,6.74,.77,stone).rotation.z=.99*s
+            for k in [-1,0,1]:
+                box(7.66*s,5,z+1.19+k*.58,.19,4.8,.43,["803849","576ab4","ac7b55"][k+1],1,true)
+            if i%2:
+                cone(3.51*s,.96,z,.24,1.91,.13,metal,2)
+                cone(3.51*s,1.96,z,.25,.56,.63,trim,2)
+                var fire=orb(3.51*s,2.43,z,.33,glow,2,true)
+                fire.scale.y=1.6
+            else:
+                box(3.47*s,.56,z,1.35,.85,2.63,wood,2)
+                box(4.12*s,1.28,z,.24,1.13,2.65,wood,2)
+    box(0,6,-24,17,12,.63,stone)
+    for x in [-1,0,1]:
+        box(x*1.31,5.21,-23.52,1.05,6,.23,"b35467" if x==0 else "626cb1",1,true)
+    box(0,12.,-9,16,.42,38,"282336")
+func dungeon():
+    box(0,-.15,-14,14,.3,70,"38343a",0)
+    box(0,4.6,-14,14,.4,70,"2a2730")
+    for j in range(16):
+        var z=8-j*3.2
+        for sd in [-1,1]:
+            box(4.6*sd,2.3,z,.9,4.6,.9,stone)
+            box(5.6*sd,2.3,z-1.6,.4,4.6,2.3,"433d45")
+            if j%2==0:
+                cone(4.05*sd,2.1,z,.06,.5,.09,metal,2)
+                var f=orb(4.05*sd,2.45,z,.14,glow,2,true)
+                f.scale.y=1.5
+            elif j%4==1:
+                barrel(3.3*sd,z+rand(-.6,.6))
+            else:
+                crate(3.4*sd,z+rand(-.5,.5),rand(.6,.95))
+        for k in range(3):
+            box(rand(-2.,2.),.02,z+rand(-1.,1.),rand(.4,1.),.04,rand(.4,1.),["3f3b42","34313a","4a4448"][k],0).rotation.y=rand(0,3)
+        if j%3==0:box(0,4.25,z,9.,.35,.5,wood)
+    for x in [-1,0,1]:box(x*1.6,2.,-40,1.2,4.,.4,trim,1)
+    box(0,2.2,-41,9,4.4,.6,"2f2b33")
+func bazaar():
+    box(0,-.12,-14,80,.24,80,"b0905c",0)
+    for j in range(9):
+        var z=7-j*4.4
+        for sd in [-1,1]:
+            var x=3.9*sd
+            box(x,.55,z,1.6,1.1,2.8,wood,2)
+            for k in range(3):
+                orb(x+rand(-.5,.5),1.25,z-1.+k*.9,.22,["c9632e","d8b13c","7e9a3a"][(j+k)%3],2)
+            cone(x+.8*sd,1.4,z+1.35,.05,2.8,.05,wood,2)
+            cone(x-.8*sd,1.4,z-1.35,.05,2.8,.05,wood,2)
+            var tent=box(x,2.85,z,2.1,.08,3.2,["a8462f","c58a2e","3e6f8a","8a3f66"][(j*2+(1 if sd>0 else 0))%4],1)
+            tent.rotation.z=.18*sd
+            box(x+2.6*sd,2.6,z,1.8,5.2,4.2,stone)
+            if j%2==0:lightpost(x-1.3*sd,z+1.9,2.3)
+        if j%3==1:crate(rand(-1.,1.),z,rand(.5,.8))
+    for i in range(6):cone(-20+i*8,3,-38,4,6,2.,"9d7b52",1,false,10)
+    box(0,8,-30,4,16,4,trim)
+    orb(0,16.5,-30,2.2,"c7a873",1)
+func harbor():
+    box(0,-.7,-14,90,.1,90,"2e5566",0)
+    box(0,-.1,-10,8,.2,60,"7a6a55",0)
+    for j in 46:box(0,.005,8-j*1.3,7.8,.02,.08,"5e4c3a",0)
+    for j in 12:
+        var z=6-j*3.5
+        for sd in [-1,1]:
+            cone(3.6*sd,.3,z,.18,.6,.22,metal,2)
+            if j%3==0:crate(2.6*sd,z+1,rand(.6,.9))
+            elif j%3==1:barrel(2.8*sd,z+.8)
+            if j%2==0:lightpost(3.4*sd,z-1.2,2.6)
+    for i in 8:
+        var x=(7+rand(0,4))*(-1 if i%2 else 1)
+        var z=4-i*6
+        box(x,-.25,z,2.2,.8,5,["8a3b2e","2f5d7a","c9b27a"][i%3],1)
+        box(x,.55,z-.5,1.2,.9,1.6,"d8d2c0",1)
+        cone(x,2.4,z,.06,4,.05,wood,1)
+    for i in 6:
+        box(-15+i*6,4,-40,5,8,4,stone,1)
+        box(-15+i*6,8.3,-40,5.4,.6,4.4,trim,1)
+    cone(12,6,-30,1.2,12,.8,"d9d4c8",1)
+    orb(12,12.6,-30,.6,glow,1,true)
+func snowpass():
+    box(0,-.15,-12,80,.3,80,"d8dde3",0)
+    for j in 40:
+        var z=9-j*1.1
+        box(sin(z*.2)*.6,.01,z,2.6,.02,1.05,"b9c1c9",0).rotation.y=rand(-.08,.08)
+    for j in 90:
+        var x=rand(3.2,18.)*(-1 if j%2 else 1)
+        var z=rand(-34.,9.)
+        var h=rand(3.,10.)
+        cone(x,h*.3,z,.3,h*.6,.12,"4a3a2e",1,false,7)
+        for l in range(3):cone(x,h*(.45+.2*l),z,h*(.26-.06*l),h*.45,0.,["2c4a3f","35574a","e6ecef"][l],1,false,9)
+    for i in 4:
+        for sd in [-1,1]:
+            var x=5.6*sd
+            var z=3-i*8+sd
+            box(x,1.4,z,3.2,2.8,3.6,wood,1)
+            box(x,3.05,z,3.7,.3,4.1,"eef2f5",1)
+            box(x-1.62*sd,1.5,z,.05,.8,.9,glow,1,true)
+            crate(x-2.4*sd,z+2.,rand(.5,.8))
+    for j in 7:lightpost(2.1*(-1 if j%2 else 1),5-j*5,2.2)
+    for j in 6:cone(-16+j*6.5,5,-38,9,14,0.,"c9d1d8",1,false,8)
+func mine():
+    box(0,-.15,-14,12,.3,70,"3a2f28",0)
+    box(0,4.2,-14,12,.4,70,"2b231e")
+    for sd in [-1,1]:box(.75*sd,.06,-14,.08,.08,66,metal,0)
+    for j in 50:box(0,.02,9-j*1.3,2.1,.05,.22,wood,0)
+    for j in 14:
+        var z=8-j*3.3
+        for sd in [-1,1]:
+            box(3.2*sd,2,z,.3,4,.3,wood,1)
+            for k in range(3):
+                var r=orb(4.3*sd,rand(.4,3.6),z+rand(-1.5,1.5),rand(.6,1.2),["5a4a3e","4d4038","6a5646"][k],1)
+                r.scale=Vector3(1.,rand(.7,1.3),1.4)
+        box(0,3.9,z,6.6,.3,.3,wood,1)
+        if j%2==0:
+            cone(0,3.55,z,.03,.4,.03,metal,2)
+            orb(0,3.25,z,.13,glow,2,true)
+        if j%3==1:
+            var x=rand(-1.,1.)*.2
+            box(x,.55,z+1.,1.1,.7,1.6,metal,2)
+            for k in range(3):orb(x+rand(-.3,.3),1.,z+1.+rand(-.5,.5),.22,["c8822e","8a6a3a","9b5a2a"][k],2)
+    box(0,1,-41,6,2,.5,"ff7a2a",1,true)
+func build(i:int):
+    if is_instance_valid(stage):stage.free()
+    stage=Node3D.new()
+    add_child(stage)
+    mats={}
+    theme=i
+    box(0,20,-48,180,110,1,"6e86a2")
+    for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
+    rng.seed=86650+i*137
+    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37"][i]
+    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826"][i]
+    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44"][i]
+    match i:
+        0:city()
+        1:village()
+        2:room()
+        3:station()
+        4:forest()
+        5:castle()
+        6:dungeon()
+        7:bazaar()
+        8:harbor()
+        9:snowpass()
+        10:mine()
+func apply_jitter():
+    for tag in mats.keys():
+        var b=base[tag]
+        var c:Color=b[0]
+        if jitter_amt>0.0 and not b[1]:
+            var r=RandomNumberGenerator.new()
+            r.seed=jitter_seed*7919+hash(tag)
+            var f=[exp(r.randfn(0.,jitter_amt)),exp(r.randfn(0.,jitter_amt)),exp(r.randfn(0.,jitter_amt))]
+            var k=exp(r.randfn(0.,jitter_amt*.6))
+            c=Color(clamp(c.r*f[0]*k,0.,1.),clamp(c.g*f[1]*k,0.,1.),clamp(c.b*f[2]*k,0.,1.))
+        mats[tag].set_shader_parameter("pigment",c)
+func save_frame(dest:String,layer:int,tint:float):
+    for m in mats.values():
+        m.set_shader_parameter("mode",layer)
+        m.set_shader_parameter("grade",tint)
+        m.set_shader_parameter("palette",palette)
+    await get_tree().process_frame
+    await RenderingServer.frame_post_draw
+    var pic=get_viewport().get_texture().get_image()
+    if pic.save_png(dest)!=OK:get_tree().quit(4)
+func _ready():
+    shader=load("res://world.gdshader")
+    cam=Camera3D.new()
+    add_child(cam)
+    cam.current=true
+    cam.far=80.
+    var env=Environment.new()
+    env.background_mode=Environment.BG_COLOR
+    env.background_color=Color.BLACK
+    cam.environment=env
+    var args=OS.get_cmdline_user_args()
+    var folder=args[0]
+    var jobs=JSON.parse_string(FileAccess.get_file_as_string(args[1]))
+    var built=-1
+    for j in jobs:
+        var w=int(j["world"])
+        if w!=built:
+            build(w)
+            built=w
+        var cfg=RandomNumberGenerator.new()
+        cfg.seed=4375+w*121+int(j["pose"])
+        var z=cfg.randf_range(-3.7,6.4)
+        cam.position=Vector3(cfg.randf_range(-1.38,1.38),cfg.randf_range(1.33,3.08),z)
+        cam.fov=cfg.randf_range(49.,72.)
+        cam.look_at(Vector3(cfg.randf_range(-1.94,1.94),cfg.randf_range(.72,2.8),z-9.))
+        var pl=j["palette"]
+        palette=Vector3(float(pl[0]),float(pl[1]),float(pl[2]))
+        jitter_seed=int(j.get("jseed",0))
+        jitter_amt=float(j.get("jamt",0.0))
+        apply_jitter()
+        var stem=folder.path_join(str(j["name"]))
+        await save_frame(stem+"_img.png",0,float(j["grade"]))
+        await save_frame(stem+"_class.png",1,0.)
+        await save_frame(stem+"_range.png",2,0.)
+        await save_frame(stem+"_keep.png",3,0.)
+    print("JOBS ",jobs.size())
+    get_tree().quit()

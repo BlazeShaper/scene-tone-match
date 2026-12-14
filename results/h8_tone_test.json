@@ -1,0 +1,48 @@
+{
+ "genel": {
+  "n": 180,
+  "yon_ve_durma": 0.18333333333333332,
+  "dogru": 33,
+  "yanlis_yon": 35,
+  "dur": 36
+ },
+ "Orman": {
+  "n": 90,
+  "yon_ve_durma": 0.18888888888888888,
+  "dogru": 17,
+  "yanlis_yon": 17,
+  "dur": 17
+ },
+ "Gotik şato": {
+  "n": 90,
+  "yon_ve_durma": 0.17777777777777778,
+  "dogru": 16,
+  "yanlis_yon": 18,
+  "dur": 19
+ },
+ "fark_0_kademe": {
+  "n": 60,
+  "yon_ve_durma": 0.1,
+  "dogru": 6,
+  "yanlis_yon": 35,
+  "dur": 19
+ },
+ "fark_1_kademe": {
+  "n": 80,
+  "yon_ve_durma": 0.075,
+  "dogru": 6,
+  "yanlis_yon": 0,
+  "dur": 17
+ },
+ "fark_2_kademe": {
+  "n": 40,
+  "yon_ve_durma": 0.525,
+  "dogru": 21,
+  "yanlis_yon": 0,
+  "dur": 0
+ },
+ "koruma_ihlali": 0,
+ "denenip_geri_alinan_yanlis_yon": 19,
+ "render_sayisi": 60,
+ "kabul": false
+}

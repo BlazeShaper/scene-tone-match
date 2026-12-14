@@ -1,0 +1,31 @@
+{
+ "secilen": "conv_ctx1_ep8",
+ "ctx": true,
+ "epochs": 8,
+ "kosular": [
+  {
+   "aday": "H8_ridge",
+   "nesne_iou": 0.7805,
+   "derinlik_acc": 0.7149,
+   "derinlik_iou": 0.5854
+  },
+  {
+   "aday": "H10_ridge",
+   "nesne_iou": 0.6997,
+   "derinlik_acc": 0.7384,
+   "derinlik_iou": 0.6083
+  },
+  {
+   "aday": "conv_ctx0_ep8",
+   "nesne_iou": 0.878,
+   "derinlik_acc": 0.8313,
+   "derinlik_iou": 0.7311
+  },
+  {
+   "aday": "conv_ctx1_ep8",
+   "nesne_iou": 0.8805,
+   "derinlik_acc": 0.8382,
+   "derinlik_iou": 0.7426
+  }
+ ]
+}

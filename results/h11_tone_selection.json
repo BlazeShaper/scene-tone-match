@@ -1,0 +1,21 @@
+{
+ "oz": "AB0.02",
+ "lam": 100,
+ "karar": "esik",
+ "p1": 0.55,
+ "p2": 0,
+ "acc": 0.9632,
+ "yanlis": 0,
+ "n": 1440,
+ "dunya": {
+  "Şehir": 1.0,
+  "Köy": 0.994,
+  "Kütüphane": 0.878,
+  "Uzay istasyonu": 0.922,
+  "Orman": 0.983,
+  "Gotik şato": 0.961,
+  "Zindan": 0.967,
+  "Çöl çarşısı": 1.0
+ },
+ "not_": "3 tohum kararlılık kontrolü sonrası τ 0,5→0,55"
+}

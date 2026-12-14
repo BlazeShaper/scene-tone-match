@@ -1,0 +1,43 @@
+{
+ "dino_model": "facebook/dinov2-small",
+ "dino_layers": [
+  5,
+  9,
+  12
+ ],
+ "dino_input": [
+  672,
+  420
+ ],
+ "frame_size": [
+  960,
+  600
+ ],
+ "grid": [
+  30,
+  48
+ ],
+ "head": {
+  "in_channels": 1167,
+  "hidden": 256,
+  "context": true
+ },
+ "tone": {
+  "features": "global+fog_bands",
+  "eps": 0.02,
+  "ridge_lambda": 100,
+  "tau": 0.55,
+  "margin": 0.0,
+  "max_steps": 2
+ },
+ "classes": [
+  "ground",
+  "prop",
+  "structure"
+ ],
+ "depth_bands": [
+  "near (<6 m)",
+  "mid (6-13 m)",
+  "far (>13 m)"
+ ]
+}

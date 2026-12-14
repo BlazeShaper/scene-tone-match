@@ -1,0 +1,13 @@
+config_version=5
+[application]
+config/name="scene-tone-match world"
+run/main_scene="res://world.tscn"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=600
+window/size/window_width_override=64
+window/size/window_height_override=64
+window/stretch/mode="viewport"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+anti_aliasing/quality/msaa_3d=0
