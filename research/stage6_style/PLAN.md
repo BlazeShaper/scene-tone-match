@@ -146,3 +146,19 @@ tasarımlı kareler yeniden çizilir (onizleme_v8/design_faceted.png).
   (taş sütunlar, heykel küreleri, basamaklar). Pozlar 2000-2079, tohum 20, 160 kare. Önizleme pozları 5000-5003.
 - Kabul (bir kez): ortalama >= %90, beşi birden >= %70 ve tasarım >= %90. Paketteki v6b aynı karelerde bilgi için.
 - 19 dünyalı CV ile güven tablosu yenilenir.
+
+## Ek 12: v9, klasik tasarım cel/mürekkep gölgede de görünsün (test öncesi, 2026-12-15)
+Test8 kullanıldı (v8 ret: tasarım %85 < %90). Kök neden: cel ve mürekkep gölgede ışık 2 banda kesiliyor; komşu köşeli
+yüzler aynı banda düşünce tek renk oluyor, köşelilik yalnız bant sınırında basamak olarak kalıyor. Mantar ormanında
+klasik 23/31 "yuvarlak", 17'si cel/mürekkep.
+Motor: cel/mürekkepte klasik tasarımda her yüzün bant içi tonu korunur: lambert = mix(kesik, ham, facet), facet = 0,3.
+Değer yalnız önizlemeyle seçildi (onizleme_v9/kirpik.png; 0 ve 0,5 ile karşılaştırma, test verisi yok). Yumuşak
+gölge, çarpık ve yuvarlak tasarım değişmez. Yeniden çizilen: tasarım=0 ve gölge!=0 olan tüm eğitim kareleri.
+- Eğitim: dünya 0-20 = v8 eğitimi (0-18) + test8 kareleri (19-20), v8 tarifi (renk oranlı, λ3000 w3, tema koşullu).
+- Seçim (CV, 21 dünya, dünya dışarıda): v9 kareleri ile v8 motorunun kareleri aynı tarifle karşılaştırılır. Bilgi
+  için cel/mürekkep klasik alt kümesinin tasarım doğruluğu. v9, CV tam eşleşmede v8 karelerinden kötüyse test
+  harcanmaz, motor değişikliği geri alınır.
+- Test9: iki yeni dünya, 21 Buz mağarası (buz kayaları, sarkıtlar, kristaller, sandıklar) ve 22 Kayalık sahil
+  (kayalar, deniz, ahşap kulübe, iskele, fener). Pozlar 2100-2179, tohum 21, 160 kare. Önizleme pozları 9000-9003.
+- Kabul (bir kez): ortalama >= %90, beşi birden >= %70 ve tasarım >= %90. Paketteki v8 aynı karelerde bilgi için.
+- Raporlanacak: cel/mürekkep klasik karelerde tasarım doğruluğu; CV'den tasarım margin eşiği (%95).

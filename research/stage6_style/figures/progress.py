@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from decimal import Decimal, ROUND_HALF_UP
 def r1(x): return str(Decimal(repr(round(x, 6))).quantize(Decimal('0.1'), ROUND_HALF_UP))
-out = sys.argv[1]; t6 = json.load(open(sys.argv[2], encoding='utf-8')); t7 = json.load(open(sys.argv[3], encoding='utf-8')); v4t7 = float(sys.argv[4]); t8 = json.load(open(sys.argv[5], encoding='utf-8'))
+out = sys.argv[1]; t6 = json.load(open(sys.argv[2], encoding='utf-8')); t7 = json.load(open(sys.argv[3], encoding='utf-8')); v4t7 = float(sys.argv[4]); t8 = json.load(open(sys.argv[5], encoding='utf-8')); t9 = json.load(open(sys.argv[6], encoding='utf-8'))
 rows = [  # (etiket, onceki ad, onceki, yeni ad, yeni)
     ('Test 3: catacomb, greenhouse\n120 frames', 'v2', 64.2, 'v3', 69.2),
     ('Test 4: desert ruins, sewer\n160 frames', 'v3', 67.5, 'v4', 75.6),
@@ -13,10 +13,11 @@ rows = [  # (etiket, onceki ad, onceki, yeni ad, yeni)
     ('Test 6: factory, swamp, new frames\nrounded design fixed, 160 frames', 'v4', 100 * t6['v4_paket']['hepsi']['tam'], 'v6', 100 * t6['v6']['hepsi']['tam']),
     ('Test 7: archive, canyon\n160 frames', 'v4', v4t7, 'v6b', 100 * t7['v6b']['hepsi']['tam']),
     ('Test 8: mushroom forest, temple court\nclassic design faceted, 160 frames', 'v6b', 100 * t8['v6b_paket']['hepsi']['tam'], 'v8', 100 * t8['v8']['hepsi']['tam']),
+    ('Test 9: ice cave, rocky coast\nfacets kept under cel/ink, 160 frames', 'v8', 100 * t9['v8_paket']['hepsi']['tam'], 'v9', 100 * t9['v9']['hepsi']['tam']),
 ]
 TXT, TXT2, GRID, OLD, NEW = '#191919', '#666666', '#e6e6e6', '#9c9c9c', '#257de0'
 plt.rcParams.update({'font.family': 'Segoe UI', 'font.size': 11})
-fig, ax = plt.subplots(figsize=(9.4, 5.3), dpi=150)
+fig, ax = plt.subplots(figsize=(9.4, 5.9), dpi=150)
 fig.patch.set_facecolor('white')
 for i, (lab, a, va, b, vb) in enumerate(rows):
     y = len(rows) - 1 - i

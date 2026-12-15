@@ -1,0 +1,77 @@
+{
+ "v8_paket": {
+  "hepsi": {
+   "ort": 0.9488,
+   "tam": 0.7937,
+   "ayar": {
+    "theme": 0.931,
+    "shade": 0.994,
+    "design": 1.0,
+    "fog": 0.919,
+    "grade": 0.9
+   }
+  },
+  "Buz mağarası": {
+   "ort": 0.9275,
+   "tam": 0.725,
+   "ayar": {
+    "theme": 0.9,
+    "shade": 0.988,
+    "design": 1.0,
+    "fog": 0.863,
+    "grade": 0.887
+   }
+  },
+  "Kayalık sahil": {
+   "ort": 0.97,
+   "tam": 0.8625,
+   "ayar": {
+    "theme": 0.963,
+    "shade": 1.0,
+    "design": 1.0,
+    "fog": 0.975,
+    "grade": 0.912
+   }
+  },
+  "cel_klasik_tasarim": 1.0,
+  "cel_klasik_n": 29
+ },
+ "v9": {
+  "hepsi": {
+   "ort": 0.9487,
+   "tam": 0.7937,
+   "ayar": {
+    "theme": 0.938,
+    "shade": 0.994,
+    "design": 1.0,
+    "fog": 0.919,
+    "grade": 0.894
+   }
+  },
+  "Buz mağarası": {
+   "ort": 0.925,
+   "tam": 0.7125,
+   "ayar": {
+    "theme": 0.912,
+    "shade": 0.988,
+    "design": 1.0,
+    "fog": 0.863,
+    "grade": 0.863
+   }
+  },
+  "Kayalık sahil": {
+   "ort": 0.9725,
+   "tam": 0.875,
+   "ayar": {
+    "theme": 0.963,
+    "shade": 1.0,
+    "design": 1.0,
+    "fog": 0.975,
+    "grade": 0.925
+   }
+  },
+  "cel_klasik_tasarim": 1.0,
+  "cel_klasik_n": 29
+ },
+ "kabul": true
+}

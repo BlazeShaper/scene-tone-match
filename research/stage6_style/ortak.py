@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 H12 = Path(__file__).resolve().parent
 GODOT = 'D:/Araclar/Godot/Godot_v4.6.3-stable_win64_console.exe'
-NAMES = ['Şehir','Köy','Kütüphane','Uzay istasyonu','Orman','Gotik şato','Zindan','Çöl çarşısı','Liman','Karlı geçit','Maden','Yeraltı mezarlığı','Sera','Çöl harabesi','Kanalizasyon','Fabrika','Bataklık','Arşiv deposu','Kanyon','Mantar ormanı','Tapınak avlusu']
+NAMES = ['Şehir','Köy','Kütüphane','Uzay istasyonu','Orman','Gotik şato','Zindan','Çöl çarşısı','Liman','Karlı geçit','Maden','Yeraltı mezarlığı','Sera','Çöl harabesi','Kanalizasyon','Fabrika','Bataklık','Arşiv deposu','Kanyon','Mantar ormanı','Tapınak avlusu','Buz mağarası','Kayalık sahil']
 KNOBS = dict(theme=['doğal','neon gece','pastel','noir','gün batımı'], shade=['yumuşak','cel','mürekkep'],
              design=['klasik','çarpık el yapımı','yuvarlak oyuncak'], fog=['açık','normal','yoğun'], grade=['soğuk','nötr','sıcak'])
 def palette(seed):

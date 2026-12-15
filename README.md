@@ -50,11 +50,11 @@ scene-tone-match segment examples/mine_neutral.png --out masks.png
 ```json
 {"settings": {"theme": "natural", "shading": "smooth", "design": "classic", "fog": "normal", "tone": "neutral"},
  "levels":   {"theme": 0, "shading": 0, "design": 0, "fog": 1, "tone": 1},
- "margin":   {"theme": 4.262, "shading": 4.654, "design": 1.682, "fog": 2.496, "tone": 2.976},
+ "margin":   {"theme": 4.299, "shading": 4.799, "design": 0.914, "fog": 2.474, "tone": 3.02},
  "godot_job": {"theme": 0, "shade": 0, "design": 0, "fog": 1, "grade": 0}}
 ```
 
-The margin says how sure the reader is: it is the gap between the best and the second-best answer. Small margins really are less reliable; see [How much to trust a reading](#how-much-to-trust-a-reading). `recommend` prints the tone of both frames and the advised step:
+The margin says how sure the reader is: it is the gap between the best and the second-best answer. Small margins really are less reliable; see [How much to trust a reading](#how-much-to-trust-a-reading). Here the design margin is small for a reason: this example frame was rendered before the classic design got its faceted look, so its round rocks are smooth and look a little like rounded toy. `recommend` prints the tone of both frames and the advised step:
 
 ```json
 {"reference": 1.096, "current": -0.614, "difference": 1.709, "step": 1, "action": "one step warmer"}
@@ -151,7 +151,7 @@ Why each block is there, in short:
 
 ## The synthetic worlds
 
-All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 21 worlds from simple shapes. The shipped reader was trained on worlds 0 to 18; mushroom forest and temple court were kept for the final test. Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
+All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 23 worlds from simple shapes. The shipped reader was trained on worlds 0 to 20; ice cave and rocky coast were kept for the final test. Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
 
 ![worlds](examples/worlds.png)
 
@@ -169,6 +169,10 @@ The prop design setting had to be made visible in every world. Two fixes came ou
 
 ![classic design faceted](examples/design_faceted.png)
 
+- **Classic under cel and ink shading** keeps part of each facet's own light inside its tone band (version 9). Cel and ink cut the light into two bands, so neighbouring facets fell into the same band and classic looked round again, with facets only as a stepped band edge. Rounded toy keeps the clean two-band look.
+
+![classic design under cel and ink shading](examples/design_cel.png)
+
 ## Results
 
 Every number below comes from worlds that were never used for training or for choosing settings. Each test ran once, after everything was locked. Chance level for the style reader is 29 % for the mean of the five settings and 0.2 % for all five at once.
@@ -181,37 +185,37 @@ The strictest measure is **all five correct on one frame**: the reader has to ge
 
 Each row compares two versions on exactly the same frames. Most of the progress came from more varied training worlds and from fixing what the reader could not possibly see.
 
-The shipped reader is version 8: faceted classic design, capsule rounding, colour-ratio tone block, trained on worlds 0 to 18 (3120 frames). Its final test used two new worlds, mushroom forest (organic, round caps and stones) and temple court (columns, statues, steps), 160 frames:
+The shipped reader is version 9: facet tones kept under cel and ink shading, faceted classic design, capsule rounding, colour-ratio tone block, trained on worlds 0 to 20 (3280 frames). Its final test used two new worlds, ice cave (ice rocks, icicles, crystals) and rocky coast (rocks, sea, huts, pier, lighthouse), 160 frames, run once:
 
-| Setting | Previous release (v6b) | **Shipped (v8)** | Mushroom forest | Temple court |
+| Setting | Previous release (v8) | **Shipped (v9)** | Ice cave | Rocky coast |
 |---|---:|---:|---:|---:|
-| Colour theme (5) | 97.5 % | **98.1 %** | 100 % | 96.3 % |
-| Shading (3) | 97.5 % | **99.4 %** | 98.8 % | 100 % |
-| Prop design (3) | 80.6 % | **85.0 %** | 71.3 % | 98.8 % |
-| Fog (3) | 98.8 % | **99.4 %** | 100 % | 98.8 % |
-| Tone (3) | 92.5 % | **93.8 %** | 91.2 % | 96.3 % |
-| Mean | 93.4 % | **95.1 %** | 92.3 % | 98.0 % |
-| All five correct | 71.3 % | **76.9 %** | 61.3 % | 92.5 % |
+| Colour theme (5) | 93.1 % | **93.8 %** | 91.2 % | 96.3 % |
+| Shading (3) | 99.4 % | **99.4 %** | 98.8 % | 100 % |
+| Prop design (3) | 100 % | **100 %** | 100 % | 100 % |
+| Fog (3) | 91.9 % | **91.9 %** | 86.3 % | 97.5 % |
+| Tone (3) | 90.0 % | **89.4 %** | 86.3 % | 92.5 % |
+| Mean | 94.9 % | **94.9 %** | 92.5 % | 97.3 % |
+| All five correct | 79.4 % | **79.4 %** | 71.3 % | 87.5 % |
 
-**This test failed one of its three criteria.** Mean (>= 90 %) and all five (>= 70 %) passed; prop design (>= 90 %) did not, at 85 %. In the mushroom forest, 23 of 31 classic frames were read as rounded toy, and 17 of those 23 used cel or ink shading: two-tone lighting puts neighbouring facets into the same tone, so the facets disappear. Version 8 is still shipped, because it beats the previous release on the same frames and in cross validation. That decision was made after the test, and it is reported as such.
+**The test passed all three criteria** (mean >= 90 %, all five >= 70 %, prop design >= 90 %), and all 29 classic frames under cel or ink shading were read correctly. To be clear about where the gain comes from: the previous reader scores the same on these frames. The fix is in the engine, which now makes the setting visible; this test does not separate the two readers.
 
-In cross validation over 19 worlds (each world left out in turn), version 8 reached 94.5 % mean and 76.5 % all five, with prop design at 97.5 % (version 6b: 94.7 %). The mine went from 46 % to 70 % all five, the forest from 57 % to 73 %.
+In cross validation over 21 worlds (each world left out in turn), the new frames gave 94.9 % mean and 77.5 % all five (with the version 8 engine frames: 94.7 % and 77.2 %). Classic frames under cel or ink went from 95.1 % to 97.0 % right on design, and the mushroom forest, where version 8 failed its test, from 75 % to 85 % on design and from 64 % to 73 % all five. One world got worse: harbor design went from 99.4 % to 95.6 %.
+
+History: version 8 failed its own test on design (85 % against a 90 % bar, mushroom forest, see RESULTS.md); version 9 is the fix for that failure.
 
 ### How much to trust a reading
 
-The margin that comes with each setting is meaningful. In cross validation over 19 worlds (3120 frames), accuracy by margin was:
+The margin that comes with each setting is meaningful. In cross validation over 21 worlds (3280 frames), accuracy by margin was:
 
 | Setting | Lowest 10 % of margins | 10 to 25 % | 25 to 50 % | Top half | Margin for 95 % accuracy | Share of frames above it |
 |---|---:|---:|---:|---:|---:|---:|
-| Colour theme | 81.7 % | 98.9 % | 99.7 % | 99.7 % | any | 100 % |
-| Shading | 89.1 % | 99.6 % | 100 % | 99.8 % | any | 100 % |
-| Prop design | 77.2 % | 98.7 % | 100 % | 99.9 % | any | 100 % |
-| Fog | 54.2 % | 75.6 % | 94.0 % | 99.1 % | 0.72 | 86 % |
-| Tone | 58.3 % | 73.7 % | 92.2 % | 97.4 % | 1.45 | 78 % |
+| Colour theme | 84.1 % | 99.2 % | 99.5 % | 99.9 % | any | 100 % |
+| Shading | 89.9 % | 99.6 % | 100 % | 100 % | any | 100 % |
+| Prop design | 85.7 % | 99.8 % | 100 % | 99.9 % | any | 100 % |
+| Fog | 58.2 % | 75.2 % | 93.7 % | 99.3 % | 0.80 | 86 % |
+| Tone | 55.8 % | 74.0 % | 92.3 % | 97.9 % | 1.35 | 80 % |
 
-The tone threshold held on the final test: tone readings with a margin of at least 1.45 were right 98.5 % of the time (83 % of frames). On the same test, wrong prop design readings had a mean margin of 0.76 and right ones 3.03; with a design margin of at least 1.5, design was right 99.2 % of the time (75 % of frames). That design threshold was looked up after the test.
-
-Rule of thumb: trust fog from a margin of about 0.7, tone from about 1.5 and prop design from about 1.5. Below 0.5, treat the setting as a guess and check it by eye.
+Rule of thumb: trust fog from a margin of about 0.8 and tone from about 1.4. Below 0.5, treat the setting as a guess and check it by eye. For theme, shading and prop design, only the lowest tenth of margins is noticeably less reliable.
 
 ### Tone match
 
@@ -266,7 +270,7 @@ The settings the reader returns are the ones the included Godot world exposes. T
 godot --path godot_world -- OUTPUT_FOLDER jobs.json
 ```
 
-`world` is a world number from the gallery above (0 to 20), `pose` picks a camera, `palette` multiplies the material colours, and `grade` is the tone (-1 cold, 0 neutral, 1 warm). With `"masks": true` it also writes class, depth and light masks.
+`world` is a world number from the gallery above (0 to 22), `pose` picks a camera, `palette` multiplies the material colours, and `grade` is the tone (-1 cold, 0 neutral, 1 warm). With `"masks": true` it also writes class, depth and light masks.
 
 For your own engine, map the five settings to your own parameters. The tone correction loop only needs a function that renders the scene at a given tone level:
 
@@ -308,7 +312,7 @@ Frames can be file paths or PIL images.
 |---|---|
 | `scene_tone_match/` | Inference package and command line |
 | `scene_tone_match/weights/` | Trained heads: layout head (safetensors), input normalisation, tone regressor, style reader, settings |
-| `godot_world/` | Godot 4.6 project that generates the 21 worlds, masks, tone variants and art styles |
+| `godot_world/` | Godot 4.6 project that generates the 23 worlds, masks, tone variants and art styles |
 | `research/` | Original experiment scripts (see [research/README.md](research/README.md)) |
 | `results/` | Locked selection and test results of each stage as JSON |
 | `examples/` | Sample frames and figures |
@@ -318,10 +322,10 @@ Frames can be file paths or PIL images.
 - **Synthetic worlds only.** All worlds come from one procedural engine. How well this transfers to real game footage has not been measured yet.
 - **Fixed settings.** The reader picks the closest of the 405 combinations this engine offers. It does not invent new styles.
 - **References from another world are not reliable for tone.** From one frame of an unknown world, its material colours and its tone cannot be separated. On new worlds, a reference from a different world gave the right tone in only about 43 % of cases. Use a reference from the same world: a concept frame, another camera angle or another moment.
-- **Prop design can be hidden by shading.** Classic shows its facets with smooth shading, but cel and ink shading put neighbouring facets into the same tone. In worlds made of round shapes (mushroom forest) such frames look rounded, and the reader says rounded toy. These readings come with small margins.
+- **Prop design depends on what the engine draws.** The design setting is readable because the engine makes it visible: capsules for rounded bars, facets for classic, facet tones under cel and ink. In other renderers, classic and rounded toy may not differ in the same way. Round-shape worlds remain the hardest case (mushroom forest 85 % design in cross validation).
 - **Fog depends on how deep the scene is.** In short indoor scenes the difference between clear and normal fog is small: the farthest point visible in the library is only 18 m away. Making normal fog stronger fixed clear against normal but made normal against dense worse, so it was reverted. Reading fog against true depth did not help either, even with the exact depth from the engine (see RESULTS.md).
 - **Tone without fog is partly ambiguous.** Tone and the material palette both scale the colour channels. With clear fog, tone accuracy drops to about 82 % in cross validation; with dense fog it is about 96 %, because the fog colour shows the tone directly.
-- **Short and dark scenes are hardest.** In cross validation, all five correct is lowest in the library (56 %), the canyon (68 %) and the space station (67 %).
+- **Short and dark scenes are hardest.** In cross validation, all five correct is lowest in the library (55 %), the space station (67 %) and the catacomb (67 %). In the final test, the ice cave (pale, low contrast) was the weakest for theme (91 %) and fog (86 %).
 - **Surface classes follow appearance.** Rock walls in the mine are labelled structure, while similar round rocks in the forest are props, so class IoU drops there.
 
 ## License

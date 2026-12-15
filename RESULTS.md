@@ -114,7 +114,7 @@ An error analysis of cross validation over 15 worlds (2800 frames) showed where 
 
 - Confidence: out-of-fold margins over 17 worlds. In the lowest 10 % of margins, fog is right 52 % and tone 56 % of the time; above the median, both are right about 98 % of the time. Fog margin >= 0.82 gives 95 % accuracy on 83 % of frames; tone margin >= 1.36 gives 95 % on 79 % of frames.
 
-## Stage 9: fog against true depth, faceted classic design (0.5, this release)
+## Stage 9: fog against true depth, faceted classic design (0.5)
 Two gaps were left after stage 8: fog in short scenes, and prop design in worlds made of round shapes.
 
 - Fog against true depth (exploration only, no test set used). The engine can now write metric depth for every pixel (three bit planes, 0.25 m steps, checked exactly against the band masks). The farthest point visible in the library is only 18 m away; at that distance normal fog covers just 28 %. An oracle feature was built from the true depth: how local contrast and the distance to the far colour fall off with log depth. Cross validation over 15 worlds, 40 frames each:
@@ -141,8 +141,34 @@ Even with exact depth, the slope adds nothing to the full model: how contrast ch
 **Rejected** under its criterion: prop design 85 % < 90 %. In the mushroom forest, 23 of 31 classic frames were read as rounded toy, and 17 of those 23 used cel or ink shading: two-tone lighting puts neighbouring facets into the same tone, so the facets disappear. Wrong design readings had a mean margin of 0.76, right ones 3.03. Looked up after the test: with a design margin >= 1.5, design was right 99.2 % of the time on 75 % of frames. The tone threshold from cross validation (1.45) held: 98.5 % right on 83 % of frames. Version 8 is shipped anyway, because it beats version 6b on the same frames and in cross validation. This decision was made after the test.
 - Confidence (out-of-fold, 19 worlds, 3120 frames): fog margin >= 0.72 gives 95 % accuracy on 86 % of frames, tone margin >= 1.45 on 78 %.
 
+## Stage 10: facets under cel and ink shading (0.6, this release)
+Cause of the version 8 failure in test 8: cel and ink shading cut the light into two bands, so neighbouring facets of a classic rock or cap fell into the same band and got one flat colour. Only the stepped band edge was left of the facets, and the mushroom forest read as rounded toy.
+
+- Engine: under cel and ink, classic keeps 30 % of each facet's own light inside its band (`lambert = mix(banded, raw, 0.3)`). The value was chosen from preview images only (0, 0.3 and 0.5 compared); no test data was used. Smooth shading, warped and rounded toy designs do not change. The 776 classic training frames under cel or ink were rendered again (30 to 44 % of their pixels changed).
+- Training: worlds 0 to 20 (3280 frames): the version 8 training set plus the test 8 frames.
+- Selection rule, written before the run: cross validation over 21 worlds with the same recipe, new frames against version 8 engine frames; if all five got worse, the test would not be used and the change would be reverted.
+
+| Cross validation, 21 worlds | Mean | All five | Design | Classic under cel/ink, design (776) | Mushroom forest, design | Mushroom forest, all five |
+|---|---:|---:|---:|---:|---:|---:|
+| Version 8 engine frames | 94.7 | 77.2 | 97.9 | 95.1 | 75.0 | 63.7 |
+| **Version 9 frames** | **94.9** | **77.5** | **98.5** | **97.0** | **85.0** | **72.5** |
+
+One world got worse: harbor design 99.4 % to 95.6 %.
+
+- Final test on two new worlds, ice cave (ice rocks, icicles, crystals, crates) and rocky coast (rocks, sea, wooden huts, pier, lighthouse), 160 frames, run once. Criterion: mean >= 90 %, all five >= 70 % and prop design >= 90 %.
+
+| | Theme | Shading | Design | Fog | Tone | Mean | All five |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Version 8 (previous release) | 93.1 | 99.4 | 100 | 91.9 | 90.0 | 94.9 | 79.4 |
+| **Version 9** | 93.8 | 99.4 | 100 | 91.9 | 89.4 | **94.9** | **79.4** |
+| Ice cave (v9) | 91.2 | 98.8 | 100 | 86.3 | 86.3 | 92.5 | 71.3 |
+| Rocky coast (v9) | 96.3 | 100 | 100 | 97.5 | 92.5 | 97.3 | 87.5 |
+
+**Accepted.** All 29 classic frames under cel or ink were read correctly. The previous reader scores the same on these frames, so the gain comes from the engine fix that makes the setting visible, not from the reader; this test does not separate the two readers. Version 9 is shipped because it passed its criterion and is slightly better in cross validation. The ice cave is the weakest new world for theme and fog.
+- Confidence (out-of-fold, 21 worlds, 3280 frames): fog margin >= 0.80 gives 95 % accuracy on 86 % of frames, tone margin >= 1.35 on 80 %.
+
 ## Next steps
-- Make the classic design visible under cel and ink shading too (for example an outline on facet edges), or report design as "not visible" when the margin is small.
 - Validate on real game footage and with human preference judgements.
+- Pale, low-contrast worlds (ice cave) are the weakest for theme and fog; add similar worlds to training.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.
 - Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.

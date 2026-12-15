@@ -138,3 +138,25 @@ Test8: Mantar ormanı ve Tapınak avlusu, 160 kare, bir kez.
 kayboluyor. Yanlış tasarım kararlarının ortalama margin'i 0,76, doğruların 3,03. Test8'de (test sonrası bakıldı)
 tasarım margin >= 1,5: %99,2 doğru, kapsama %75. CV ton eşiği 1,45 test8'de %98,5 doğru (kapsama %83).
 Yayın kararı (test sonrası, açıkça): v8 paketteki v6b'den test8'de ve CV'de iyi -> paket v8'e geçer.
+
+## Deney 12 (v9, yayınlanan): cel/mürekkepte köşe tonu — test9 KABUL
+Kök neden (v8 test8 hatası): cel/mürekkepte ışık 2 banda kesiliyor, komşu köşeli yüzler aynı banda düşüyor.
+Motor: klasik tasarımda bant içi ton korunur, lambert = mix(kesik, ham, 0,3) (onizleme_v9/kirpik.png ile seçildi).
+776 klasik cel/mürekkep kare yeniden çizildi (piksellerin %30-44'ü değişti). Eğitim dünya 0-20 (3280 kare).
+CV (21 dünya, aynı tarif):
+| | Ortalama | Tam | Tasarım | Cel/mürekkep klasik tasarım (776) | Mantar ormanı tasarım | Mantar tam |
+|---|---:|---:|---:|---:|---:|---:|
+| v8 motor kareleri | 94,7 | 77,2 | 97,9 | 95,1 | 75,0 | 63,7 |
+| **v9 kareleri** | **94,9** | **77,5** | **98,5** | **97,0** | **85,0** | **72,5** |
+Kötüleşen: Liman tasarım 99,4 -> 95,6. Ön kayıt kuralı (v9 CV tam eşleşmede v8'den kötü değil) tuttu -> test9.
+Test9: Buz mağarası ve Kayalık sahil, 160 kare, bir kez.
+| | Ortalama | Tam | Tema | Gölgeleme | Tasarım | Sis | Ton |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v8 (paket) | 94,9 | 79,4 | 93,1 | 99,4 | 100 | 91,9 | 90,0 |
+| **v9** | **94,9** | **79,4** | 93,8 | 99,4 | 100 | 91,9 | 89,4 |
+| Buz mağarası (v9) | 92,5 | 71,3 | 91,2 | 98,8 | 100 | 86,3 | 86,3 |
+| Kayalık sahil (v9) | 97,3 | 87,5 | 96,3 | 100 | 100 | 97,5 | 92,5 |
+Ölçüt (ort >= %90, tam >= %70, tasarım >= %90) tuttu -> KABUL. Cel/mürekkep klasik kareler 29/29 doğru.
+Dürüst not: paketteki v8 de aynı karelerde tasarımı %100 ve tamı %79,4 okuyor. Kazanç motordan (köşeler artık
+görünür), okuyucudan değil; test iki okuyucuyu ayırmıyor. Yayın: v9 (motor + 21 dünyalı ağırlık), CV'de biraz iyi.
+Buz mağarasında tema (%91) ve sis (%86) zayıf. Paket = kilitli tahmin 160/160 (disa_aktar6.py).

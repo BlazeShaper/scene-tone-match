@@ -6,6 +6,7 @@ uniform int kind=1;
 uniform int mode=0;
 uniform float grade=0.0;
 uniform int flat_shade=0;
+uniform float facet=0.0;
 uniform vec3 palette=vec3(1.0);
 // art style controls
 uniform int steps=0;
@@ -48,7 +49,9 @@ void fragment(){
         float bounce=.09*clamp(wp.y,0.,2.);
         float grain=.012*sin(4.*wp.x+3.*wp.y)*sin(6.*wp.z+wp.x);
         if(steps>0){
+            float raw=lambert;
             lambert=floor(lambert*float(steps)+.35)/float(steps);
+            if(flat_shade==1)lambert=mix(lambert,raw,facet);
             bounce=0.;
             grain=0.;
         }

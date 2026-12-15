@@ -15,6 +15,8 @@ var jitter_seed=0
 var jitter_amt=0.0
 var base={}
 var design=0
+const FACET=0.3
+var facet_amt=FACET
 var outline:ShaderMaterial
 const THEMES=[
     {},
@@ -37,6 +39,7 @@ func set_style(t:int,sh:int,f:int):
         u["sat"]=u["sat"]*1.2
     u["fog_k"]=FOGS[f]
     u["flat_shade"]=1 if design==0 else 0
+    u["facet"]=facet_amt if design==0 else 0.
     for m in mats.values():
         for k in u:m.set_shader_parameter(k,u[k])
     outline.set_shader_parameter("width",SHADES[sh]["width"])
@@ -569,6 +572,41 @@ func temple():
             orb(0,1.15,z,.16,glow,2,true)
     orb(0,7.,-38,4.,trim,1)
     box(0,3.,-38,9.,6.,4.,stone,1)
+func icecave():
+    box(0,-.15,-14,40,.3,80,"b8c8d4",0)
+    box(0,8.6,-14,40,.3,80,"8aa0b4",0)
+    for j in 11:
+        var z=8-j*4.3
+        for sd in [-1,1]:
+            var x=sd*rand(4.,6.5)
+            orb(x,rand(1.,2.5),z,rand(1.6,2.8),stone,1)
+            orb(sd*rand(7.,9.),rand(3.5,6.),z+rand(-1.,1.),rand(2.,3.),trim,1)
+            if rng.randf()<.7:cone(sd*rand(1.,4.),7.6,z+rand(-1.5,1.5),.04,1.8,.3,"d8e8f0",1,false,8)
+            if rng.randf()<.5:cone(sd*rand(1.6,3.),.5,z+rand(-1.,1.),.35,1.,.05,"9fd0e8",2,false,6)
+            if rng.randf()<.4:orb(sd*rand(1.5,3.),.2,z+rand(-1.5,1.5),rand(.2,.45),"a8b8c4",2)
+        if j%3==1:crate(rand(-1.,1.),z,.8)
+        if j%2==0:orb(rand(-1.5,1.5),.6,z,.15,glow,2,true)
+    for i in 5:orb(-16+i*8,6,-44,6.,"7f97ab",1)
+func coast():
+    box(0,-.15,-14,60,.3,80,"c9b48a",0)
+    box(-20,-.03,-14,24,.2,80,"3f6f8a",0)
+    for j in 11:
+        var z=8-j*4.4
+        var x=-rand(4.,7.)
+        orb(x,rand(.5,1.5),z,rand(1.2,2.4),stone,1)
+        if rng.randf()<.5:orb(x-2.,rand(.3,1.),z+rand(-1.5,1.5),rand(.8,1.5),trim,1)
+        if j%3==0:
+            box(6.,1.5,z,3.,3.,3.,wood,1)
+            box(6.,3.2,z,3.4,.4,3.4,trim,1)
+        else:
+            orb(rand(5.,7.),rand(.8,1.8),z,rand(1.5,2.5),stone,1)
+        if rng.randf()<.5:orb(rand(1.5,3.),.2,z+rand(-1.,1.),rand(.2,.5),"8a8070",2)
+        if rng.randf()<.4:barrel(rand(2.,3.),z+rand(-1.,1.))
+        if j%2==1:
+            box(-3.,.25,z,3.,.2,1.2,wood,2)
+            lightpost(2.6,z,2.2)
+    cone(-14,6,-40,1.6,12,1.,"e0d8c8",1,false,14)
+    orb(-14,12.6,-40,.6,glow,2,true)
 func build(i:int):
     if is_instance_valid(stage):stage.free()
     stage=Node3D.new()
@@ -579,9 +617,9 @@ func build(i:int):
     for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
     rng.seed=86650+i*137
     wob.seed=4242+i
-    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a","4a5a3a","9a8e78"][i]
-    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32","5a4632","6a5038"][i]
-    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a","c9b8a0","c9a86a"][i]
+    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a","4a5a3a","9a8e78","a8bccb","7a756a"][i]
+    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32","5a4632","6a5038","5a4a3a","6a4e36"][i]
+    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a","c9b8a0","c9a86a","d0e0ea","b8a888"][i]
     match i:
         0:city()
         1:village()
@@ -604,6 +642,8 @@ func build(i:int):
         18:canyon()
         19:mushrooms()
         20:temple()
+        21:icecave()
+        22:coast()
 func apply_jitter():
     for tag in mats.keys():
         var b=base[tag]
@@ -658,6 +698,7 @@ func _ready():
         jitter_seed=int(j.get("jseed",0))
         jitter_amt=float(j.get("jamt",0.0))
         apply_jitter()
+        facet_amt=float(j.get("facet",FACET))
         set_style(int(j.get("theme",0)),int(j.get("shade",0)),int(j.get("fog",1)))
         var stem=folder.path_join(str(j["name"]))
         await save_frame(stem+"_img.png",0,float(j["grade"]))

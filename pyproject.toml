@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scene-tone-match"
-version = "0.5.0"
+version = "0.6.0"
 description = "Fog-aware scene tone estimation, safe step-wise tone correction and single-frame art style reading for 3D game frames"
 readme = "README.md"
 license = { text = "MIT" }

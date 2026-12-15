@@ -1,0 +1,234 @@
+{
+ "ort": 0.9488,
+ "tam": 0.7753,
+ "ayar": {
+  "theme": 0.981,
+  "shade": 0.989,
+  "design": 0.985,
+  "fog": 0.902,
+  "grade": 0.887
+ },
+ "cel_klasik_tasarim": 0.97,
+ "cel_klasik_n": 776,
+ "dunya_tam": {
+  "Şehir": 0.777,
+  "Köy": 0.868,
+  "Kütüphane": 0.545,
+  "Uzay istasyonu": 0.668,
+  "Orman": 0.782,
+  "Gotik şato": 0.786,
+  "Zindan": 0.755,
+  "Çöl çarşısı": 0.818,
+  "Liman": 0.844,
+  "Karlı geçit": 0.769,
+  "Maden": 0.75,
+  "Yeraltı mezarlığı": 0.669,
+  "Sera": 0.9,
+  "Çöl harabesi": 0.883,
+  "Kanalizasyon": 0.783,
+  "Fabrika": 0.863,
+  "Bataklık": 0.838,
+  "Arşiv deposu": 0.825,
+  "Kanyon": 0.775,
+  "Mantar ormanı": 0.725,
+  "Tapınak avlusu": 0.9
+ },
+ "dunya_tasarim": {
+  "Şehir": 1.0,
+  "Köy": 0.991,
+  "Kütüphane": 1.0,
+  "Uzay istasyonu": 1.0,
+  "Orman": 0.991,
+  "Gotik şato": 1.0,
+  "Zindan": 0.982,
+  "Çöl çarşısı": 0.995,
+  "Liman": 0.956,
+  "Karlı geçit": 0.988,
+  "Maden": 0.931,
+  "Yeraltı mezarlığı": 1.0,
+  "Sera": 1.0,
+  "Çöl harabesi": 1.0,
+  "Kanalizasyon": 0.992,
+  "Fabrika": 0.975,
+  "Bataklık": 0.938,
+  "Arşiv deposu": 1.0,
+  "Kanyon": 1.0,
+  "Mantar ormanı": 0.85,
+  "Tapınak avlusu": 1.0
+ },
+ "guven_theme": {
+  "genel": 0.981,
+  "dilimler": [
+   {
+    "aralik": [
+     0.0,
+     1.78
+    ],
+    "dogru": 0.841
+   },
+   {
+    "aralik": [
+     1.78,
+     2.65
+    ],
+    "dogru": 0.992
+   },
+   {
+    "aralik": [
+     2.65,
+     3.3
+    ],
+    "dogru": 0.995
+   },
+   {
+    "aralik": [
+     3.3,
+     9.03
+    ],
+    "dogru": 0.999
+   }
+  ],
+  "esik95": 0.0,
+  "kapsama95": 1.0
+ },
+ "guven_shade": {
+  "genel": 0.989,
+  "dilimler": [
+   {
+    "aralik": [
+     0.0,
+     1.76
+    ],
+    "dogru": 0.899
+   },
+   {
+    "aralik": [
+     1.76,
+     2.56
+    ],
+    "dogru": 0.996
+   },
+   {
+    "aralik": [
+     2.56,
+     3.25
+    ],
+    "dogru": 1.0
+   },
+   {
+    "aralik": [
+     3.25,
+     7.18
+    ],
+    "dogru": 1.0
+   }
+  ],
+  "esik95": 0.0,
+  "kapsama95": 1.0
+ },
+ "guven_design": {
+  "genel": 0.985,
+  "dilimler": [
+   {
+    "aralik": [
+     0.0,
+     1.4
+    ],
+    "dogru": 0.857
+   },
+   {
+    "aralik": [
+     1.4,
+     2.29
+    ],
+    "dogru": 0.998
+   },
+   {
+    "aralik": [
+     2.29,
+     3.09
+    ],
+    "dogru": 1.0
+   },
+   {
+    "aralik": [
+     3.09,
+     6.83
+    ],
+    "dogru": 0.999
+   }
+  ],
+  "esik95": 0.0,
+  "kapsama95": 1.0
+ },
+ "guven_fog": {
+  "genel": 0.902,
+  "dilimler": [
+   {
+    "aralik": [
+     0.0,
+     0.57
+    ],
+    "dogru": 0.582
+   },
+   {
+    "aralik": [
+     0.57,
+     1.31
+    ],
+    "dogru": 0.752
+   },
+   {
+    "aralik": [
+     1.31,
+     2.43
+    ],
+    "dogru": 0.937
+   },
+   {
+    "aralik": [
+     2.43,
+     7.39
+    ],
+    "dogru": 0.993
+   }
+  ],
+  "esik95": 0.8,
+  "kapsama95": 0.859
+ },
+ "guven_grade": {
+  "genel": 0.887,
+  "dilimler": [
+   {
+    "aralik": [
+     0.01,
+     0.65
+    ],
+    "dogru": 0.558
+   },
+   {
+    "aralik": [
+     0.65,
+     1.67
+    ],
+    "dogru": 0.74
+   },
+   {
+    "aralik": [
+     1.67,
+     2.93
+    ],
+    "dogru": 0.923
+   },
+   {
+    "aralik": [
+     2.93,
+     8.82
+    ],
+    "dogru": 0.979
+   }
+  ],
+  "esik95": 1.35,
+  "kapsama95": 0.795
+ }
+}
