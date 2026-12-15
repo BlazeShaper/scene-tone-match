@@ -1,0 +1,28 @@
+{
+ "okuyucu_tek_kare_ton": 0.7583,
+ "ayni_okuyucu": {
+  "n": 180,
+  "dogru": 97,
+  "oran": 0.5389,
+  "yanlis_yon": 13
+ },
+ "ayni_paket": {
+  "n": 180,
+  "dogru": 166,
+  "oran": 0.9222,
+  "yanlis_yon": 0
+ },
+ "farkli_okuyucu": {
+  "n": 180,
+  "dogru": 78,
+  "oran": 0.4333,
+  "yanlis_yon": 10
+ },
+ "farkli_paket": {
+  "n": 180,
+  "dogru": 77,
+  "oran": 0.4278,
+  "yanlis_yon": 22
+ },
+ "kabul": true
+}

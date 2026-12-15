@@ -5,7 +5,7 @@ Fog-aware scene tone estimation, safe step-wise tone correction and single-frame
 Two tools share one DINOv2 backbone:
 
 - **Tone match:** keeps the colour tone of a scene consistent with a reference frame, one safe step at a time.
-- **Style reader (new in 0.2):** reads five engine art settings (colour theme, shading, prop design, fog, tone) from one reference frame, so the engine can redraw any other scene in that style.
+- **Style reader:** reads five engine art settings (colour theme, shading, prop design, fog, tone) from one reference frame, so the engine can redraw any other scene in that style.
 
 ![style transfer](examples/style_transfer.png)
 
@@ -27,26 +27,31 @@ One reference frame, applied to six worlds:
 
 ### Results on unseen worlds
 
-Harbor, snow pass and mine were never used for training or selection. Training used 1440 frames from eight other worlds with random settings and palettes. The test frames use new cameras and random settings, and the test ran once.
+Every test below used worlds that were never used for training or selection, new cameras and random settings and palettes, and ran once. Chance level: 29 % mean, 0.2 % all five.
 
-| Setting | First version | This version |
+The shipped reader (0.3) was trained on 2040 frames from 13 worlds. Test on two new worlds, desert ruins and sewer (160 frames):
+
+| Setting | 0.2 reader (8 training worlds) | **0.3 reader (13 training worlds)** |
 |---|---:|---:|
-| Colour theme (5) | 91.1 % | **97.2 %** |
-| Shading (3) | 94.4 % | **97.2 %** |
-| Prop design (3) | 82.2 % | **86.1 %** |
-| Fog (3) | 83.3 % | **87.2 %** |
-| Tone (3) | 75.6 % | **91.1 %** |
-| Mean | 85.3 % | **91.8 %** |
-| All five correct on one frame | 45.6 % | **67.2 %** |
+| Colour theme (5) | 93.8 % | **97.5 %** |
+| Shading (3) | 93.8 % | **95.6 %** |
+| Prop design (3) | 99.4 % | **100 %** |
+| Fog (3) | 88.1 % | **93.1 %** |
+| Tone (3) | 88.7 % | **86.3 %** |
+| Mean | 92.8 % | **94.5 %** |
+| All five correct on one frame | 67.5 % | **75.6 %** |
 
-Chance level: 29 % mean, 0.2 % all five. Per world, all five correct: harbor 75.0 %, snow pass 78.3 %, mine 48.3 %.
+Per world, all five correct: desert ruins 76.3 %, sewer 75.0 %. Both readers were scored on the same frames.
+
+On a later test with two more new worlds, factory and swamp (160 frames), the 0.3 reader got 93.1 % mean and 70.6 % all five. Earlier results of the 0.2 reader on harbor, snow pass and mine are in [RESULTS.md](RESULTS.md).
 
 Known limits:
-- Dark scenes are the weak point. In the mine world, prop design and fog are read correctly only 75 % of the time.
-- The first version failed its acceptance criterion (all five correct >= 50 %) and is reported as failed. The second version was tested on new frames from the same three held-out worlds, because the first test had already been used.
+- Tone is the weakest setting. Most errors are in the sunset theme, where the warm theme clips the red channel and the tone mixes with the palette. A colour-ratio feature helps (tone 91.9 % against 90.6 % on factory and swamp), but it is a research result and not in the shipped reader yet.
+- Prop design is only readable when the world has props it can change. The rounded toy design turns boxes smaller than 6 m into spheres. In the factory world most shapes are long beams, tall columns and tanks that are already round, so classic and rounded toy look almost the same (22 of 26 rounded frames were read as classic).
+- Dark scenes are harder. In cross validation the mine world has the lowest all-five score (46 %).
 - The settings are the ones this engine exposes. The reader does not invent new styles; it picks the closest of 405 combinations.
 
-How it works: DINOv2 token mean and spread from three layers, DINOv2 means inside the predicted ground, prop and structure regions, colour, edge and fog-band statistics, and the tone estimate. A ridge classifier reads the colour theme first; the other four settings combine a global ridge with a ridge trained only on frames of that theme. The frame and its mirror image are both scored.
+How it works: DINOv2 token mean and spread from three layers, DINOv2 means inside the predicted ground, prop and structure regions, colour, edge and fog-band statistics, and the tone estimate, plus DINOv2 statistics of an exposure-normalised copy of the frame and edge features (orientation histograms, structure-tensor coherence at two scales, gradient histograms). A ridge classifier reads the colour theme first; the other four settings combine a global ridge with a ridge trained only on frames of that theme. The frame and its mirror image are both scored.
 
 ## Tone match
 
@@ -136,7 +141,7 @@ Left: ground, prop and structure. Right: near, mid and far.
 |---|---|
 | `scene_tone_match/` | Inference package and command line |
 | `weights/` | Trained head (safetensors), input normalisation, tone regressor, style reader, settings |
-| `godot_world/` | Godot 4.6 project that generates the 11 synthetic worlds, masks, tone variants and art styles |
+| `godot_world/` | Godot 4.6 project that generates the 17 synthetic worlds, masks, tone variants and art styles |
 | `research/` | Original experiment scripts (see [research/README.md](research/README.md)) |
 | `results/` | Locked test results of each stage as JSON |
 | `examples/` | Sample frames from the unseen test worlds |

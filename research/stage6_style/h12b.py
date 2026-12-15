@@ -58,16 +58,19 @@ def ridge_w(Z, T, lam):
     return np.linalg.solve(A, Z1.T @ T)
 def ridge_s(Z, W): return np.c_[Z, np.ones(len(Z))] @ W
 def onehot(y, n): return np.eye(n)[y] * 2 - 1
+def ridge_all(Z, Y, lam):   # tum ayarlar tek cozumde (ayni A matrisi); ayar basina ridge_w ile ayni sonuc
+    T = np.concatenate([onehot(Y[:, i], n) for i, n in enumerate(NK)], 1); Wt = ridge_w(Z, T, lam)
+    return np.split(Wt, np.cumsum(NK)[:-1], axis=1)
 class Ridge:
     def __init__(s, lam, wcol, cond=False): s.lam, s.wcol, s.cond = lam, wcol, cond
     def fit(s, X, Y):
         s.tr = std_fit(X, s.wcol); Z = s.tr(X)
-        s.W = [ridge_w(Z, onehot(Y[:, i], n), s.lam) for i, n in enumerate(NK)]
+        s.W = ridge_all(Z, Y, s.lam)
         if s.cond:
             s.Wc = {}
             for t in range(5):
                 k = Y[:, 0] == t
-                s.Wc[t] = [ridge_w(Z[k], onehot(Y[k, i], n), s.lam) for i, n in enumerate(NK)]
+                s.Wc[t] = ridge_all(Z[k], Y[k], s.lam)
         return s
     def scores(s, X):
         Z = s.tr(X); S = [ridge_s(Z, w) for w in s.W]

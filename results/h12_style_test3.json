@@ -1,0 +1,184 @@
+{
+ "model": "v3_l1000_w6.0",
+ "v2": {
+  "yeni_dunyalar": {
+   "ort": 0.9133,
+   "tam": 0.6417,
+   "ayar": {
+    "theme": 0.967,
+    "shade": 0.925,
+    "design": 0.975,
+    "fog": 0.825,
+    "grade": 0.875
+   }
+  },
+  "eski_test_dunyalari": {
+   "ort": 0.8967,
+   "tam": 0.5833,
+   "ayar": {
+    "theme": 0.958,
+    "shade": 0.942,
+    "design": 0.85,
+    "fog": 0.817,
+    "grade": 0.917
+   }
+  },
+  "hepsi": {
+   "ort": 0.905,
+   "tam": 0.6125,
+   "ayar": {
+    "theme": 0.963,
+    "shade": 0.933,
+    "design": 0.912,
+    "fog": 0.821,
+    "grade": 0.896
+   }
+  },
+  "Liman": {
+   "ort": 0.96,
+   "tam": 0.8,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 1.0,
+    "design": 0.925,
+    "fog": 0.925,
+    "grade": 0.975
+   }
+  },
+  "Karlı geçit": {
+   "ort": 0.935,
+   "tam": 0.725,
+   "ayar": {
+    "theme": 0.95,
+    "shade": 1.0,
+    "design": 0.925,
+    "fog": 0.925,
+    "grade": 0.875
+   }
+  },
+  "Maden": {
+   "ort": 0.795,
+   "tam": 0.225,
+   "ayar": {
+    "theme": 0.95,
+    "shade": 0.825,
+    "design": 0.7,
+    "fog": 0.6,
+    "grade": 0.9
+   }
+  },
+  "Yeraltı mezarlığı": {
+   "ort": 0.8767,
+   "tam": 0.5333,
+   "ayar": {
+    "theme": 0.967,
+    "shade": 0.85,
+    "design": 0.967,
+    "fog": 0.767,
+    "grade": 0.833
+   }
+  },
+  "Sera": {
+   "ort": 0.95,
+   "tam": 0.75,
+   "ayar": {
+    "theme": 0.967,
+    "shade": 1.0,
+    "design": 0.983,
+    "fog": 0.883,
+    "grade": 0.917
+   }
+  }
+ },
+ "v3": {
+  "yeni_dunyalar": {
+   "ort": 0.9167,
+   "tam": 0.6917,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 0.95,
+    "design": 0.933,
+    "fog": 0.825,
+    "grade": 0.9
+   }
+  },
+  "eski_test_dunyalari": {
+   "ort": 0.8917,
+   "tam": 0.575,
+   "ayar": {
+    "theme": 0.967,
+    "shade": 0.95,
+    "design": 0.825,
+    "fog": 0.808,
+    "grade": 0.908
+   }
+  },
+  "hepsi": {
+   "ort": 0.9042,
+   "tam": 0.6333,
+   "ayar": {
+    "theme": 0.971,
+    "shade": 0.95,
+    "design": 0.879,
+    "fog": 0.817,
+    "grade": 0.904
+   }
+  },
+  "Liman": {
+   "ort": 0.96,
+   "tam": 0.8,
+   "ayar": {
+    "theme": 1.0,
+    "shade": 1.0,
+    "design": 0.875,
+    "fog": 0.95,
+    "grade": 0.975
+   }
+  },
+  "Karlı geçit": {
+   "ort": 0.93,
+   "tam": 0.675,
+   "ayar": {
+    "theme": 0.95,
+    "shade": 1.0,
+    "design": 0.925,
+    "fog": 0.925,
+    "grade": 0.85
+   }
+  },
+  "Maden": {
+   "ort": 0.785,
+   "tam": 0.25,
+   "ayar": {
+    "theme": 0.95,
+    "shade": 0.85,
+    "design": 0.675,
+    "fog": 0.55,
+    "grade": 0.9
+   }
+  },
+  "Yeraltı mezarlığı": {
+   "ort": 0.8867,
+   "tam": 0.6333,
+   "ayar": {
+    "theme": 0.983,
+    "shade": 0.9,
+    "design": 0.9,
+    "fog": 0.767,
+    "grade": 0.883
+   }
+  },
+  "Sera": {
+   "ort": 0.9467,
+   "tam": 0.75,
+   "ayar": {
+    "theme": 0.967,
+    "shade": 1.0,
+    "design": 0.967,
+    "fog": 0.883,
+    "grade": 0.917
+   }
+  }
+ },
+ "kabul": true
+}

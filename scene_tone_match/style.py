@@ -6,7 +6,10 @@ colour theme, shading, prop design, fog and tone. The matching Godot world
 
 Features: DINOv2 token mean and std (layers 5, 9, 12), DINOv2 means inside the
 predicted ground / prop / structure regions (layers 9, 12), colour, edge and
-fog-band statistics and the tone estimate. Classifier: ridge one-vs-rest, where
+fog-band statistics and the tone estimate. Heads saved with ext=1 also use
+DINOv2 statistics of an exposure-normalised copy of the frame and hand-made edge
+features (orientation histograms, structure-tensor coherence at two scales and
+gradient histograms, globally and inside the prop region). Classifier: ridge one-vs-rest, where
 every setting except the theme also has a theme-conditional ridge that is
 averaged with the global one. The frame and its mirror image are both scored.
 """
@@ -26,6 +29,12 @@ NAMES = list(SETTINGS)
 SIZES = [len(v) for v in SETTINGS.values()]
 
 
+def _boxf(x, r):
+    c = np.cumsum(np.cumsum(np.pad(x, ((r + 1, r), (r + 1, r)), mode="edge"), 0), 1)
+    k = 2 * r + 1
+    return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / k ** 2
+
+
 class StyleReader:
     def __init__(self, base: SceneToneMatch | None = None, weights: str | Path = WEIGHTS, **kw):
         self.m = base or SceneToneMatch(weights=weights, **kw)
@@ -34,6 +43,7 @@ class StyleReader:
         self.nd, self.wcol = int(z["nd"]), float(z["wcol"])
         self.W = [z[f"W{i}"].astype("f8") for i in range(5)]
         self.Wc = {t: [z[f"Wc{t}_{i}"].astype("f8") for i in range(5)] for t in range(5)}
+        self.ext = bool(int(z["ext"])) if "ext" in z.files else False
 
     # ---------- features
     def features(self, im: Image.Image) -> np.ndarray:
@@ -67,7 +77,55 @@ class StyleReader:
             np.histogram(lum, 12, (0, 1))[0] / lum.size, np.histogram(s, 8, (0, 1))[0] / s.size, hh, gh,
             [s.mean(), (lum < .06).mean(), (g > .2).mean(), lum[:200].mean() - lum[400:].mean(), lum[:200].std(), lum[400:].std()],
             m._global(a), m._bands(a, depth), [m.tone(im, depth)]])
-        return np.concatenate(d + [col]).astype("f4")
+        base = np.concatenate(d + [col]).astype("f4")
+        if not self.ext:
+            return base
+        dx, ex = self._extra(im, cls)
+        return np.concatenate([base[:4608], dx, base[4608:], ex]).astype("f4")
+
+    def _dino_stats(self, im: Image.Image) -> np.ndarray:
+        m = self.m
+        torch = m.torch
+        a0 = (np.asarray(im.resize(tuple(m.cfg["dino_input"]), Image.Resampling.BICUBIC), "f4") / 255. - MEAN) / STD
+        x = torch.from_numpy(a0[None]).permute(0, 3, 1, 2).contiguous().to(m.device)
+        with torch.inference_mode():
+            hs = m.dino(pixel_values=x, output_hidden_states=True).hidden_states
+        out = []
+        for i in m.cfg["dino_layers"]:
+            t = hs[i][0, 1:].float()
+            out += [t.mean(0).cpu().numpy(), t.std(0).cpu().numpy()]
+        return np.concatenate(out)
+
+    def _extra(self, im: Image.Image, cls: np.ndarray):
+        prop = np.kron(cls.reshape(30, 48) == 2, np.ones((20, 20), bool))
+        a = np.asarray(im, "f4") / 255.
+        med = float(np.median(a @ LUMA))
+        g = float(np.clip(np.log(.42) / np.log(max(med, .01)), .35, 1.))
+        ae = np.clip(a ** g, 0, 1)
+        L = ae @ LUMA
+        gy, gx = np.gradient(L)
+        mag = np.hypot(gx, gy)
+        ang = np.mod(np.arctan2(gy, gx), np.pi)
+        J = [gx * gx, gy * gy, gx * gy]
+
+        def coh(r):
+            xx, yy, xy = [_boxf(j, r) for j in J]
+            return np.sqrt((xx - yy) ** 2 + 4 * xy ** 2) / (xx + yy + 1e-6)
+
+        cs, cl = coh(2), coh(10)
+        edge = mag > .02
+        f = []
+        for reg in (np.ones_like(prop), prop):
+            e = edge & reg
+            n = max(e.sum(), 1)
+            f += list(np.histogram(ang[e], 12, (0, np.pi), weights=mag[e])[0] / (mag[e].sum() + 1e-6))
+            f += [cs[e].sum() / n, cl[e].sum() / n, (cl[e] / (cs[e] + 1e-3)).sum() / n, e.mean() / max(reg.mean(), 1e-3)]
+            rr = reg.astype(bool)
+            mm = mag[rr] if rr.any() else mag.ravel()
+            f += list(np.histogram(np.log10(mm + 1e-4), 10, (-4, 0))[0] / mm.size) + [((mm > .002) & (mm < .02)).mean(), (mm <= .002).mean()]
+        f += [g, med, prop.mean()]
+        ime = Image.fromarray((ae * 255).astype("u1"))
+        return self._dino_stats(ime), np.array(f, "f4")
 
     # ---------- classifier
     def _scores(self, x: np.ndarray) -> list:

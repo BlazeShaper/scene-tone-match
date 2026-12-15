@@ -367,6 +367,126 @@ func mine():
             box(x,.55,z+1.,1.1,.7,1.6,metal,2)
             for k in range(3):orb(x+rand(-.3,.3),1.,z+1.+rand(-.5,.5),.22,["c8822e","8a6a3a","9b5a2a"][k],2)
     box(0,1,-41,6,2,.5,"ff7a2a",1,true)
+func catacomb():
+    box(0,-.15,-14,10,.3,70,"3b3530",0)
+    box(0,3.7,-14,7,.2,70,"241f1c")
+    for sd in [-1,1]:box(3.2*sd,1.8,-14,.3,3.6,70,"3a332e")
+    for j in 15:
+        var z=8-j*3.
+        for sd in [-1,1]:
+            box(2.7*sd,1.6,z,.45,3.2,.45,stone,1)
+            for row in range(3):
+                box(3.02*sd,.55+row*1.05,z+1.5,.12,.6,1.7,"171311",1)
+                if rng.randf()<.7:orb(2.95*sd,.42+row*1.05,z+1.5+rand(-.4,.4),.13,"d9cfb6",2)
+            if j%2==0:
+                box(1.55*sd,.35,z+1.5,.85,.7,1.9,stone,2)
+                box(1.55*sd,.74,z+1.5,.95,.1,2.,trim,2)
+                cone(1.55*sd+rand(-.2,.2),.9,z+1.,.04,.22,.04,"efe6cf",2)
+                orb(1.55*sd,1.05,z+1.,.04,glow,2,true)
+            elif rng.randf()<.6:
+                cone(1.9*sd,.35,z+1.2,.18,.7,.12,wood,2)
+        box(0,3.35,z,5.9,.45,.5,stone,1)
+    box(0,1.2,-41,2.,2.4,.4,"ffb860",1,true)
+func greenhouse():
+    box(0,-.15,-14,14,.3,70,"6f7a5e",0)
+    box(0,.01,-14,2.2,.02,70,"b9ae95",0)
+    for j in 15:
+        var z=8-j*3.
+        for sd in [-1,1]:
+            box(4.6*sd,2.6,z,.12,5.2,.12,metal,1)
+            box(2.3*sd,.35,z+1.5,1.4,.7,2.4,wood,2)
+            for k in range(3):
+                orb(2.3*sd+rand(-.4,.4),.9+rand(0,.3),z+1.5+rand(-.8,.8),rand(.3,.55),["4f8a3c","6aa24a","3f7a46"][k],2)
+            if j%3==1:
+                cone(1.3*sd,.25,z,.22,.5,.28,"b5653d",2)
+                orb(1.3*sd,.75,z,.3,"5e9c48",2)
+            if j%4==2:
+                cone(3.6*sd,1.6,z+.5,.12,3.2,.08,wood,1)
+                for k in range(4):orb(3.6*sd+rand(-.7,.7),3.3+rand(-.2,.3),z+.5+rand(-.7,.7),rand(.4,.7),"4c8f3e",2)
+        box(0,5.2,z,9.3,.12,.12,metal,1)
+        if j%2==0:orb(0,4.4,z,.16,glow,2,true)
+    box(0,2.5,-41,9,5,.3,"cfe3df",1)
+func ruins():
+    box(0,-.15,-14,40,.3,70,"c9a877",0)
+    for j in 8:
+        var z=6-j*6.
+        for sd in [-1,1]:
+            var x=sd*rand(3.,4.2)
+            if rng.randf()<.75:
+                cone(x,1.8,z,.45,3.6,.45,stone,1,false,16)
+                box(x,3.75,z,1.1,.3,1.1,trim,1)
+            else:
+                cone(x,.35,z,.5,.7,.45,stone,2,false,16)
+                orb(x+.9*sd,.25,z+.6,.35,stone,2)
+            if j%2==0:
+                box(sd*7.,2.,z-3.,3.,4.,3.,stone,1)
+                orb(sd*7.,4.,z-3.,1.45,trim,1)
+            if rng.randf()<.5:orb(sd*rand(1.,2.2),.2,z+rand(-2.,2.),rand(.2,.45),"b08f62",2)
+        if j%3==1:
+            box(0,4.6,z,8.8,.6,.8,stone,1)
+    orb(0,0,-36,9.,"b68f5e",1)
+    box(0,1.,-20,.6,.6,.6,glow,2,true)
+func sewer():
+    box(0,-.6,-14,2.6,.3,70,"2f4a44",0)
+    for sd in [-1,1]:
+        box(2.3*sd,-.15,-14,2.,.3,70,stone,0)
+        for q in range(14):box(3.6*sd,2.2,8.5-q*5.,.4,5.,5.,stone,1)
+        for k in range(3):
+            for q in range(14):
+                var p=cone(3.1*sd,.6+k*.75,8.5-q*3.6,.16+k*.04,3.5,.16+k*.04,[metal,trim,"6e4b3a"][k],2,false,14)
+                p.rotation.x=PI/2+p.rotation.x*.3
+    for q in range(14):box(0,4.8,8.5-q*5.,7.6,.4,5.,stone,1)
+    for j in 12:
+        var z=7-j*4.
+        box(0,4.3,z,7.2,.6,.5,trim,1)
+        for sd in [-1,1]:
+            box(3.25*sd,2.,z,.35,4.,.5,trim,1)
+            if rng.randf()<.5:cone(2.4*sd,.4,z+rand(-1.,1.),.3,.8,.3,"5d4a3a",2,false,14)
+            if rng.randf()<.4:box(2.2*sd,.3,z+1.5,.6,.6,.6,wood,2)
+        if j%2==0:orb(0,3.8,z,.14,glow,2,true)
+    box(0,2.,-41,7.6,4.6,.3,"2a2a2a",1)
+func factory():
+    box(0,-.15,-14,40,.3,70,"6a6a66",0)
+    for j in 30:box(0,.005,8-j*1.9,1.2,.02,.12,"c9a53a",0)
+    for j in 8:
+        var z=6-j*6.
+        for sd in [-1,1]:
+            box(5.5*sd,3.5,z,.5,7.,.5,metal,1)
+            if j%2==0:
+                box(3.2*sd,.6,z-2.,1.8,1.2,2.6,"5f6e62",2)
+                cone(3.2*sd,1.6,z-2.,.25,.9,.25,trim,2,false,14)
+                box(3.2*sd,1.3,z-3.,1.4,.2,.2,"8a3b2e",2)
+            else:
+                cone(3.6*sd,1.4,z-1.,.9,2.8,.9,"7d8790",2,false,18)
+                box(3.6*sd,2.9,z-1.,.3,.3,.3,trim,2)
+            if rng.randf()<.5:crate(2.0*sd,z+rand(-1.,1.),rand(.5,.8))
+        box(0,7.1,z,11.4,.5,.5,metal,1)
+        var b=cone(0,5.6,z+3.,.12,11.,.12,trim,1,false,12)
+        b.rotation.z=PI/2
+        if j%2==0:orb(rand(-2.,2.),5.2,z,.18,glow,2,true)
+    for sd in [-1,1]:box(1.6*sd,.45,-14,.9,.9,60,"3d3f42",2)
+    box(0,4.,-40,12,8.,.4,stone,1)
+    for i in 4:box(-4.5+i*3.,5.5,-39.7,1.6,1.,.1,glow,1,true)
+func swamp():
+    box(0,-.4,-14,90,.1,90,"2c3b2a",0)
+    for j in 34:box(0,-.12+.02*sin(j),8-j*1.4,2.2,.12,1.,"6b5338",0)
+    for j in 10:
+        var z=6-j*4.8
+        for sd in [-1,1]:
+            var x=sd*rand(4.,7.)
+            if j%3==0:
+                for q in 4:cone(x+(q%2-.5)*1.6,.3,z+(q/2-.5)*1.6,.1,1.4,.1,wood,1,false,8)
+                box(x,1.5,z,2.4,1.5,2.2,"5a4a36",1)
+                cone(x,2.8,z,1.9,1.1,.05,"6d6a3a",1,false,4)
+                orb(x-1.3*sd,1.4,z+.6,.12,glow,2,true)
+            else:
+                cone(x,1.6,z,.28,3.2,.12,"3f3428",1,false,10)
+                var br=cone(x+.5*sd,2.6,z,.08,1.6,.04,"3f3428",1,false,8)
+                br.rotation.z=-.8*sd
+            for r in 3:cone(sd*rand(1.4,3.),.05,z+rand(-2.,2.),.03,rand(.8,1.6),.01,"7a8a4a",2,false,6)
+            if rng.randf()<.5:orb(sd*rand(1.6,3.),-.2,z+rand(-1.,1.),rand(.3,.6),"4e5a3c",2)
+        if j%2==1:lightpost(1.3,z,1.8)
+    for i in 7:cone(-18+i*6,4,-42,.5,8,.2,"2f2a22",1,false,10)
 func build(i:int):
     if is_instance_valid(stage):stage.free()
     stage=Node3D.new()
@@ -377,9 +497,9 @@ func build(i:int):
     for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
     rng.seed=86650+i*137
     wob.seed=4242+i
-    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37"][i]
-    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826"][i]
-    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44"][i]
+    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048"][i]
+    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630"][i]
+    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a"][i]
     match i:
         0:city()
         1:village()
@@ -392,6 +512,12 @@ func build(i:int):
         8:harbor()
         9:snowpass()
         10:mine()
+        11:catacomb()
+        12:greenhouse()
+        13:ruins()
+        14:sewer()
+        15:factory()
+        16:swamp()
 func apply_jitter():
     for tag in mats.keys():
         var b=base[tag]

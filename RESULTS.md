@@ -46,7 +46,7 @@ Each stage was tested on worlds that were held out from training and selection. 
 - Tone correction with a same-world reference: **accepted.**
 - Depth and class head: **rejected** under its own criterion (+3 points on both class IoU and depth accuracy). Depth improved a lot, but class IoU fell in the mine world, where the rock walls are labelled "structure" while similar rocks in the training data are "prop". Neither the labels nor the criterion were changed after the test.
 
-## Stage 6: art style reader (this release)
+## Stage 6: art style reader (0.2)
 - The Godot world gained five art settings: colour theme (natural, neon night, pastel, noir, sunset), shading (smooth, cel, ink outline), prop design (classic, wonky handmade, rounded toy), fog (clear, normal, dense) and tone. The default settings render exactly the same pixels as before.
 - Task: read all five settings from one frame of an unseen world.
 - Criterion: mean accuracy >= 85 % and all five correct on >= 50 % of frames.
@@ -62,8 +62,37 @@ Each stage was tested on worlds that were held out from training and selection. 
 | Mine | 98.3 | 91.7 | 75.0 | 75.0 | 88.3 | 85.7 | 48.3 |
 | All | 97.2 | 97.2 | 86.1 | 87.2 | 91.1 | **91.8** | **67.2** |
 
+## Stage 7: style reader on more worlds (0.3, this release)
+Each version below was chosen by leave-one-world-out cross validation on training worlds only and tested once on worlds it had never seen. Every criterion was written before its test.
+
+- Version 3: DINOv2 statistics of an exposure-normalised copy of the frame and hand-made edge features (orientation histograms, structure-tensor coherence at two scales, soft-shadow share in the prop region), still 1440 frames from 8 worlds. Test on two new worlds, catacomb and greenhouse, plus new frames from harbor, snow pass and mine (240 frames). New worlds: mean 91.7 %, all five 69.2 % (version 2: 91.3 %, 64.2 %). All 240 frames: all five 63.3 % against 61.3 %. **Accepted** (small gain, only on the new worlds; mine stayed at 25 % all five).
+- Error analysis: the reader confused the world's own shapes with the prop design. In the mine, all 12 classic frames were read as rounded toy, because the mine's own rocks are round.
+- Version 4 (shipped): the same features, 2040 frames from 13 worlds (5 more worlds). Cross validation over 13 worlds: all five 67.2 %. Test on two new worlds, desert ruins and sewer (160 frames). Criterion: all five above version 3 on the same frames and mean >= 88 %.
+
+| | Theme | Shading | Design | Fog | Tone | Mean | All five |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Version 3 | 93.8 | 93.8 | 99.4 | 88.1 | 88.7 | 92.8 | 67.5 |
+| **Version 4** | 97.5 | 95.6 | 100 | 93.1 | 86.3 | **94.5** | **75.6** |
+| Desert ruins (v4) | 95.0 | 93.8 | 100 | 96.3 | 88.7 | 94.8 | 76.3 |
+| Sewer (v4) | 100 | 97.5 | 100 | 90.0 | 83.8 | 94.3 | 75.0 |
+
+**Accepted.** More training worlds was the largest single gain.
+
+- Tone with a reference from a different world, using the style reader as the controller instead of the tone model (360 cases on desert ruins and sewer). Different world: 43.3 % against 42.8 % for the tone model, with fewer wrong-direction steps (10 against 22). Accepted under its criterion but with no practical gain, so it was not shipped. The tone model's different-world accuracy on these new worlds (42.8 %) is much lower than the 76.7 % measured in stage 5, so different-world references remain unreliable.
+- Version 5 (research, not shipped): a colour-ratio feature for tone (log R/G and log B/G histograms of unclipped pixels, whole frame and far band, plus clipping shares), 2800 frames from 15 worlds. Cross validation over 15 worlds: all five 71.1 % against 69.4 % without the new feature, tone 88.6 % against 86.6 %, tone in the sunset theme 77.0 % against 70.6 %. Test on two new worlds, factory and swamp (160 frames). Criterion: all five above version 4 on the same frames and mean >= 90 %.
+
+| | Theme | Shading | Design | Fog | Tone | Mean | All five | Sunset tone |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Version 4 | 98.8 | 98.8 | 80.0 | 97.5 | 90.6 | 93.1 | 70.6 | 85.2 |
+| Version 5 | 98.1 | 99.4 | 81.9 | 96.9 | 91.9 | 93.6 | 71.9 | 88.9 |
+
+**Accepted**, but the all-five gain is 2 frames out of 160, so it is weak evidence. The tone gain agrees with cross validation.
+- Factory: 22 of 26 rounded toy frames were read as classic. This is a limit of the renderer, not of the reader: rounded toy only turns boxes smaller than 6 m into spheres, and the factory is mostly long beams, tall columns and tanks that are already round, so the two designs look almost the same.
+
 ## Next steps
-- Make style reading robust in dark scenes (mine: design and fog at 75 %).
+- Make the rounded toy design change large structures too (rounded edges), so prop design is visible in every world, then render all data again.
+- Ship the colour-ratio tone feature in the package.
+- Make style reading robust in dark scenes (mine is still the weakest world in cross validation).
 - Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.
 - Validate on real game footage and with human preference judgements.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.

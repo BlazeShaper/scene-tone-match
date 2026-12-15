@@ -1,0 +1,77 @@
+{
+ "v4": {
+  "model": "v3_l3000_w3.0",
+  "hepsi": {
+   "ort": 0.9313,
+   "tam": 0.7063,
+   "ayar": {
+    "theme": 0.988,
+    "shade": 0.988,
+    "design": 0.8,
+    "fog": 0.975,
+    "grade": 0.906
+   }
+  },
+  "Fabrika": {
+   "ort": 0.9075,
+   "tam": 0.6,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 1.0,
+    "design": 0.713,
+    "fog": 0.963,
+    "grade": 0.887
+   }
+  },
+  "Bataklık": {
+   "ort": 0.955,
+   "tam": 0.8125,
+   "ayar": {
+    "theme": 1.0,
+    "shade": 0.975,
+    "design": 0.887,
+    "fog": 0.988,
+    "grade": 0.925
+   }
+  },
+  "ton_gun_batimi": 0.852
+ },
+ "v5": {
+  "model": "renk_l3000_w3",
+  "hepsi": {
+   "ort": 0.9363,
+   "tam": 0.7188,
+   "ayar": {
+    "theme": 0.981,
+    "shade": 0.994,
+    "design": 0.819,
+    "fog": 0.969,
+    "grade": 0.919
+   }
+  },
+  "Fabrika": {
+   "ort": 0.9125,
+   "tam": 0.6,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 1.0,
+    "design": 0.725,
+    "fog": 0.95,
+    "grade": 0.912
+   }
+  },
+  "Bataklık": {
+   "ort": 0.96,
+   "tam": 0.8375,
+   "ayar": {
+    "theme": 0.988,
+    "shade": 0.988,
+    "design": 0.912,
+    "fog": 0.988,
+    "grade": 0.925
+   }
+  },
+  "ton_gun_batimi": 0.889
+ },
+ "kabul": true
+}

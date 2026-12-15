@@ -1,0 +1,148 @@
+{
+ "secilen": {
+  "aday": "renk_l3000_w3",
+  "ort": 0.9337,
+  "tam": 0.7114,
+  "ayar": {
+   "theme": 0.979,
+   "shade": 0.986,
+   "design": 0.945,
+   "fog": 0.872,
+   "grade": 0.886
+  },
+  "ton_tema": {
+   "doğal": 0.847,
+   "neon gece": 0.861,
+   "pastel": 0.964,
+   "noir": 1.0,
+   "gün batımı": 0.77
+  },
+  "dunya_tam": {
+   "Şehir": 0.786,
+   "Köy": 0.836,
+   "Kütüphane": 0.527,
+   "Uzay istasyonu": 0.641,
+   "Orman": 0.564,
+   "Gotik şato": 0.791,
+   "Zindan": 0.736,
+   "Çöl çarşısı": 0.777,
+   "Liman": 0.812,
+   "Karlı geçit": 0.75,
+   "Maden": 0.463,
+   "Yeraltı mezarlığı": 0.65,
+   "Sera": 0.844,
+   "Çöl harabesi": 0.775,
+   "Kanalizasyon": 0.758
+  }
+ },
+ "hepsi": [
+  {
+   "aday": "v4oz_l3000_w3",
+   "ort": 0.9294,
+   "tam": 0.6939,
+   "ayar": {
+    "theme": 0.974,
+    "shade": 0.987,
+    "design": 0.946,
+    "fog": 0.874,
+    "grade": 0.866
+   },
+   "ton_tema": {
+    "doğal": 0.823,
+    "neon gece": 0.867,
+    "pastel": 0.951,
+    "noir": 0.994,
+    "gün batımı": 0.706
+   },
+   "dunya_tam": {
+    "Şehir": 0.745,
+    "Köy": 0.841,
+    "Kütüphane": 0.482,
+    "Uzay istasyonu": 0.609,
+    "Orman": 0.559,
+    "Gotik şato": 0.768,
+    "Zindan": 0.695,
+    "Çöl çarşısı": 0.791,
+    "Liman": 0.8,
+    "Karlı geçit": 0.744,
+    "Maden": 0.425,
+    "Yeraltı mezarlığı": 0.637,
+    "Sera": 0.85,
+    "Çöl harabesi": 0.767,
+    "Kanalizasyon": 0.75
+   }
+  },
+  {
+   "aday": "renk_l3000_w3",
+   "ort": 0.9337,
+   "tam": 0.7114,
+   "ayar": {
+    "theme": 0.979,
+    "shade": 0.986,
+    "design": 0.945,
+    "fog": 0.872,
+    "grade": 0.886
+   },
+   "ton_tema": {
+    "doğal": 0.847,
+    "neon gece": 0.861,
+    "pastel": 0.964,
+    "noir": 1.0,
+    "gün batımı": 0.77
+   },
+   "dunya_tam": {
+    "Şehir": 0.786,
+    "Köy": 0.836,
+    "Kütüphane": 0.527,
+    "Uzay istasyonu": 0.641,
+    "Orman": 0.564,
+    "Gotik şato": 0.791,
+    "Zindan": 0.736,
+    "Çöl çarşısı": 0.777,
+    "Liman": 0.812,
+    "Karlı geçit": 0.75,
+    "Maden": 0.463,
+    "Yeraltı mezarlığı": 0.65,
+    "Sera": 0.844,
+    "Çöl harabesi": 0.775,
+    "Kanalizasyon": 0.758
+   }
+  },
+  {
+   "aday": "renk_l1000_w3",
+   "ort": 0.9332,
+   "tam": 0.7093,
+   "ayar": {
+    "theme": 0.98,
+    "shade": 0.986,
+    "design": 0.948,
+    "fog": 0.868,
+    "grade": 0.884
+   },
+   "ton_tema": {
+    "doğal": 0.843,
+    "neon gece": 0.857,
+    "pastel": 0.962,
+    "noir": 1.0,
+    "gün batımı": 0.765
+   },
+   "dunya_tam": {
+    "Şehir": 0.786,
+    "Köy": 0.845,
+    "Kütüphane": 0.505,
+    "Uzay istasyonu": 0.605,
+    "Orman": 0.568,
+    "Gotik şato": 0.782,
+    "Zindan": 0.745,
+    "Çöl çarşısı": 0.809,
+    "Liman": 0.787,
+    "Karlı geçit": 0.744,
+    "Maden": 0.5,
+    "Yeraltı mezarlığı": 0.637,
+    "Sera": 0.838,
+    "Çöl harabesi": 0.792,
+    "Kanalizasyon": 0.733
+   }
+  }
+ ]
+}
