@@ -50,7 +50,7 @@ scene-tone-match segment examples/mine_neutral.png --out masks.png
 ```json
 {"settings": {"theme": "natural", "shading": "smooth", "design": "classic", "fog": "normal", "tone": "neutral"},
  "levels":   {"theme": 0, "shading": 0, "design": 0, "fog": 1, "tone": 1},
- "margin":   {"theme": 4.326, "shading": 4.443, "design": 4.304, "fog": 2.467, "tone": 2.018},
+ "margin":   {"theme": 4.262, "shading": 4.654, "design": 1.682, "fog": 2.496, "tone": 2.976},
  "godot_job": {"theme": 0, "shade": 0, "design": 0, "fog": 1, "grade": 0}}
 ```
 
