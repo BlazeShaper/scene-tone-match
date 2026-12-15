@@ -104,3 +104,37 @@ Test7: Arşiv deposu ve Kanyon, 160 kare, bir kez.
 küçük bir lamba kutusu (onizleme_v7/kanyon/design_organic.png). Etiket gözlenemiyor.
 Yayın kararı (test sonrası, açıkça belirtilerek): v6b, önceki yayın v4'ten iki testte de iyi (test6 tam 84,4'e 81,9;
 test7 65,6'ya 58,8), bu yüzden paket v6b'ye geçer; README'de ret ve sebebi yazılır.
+
+## Deney 10: sisi gerçek derinliğe göre okumak (kâhin) — fayda yok, hat kapatıldı
+Motor 3 bit düzlemiyle metrik derinlik yazar (0,25 m adım; bant maskesiyle birebir doğrulandı; derinlik.py).
+Kütüphane'de görünen en uzak nokta 18 m: normal sis orada ancak %28.
+Kâhin özelliği: karo kontrastının ve uzak renge uzaklığın gerçek derinliğe karşı log eğimi, derinlik dilimlerine göre
+kontrast/renk profili. 15 dünya x 40 kare (egitim3 pozları), dünya-dışarıda CV, yalnız keşif:
+| Özellik | Sis | Kısa dünyalar (Kütüphane, İstasyon, Mezarlık) |
+|---|---:|---:|
+| Sis bloğu (yerleşim bantları) | %59 | %48-55 |
+| Kâhin eğim (gerçek derinlik) | %63 | %62 |
+| Tam model (v6b özellikleri) | %80,8 | %68,3 |
+| Tam model + kâhin eğim | %81,0 | %67,5 |
+Gerçek derinlikle bile eğim tam modele katkı vermiyor: kontrastın uzaklıkla değişimi sahne dokusuna da bağlı ve DINO
+özellikleri bu bilgiyi zaten taşıyor. Tahmini derinlik daha kötü olacağı için derinlik kafası eğitilmedi.
+Sonuç: kısa mekânlarda sis, tek kareden bu motorda kabaca %70 civarında okunabiliyor; README'de sınır olarak kalır.
+
+## Deney 11 (v8, yayınlanan): klasik tasarım köşeli gölgelendirme — test8 ölçütünde REDDEDİLDİ, yine de yayınlandı
+Kök neden (v6b Kanyon hatası): klasik küreler 12x6 parçalı ama yumuşak gölgeli; yuvarlak tasarımdan ayırt edilmiyor.
+Motor: klasik tasarım düz yüzlü gölgelendirilir (ekran türevinden yüz normali; world.gdshader flat_shade). Kutular
+değişmez. 1057 klasik kare yeniden çizildi. Eğitim dünya 0-18 (3120 kare), v6b tarifi.
+CV (19 dünya): ort %94,5, tam %76,5 (v6b 17 dünyada %72,9), tasarım %97,5 (%94,7). Maden tam %46 -> %70,
+Orman %57 -> %73, Kanyon tasarım %89. Güven: ton margin >= 1,45 -> %95 (kapsama %78), sis >= 0,72 (%86).
+Test8: Mantar ormanı ve Tapınak avlusu, 160 kare, bir kez.
+| | Ortalama | Tam | Tema | Gölgeleme | Tasarım | Sis | Ton |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v6b (paket) | 93,4 | 71,3 | 97,5 | 97,5 | 80,6 | 98,8 | 92,5 |
+| **v8** | **95,1** | **76,9** | 98,1 | 99,4 | 85,0 | 99,4 | 93,8 |
+| Mantar ormanı (v8) | 92,3 | 61,3 | 100 | 98,8 | 71,3 | 100 | 91,2 |
+| Tapınak avlusu (v8) | 98,0 | 92,5 | 96,3 | 100 | 98,8 | 98,8 | 96,3 |
+Ölçüt: ort >= %90 ve tam >= %70 tuttu, tasarım >= %90 tutmadı (%85) -> REDDEDİLDİ. Mantar ormanında klasik 23/31
+"yuvarlak"; 23 hatanın 17'si cel/mürekkep gölgelemede: iki tonlu ışık köşeli yüzleri aynı banda topluyor, köşelilik
+kayboluyor. Yanlış tasarım kararlarının ortalama margin'i 0,76, doğruların 3,03. Test8'de (test sonrası bakıldı)
+tasarım margin >= 1,5: %99,2 doğru, kapsama %75. CV ton eşiği 1,45 test8'de %98,5 doğru (kapsama %83).
+Yayın kararı (test sonrası, açıkça): v8 paketteki v6b'den test8'de ve CV'de iyi -> paket v8'e geçer.

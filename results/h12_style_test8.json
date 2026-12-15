@@ -1,0 +1,73 @@
+{
+ "v6b_paket": {
+  "hepsi": {
+   "ort": 0.9338,
+   "tam": 0.7125,
+   "ayar": {
+    "theme": 0.975,
+    "shade": 0.975,
+    "design": 0.806,
+    "fog": 0.988,
+    "grade": 0.925
+   }
+  },
+  "Mantar ormanı": {
+   "ort": 0.895,
+   "tam": 0.525,
+   "ayar": {
+    "theme": 1.0,
+    "shade": 0.95,
+    "design": 0.613,
+    "fog": 1.0,
+    "grade": 0.912
+   }
+  },
+  "Tapınak avlusu": {
+   "ort": 0.9725,
+   "tam": 0.9,
+   "ayar": {
+    "theme": 0.95,
+    "shade": 1.0,
+    "design": 1.0,
+    "fog": 0.975,
+    "grade": 0.938
+   }
+  }
+ },
+ "v8": {
+  "hepsi": {
+   "ort": 0.9512,
+   "tam": 0.7688,
+   "ayar": {
+    "theme": 0.981,
+    "shade": 0.994,
+    "design": 0.85,
+    "fog": 0.994,
+    "grade": 0.938
+   }
+  },
+  "Mantar ormanı": {
+   "ort": 0.9225,
+   "tam": 0.6125,
+   "ayar": {
+    "theme": 1.0,
+    "shade": 0.988,
+    "design": 0.713,
+    "fog": 1.0,
+    "grade": 0.912
+   }
+  },
+  "Tapınak avlusu": {
+   "ort": 0.98,
+   "tam": 0.925,
+   "ayar": {
+    "theme": 0.963,
+    "shade": 1.0,
+    "design": 0.988,
+    "fog": 0.988,
+    "grade": 0.963
+   }
+  }
+ },
+ "kabul": false
+}

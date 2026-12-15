@@ -151,7 +151,7 @@ Why each block is there, in short:
 
 ## The synthetic worlds
 
-All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 19 worlds from simple shapes. The shipped reader was trained on worlds 0 to 16; archive and canyon were kept for the final test. Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
+All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 21 worlds from simple shapes. The shipped reader was trained on worlds 0 to 18; mushroom forest and temple court were kept for the final test. Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
 
 ![worlds](examples/worlds.png)
 
@@ -159,13 +159,15 @@ The five settings change real engine parameters: colour grading and theme colour
 
 ![settings](examples/style_settings.png)
 
-The rounded toy design turns small boxes into spheres and long bars (columns, beams, belts, arches) into capsules. Before version 6, long bars stayed boxes, so in a world built mostly of beams, like the factory, classic and rounded toy looked almost the same. This was found during testing and fixed in the engine:
+The prop design setting had to be made visible in every world. Two fixes came out of testing:
+
+- **Rounded toy** turns small boxes into spheres and long bars (columns, beams, belts, arches) into capsules. Before version 6, long bars stayed boxes, so in a world built mostly of beams, like the factory, classic and rounded toy looked almost the same.
 
 ![rounded toy design](examples/design_rounded.png)
 
-Some worlds are made almost entirely of round shapes. In the canyon, classic and rounded toy differ only in one small lamp stand, so the design cannot be read there (see [Limits](#limits)):
+- **Classic** is drawn with flat, faceted shading (low-poly look). Before version 8, round shapes were smooth in every design, so in worlds made of round rocks, like the canyon, classic and rounded toy differed only in a lamp stand. Now rocks, caps and columns show their facets in classic and are smooth in rounded toy. Flat boxes are not changed by the faceting.
 
-![design in an organic world](examples/design_organic.png)
+![classic design faceted](examples/design_faceted.png)
 
 ## Results
 
@@ -179,35 +181,37 @@ The strictest measure is **all five correct on one frame**: the reader has to ge
 
 Each row compares two versions on exactly the same frames. Most of the progress came from more varied training worlds and from fixing what the reader could not possibly see.
 
-The shipped reader is version 6b: the version 6 recipe (rounded design fix, colour-ratio tone block) trained on worlds 0 to 16. Its final test used two new worlds, archive and canyon (160 frames):
+The shipped reader is version 8: faceted classic design, capsule rounding, colour-ratio tone block, trained on worlds 0 to 18 (3120 frames). Its final test used two new worlds, mushroom forest (organic, round caps and stones) and temple court (columns, statues, steps), 160 frames:
 
-| Setting | Previous release (v4) | **Shipped (v6b)** | Archive | Canyon |
+| Setting | Previous release (v6b) | **Shipped (v8)** | Mushroom forest | Temple court |
 |---|---:|---:|---:|---:|
-| Colour theme (5) | 99.4 % | **99.4 %** | 98.8 % | 100 % |
-| Shading (3) | 96.9 % | **100 %** | 100 % | 100 % |
-| Prop design (3) | 80.0 % | **80.6 %** | 100 % | 61.3 % |
-| Fog (3) | 91.2 % | **93.1 %** | 91.2 % | 95.0 % |
-| Tone (3) | 85.0 % | **87.5 %** | 93.8 % | 81.2 % |
-| Mean | 90.5 % | **92.1 %** | 96.8 % | 87.5 % |
-| All five correct | 58.8 % | **65.6 %** | 87.5 % | 43.8 % |
+| Colour theme (5) | 97.5 % | **98.1 %** | 100 % | 96.3 % |
+| Shading (3) | 97.5 % | **99.4 %** | 98.8 % | 100 % |
+| Prop design (3) | 80.6 % | **85.0 %** | 71.3 % | 98.8 % |
+| Fog (3) | 98.8 % | **99.4 %** | 100 % | 98.8 % |
+| Tone (3) | 92.5 % | **93.8 %** | 91.2 % | 96.3 % |
+| Mean | 93.4 % | **95.1 %** | 92.3 % | 98.0 % |
+| All five correct | 71.3 % | **76.9 %** | 61.3 % | 92.5 % |
 
-**This test failed its acceptance criterion** (all five correct >= 70 %). Almost all of the loss is prop design in the canyon: 31 of 32 classic frames were read as rounded toy, because that world is made of round rocks and the classic design adds almost nothing straight to it (picture above). Version 6b is still shipped, because it beats the previous release on both tests where both were scored (test 6: 84.4 % against 81.9 %, test 7: 65.6 % against 58.8 %). That decision was made after the test, and it is reported as such.
+**This test failed one of its three criteria.** Mean (>= 90 %) and all five (>= 70 %) passed; prop design (>= 90 %) did not, at 85 %. In the mushroom forest, 23 of 31 classic frames were read as rounded toy, and 17 of those 23 used cel or ink shading: two-tone lighting puts neighbouring facets into the same tone, so the facets disappear. Version 8 is still shipped, because it beats the previous release on the same frames and in cross validation. That decision was made after the test, and it is reported as such.
 
-On the factory and swamp worlds (test 6, 160 frames), version 6 trained on worlds 0 to 14 reached 96.1 % mean and 84.4 % all five.
+In cross validation over 19 worlds (each world left out in turn), version 8 reached 94.5 % mean and 76.5 % all five, with prop design at 97.5 % (version 6b: 94.7 %). The mine went from 46 % to 70 % all five, the forest from 57 % to 73 %.
 
 ### How much to trust a reading
 
-The margin that comes with each setting is meaningful. In cross validation over 17 worlds (each world left out in turn, 2960 frames), accuracy by margin was:
+The margin that comes with each setting is meaningful. In cross validation over 19 worlds (3120 frames), accuracy by margin was:
 
 | Setting | Lowest 10 % of margins | 10 to 25 % | 25 to 50 % | Top half | Margin for 95 % accuracy | Share of frames above it |
 |---|---:|---:|---:|---:|---:|---:|
-| Colour theme | 82.4 % | 98.9 % | 99.7 % | 99.7 % | any | 100 % |
-| Shading | 88.5 % | 99.3 % | 100 % | 99.7 % | any | 100 % |
-| Prop design | 77.4 % | 89.6 % | 96.2 % | 98.9 % | 0.1 | 99 % |
-| Fog | 52.0 % | 73.0 % | 93.1 % | 98.6 % | 0.82 | 83 % |
-| Tone | 56.4 % | 74.1 % | 91.5 % | 97.9 % | 1.36 | 79 % |
+| Colour theme | 81.7 % | 98.9 % | 99.7 % | 99.7 % | any | 100 % |
+| Shading | 89.1 % | 99.6 % | 100 % | 99.8 % | any | 100 % |
+| Prop design | 77.2 % | 98.7 % | 100 % | 99.9 % | any | 100 % |
+| Fog | 54.2 % | 75.6 % | 94.0 % | 99.1 % | 0.72 | 86 % |
+| Tone | 58.3 % | 73.7 % | 92.2 % | 97.4 % | 1.45 | 78 % |
 
-Rule of thumb: trust fog when its margin is at least 0.8 and tone when its margin is at least 1.4. Below 0.5, treat those two as a guess and check them by eye.
+The tone threshold held on the final test: tone readings with a margin of at least 1.45 were right 98.5 % of the time (83 % of frames). On the same test, wrong prop design readings had a mean margin of 0.76 and right ones 3.03; with a design margin of at least 1.5, design was right 99.2 % of the time (75 % of frames). That design threshold was looked up after the test.
+
+Rule of thumb: trust fog from a margin of about 0.7, tone from about 1.5 and prop design from about 1.5. Below 0.5, treat the setting as a guess and check it by eye.
 
 ### Tone match
 
@@ -262,7 +266,7 @@ The settings the reader returns are the ones the included Godot world exposes. T
 godot --path godot_world -- OUTPUT_FOLDER jobs.json
 ```
 
-`world` is a world number from the gallery above (0 to 18), `pose` picks a camera, `palette` multiplies the material colours, and `grade` is the tone (-1 cold, 0 neutral, 1 warm). With `"masks": true` it also writes class, depth and light masks.
+`world` is a world number from the gallery above (0 to 20), `pose` picks a camera, `palette` multiplies the material colours, and `grade` is the tone (-1 cold, 0 neutral, 1 warm). With `"masks": true` it also writes class, depth and light masks.
 
 For your own engine, map the five settings to your own parameters. The tone correction loop only needs a function that renders the scene at a given tone level:
 
@@ -304,7 +308,7 @@ Frames can be file paths or PIL images.
 |---|---|
 | `scene_tone_match/` | Inference package and command line |
 | `scene_tone_match/weights/` | Trained heads: layout head (safetensors), input normalisation, tone regressor, style reader, settings |
-| `godot_world/` | Godot 4.6 project that generates the 19 worlds, masks, tone variants and art styles |
+| `godot_world/` | Godot 4.6 project that generates the 21 worlds, masks, tone variants and art styles |
 | `research/` | Original experiment scripts (see [research/README.md](research/README.md)) |
 | `results/` | Locked selection and test results of each stage as JSON |
 | `examples/` | Sample frames and figures |
@@ -314,10 +318,10 @@ Frames can be file paths or PIL images.
 - **Synthetic worlds only.** All worlds come from one procedural engine. How well this transfers to real game footage has not been measured yet.
 - **Fixed settings.** The reader picks the closest of the 405 combinations this engine offers. It does not invent new styles.
 - **References from another world are not reliable for tone.** From one frame of an unknown world, its material colours and its tone cannot be separated. On new worlds, a reference from a different world gave the right tone in only about 43 % of cases. Use a reference from the same world: a concept frame, another camera angle or another moment.
-- **Prop design needs something to change.** The design setting changes boxes and bars. In worlds made of round natural shapes (canyon, and partly mine and forest), classic and rounded toy look almost the same, and the reader says rounded toy. In the canyon this cost the final test its criterion.
-- **Fog depends on how deep the scene is.** In short indoor scenes (library, space station) the difference between clear and normal fog is small, because there is little distance for fog to build up. Making normal fog stronger was tried: it fixed clear against normal but made normal against dense worse, so it was reverted (see RESULTS.md).
+- **Prop design can be hidden by shading.** Classic shows its facets with smooth shading, but cel and ink shading put neighbouring facets into the same tone. In worlds made of round shapes (mushroom forest) such frames look rounded, and the reader says rounded toy. These readings come with small margins.
+- **Fog depends on how deep the scene is.** In short indoor scenes the difference between clear and normal fog is small: the farthest point visible in the library is only 18 m away. Making normal fog stronger fixed clear against normal but made normal against dense worse, so it was reverted. Reading fog against true depth did not help either, even with the exact depth from the engine (see RESULTS.md).
 - **Tone without fog is partly ambiguous.** Tone and the material palette both scale the colour channels. With clear fog, tone accuracy drops to about 82 % in cross validation; with dense fog it is about 96 %, because the fog colour shows the tone directly.
-- **Dark scenes are harder.** The mine world has the lowest all-five score in cross validation (46 %).
+- **Short and dark scenes are hardest.** In cross validation, all five correct is lowest in the library (56 %), the canyon (68 %) and the space station (67 %).
 - **Surface classes follow appearance.** Rock walls in the mine are labelled structure, while similar round rocks in the forest are props, so class IoU drops there.
 
 ## License

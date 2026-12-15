@@ -89,7 +89,7 @@ Each version below was chosen by leave-one-world-out cross validation on trainin
 **Accepted**, but the all-five gain is 2 frames out of 160, so it is weak evidence. The tone gain agrees with cross validation.
 - Factory: 22 of 26 rounded toy frames were read as classic. This is a limit of the renderer, not of the reader: rounded toy only turns boxes smaller than 6 m into spheres, and the factory is mostly long beams, tall columns and tanks that are already round, so the two designs look almost the same.
 
-## Stage 8: making settings visible (0.4, this release)
+## Stage 8: making settings visible (0.4)
 An error analysis of cross validation over 15 worlds (2800 frames) showed where all-five accuracy is lost. Of 702 frames with exactly one wrong setting, the wrong one was fog in 288, tone in 245, prop design in 127, theme in 21 and shading in 21. Looking at the frames showed that several of these errors are not reading errors: the setting was barely visible in the picture.
 
 - Version 6: the rounded toy design now also turns long bars (longest side >= 6 m, middle side < 1.5 m) into capsules, so columns, beams, belts and arches change too. Only the 896 rounded training frames were rendered again. Cross validation over 15 worlds: all five 71.8 % (without the colour-ratio block 69.6 %). Test 6 on new frames of factory and swamp (these worlds were used once before, in test 5, with the old design): mean 96.1 %, all five 84.4 %, factory design 96.3 % (test 5: 72.5 %). **Accepted.** Most of this gain comes from the engine fix: the previous release reads the factory design at 93.8 % on the same frames, because the design is now visible.
@@ -114,9 +114,35 @@ An error analysis of cross validation over 15 worlds (2800 frames) showed where 
 
 - Confidence: out-of-fold margins over 17 worlds. In the lowest 10 % of margins, fog is right 52 % and tone 56 % of the time; above the median, both are right about 98 % of the time. Fog margin >= 0.82 gives 95 % accuracy on 83 % of frames; tone margin >= 1.36 gives 95 % on 79 % of frames.
 
+## Stage 9: fog against true depth, faceted classic design (0.5, this release)
+Two gaps were left after stage 8: fog in short scenes, and prop design in worlds made of round shapes.
+
+- Fog against true depth (exploration only, no test set used). The engine can now write metric depth for every pixel (three bit planes, 0.25 m steps, checked exactly against the band masks). The farthest point visible in the library is only 18 m away; at that distance normal fog covers just 28 %. An oracle feature was built from the true depth: how local contrast and the distance to the far colour fall off with log depth. Cross validation over 15 worlds, 40 frames each:
+
+| Features | Fog | Short worlds (library, space station, catacomb) |
+|---|---:|---:|
+| Fog block (layout bands) | 59 % | 48 to 55 % |
+| Oracle slope (true depth) | 63 % | 62 % |
+| Full model (v6b features) | 80.8 % | 68.3 % |
+| Full model + oracle slope | 81.0 % | 67.5 % |
+
+Even with exact depth, the slope adds nothing to the full model: how contrast changes with distance also depends on the textures in the scene, and the DINO features already carry what the slope knows. A depth estimate would be worse than the oracle, so no depth head was trained and this line is closed. Fog in short indoor scenes stays a stated limit.
+
+- Version 8, faceted classic design. Cause of the canyon failure in test 7: classic spheres had 12 x 6 segments but smooth shading, so they looked like rounded toy spheres. The classic design is now shaded flat (face normal from screen-space derivatives), so rocks, caps and columns show facets; boxes look the same as before. 1057 classic training frames were rendered again. Trained on worlds 0 to 18 (3120 frames) with the version 6b recipe. Cross validation over 19 worlds: mean 94.5 %, all five 76.5 % (version 6b over 17 worlds: 72.9 %), design 97.5 % (94.7 %). The mine went from 46 % to 70 % all five, the forest from 57 % to 73 %.
+- Final test on two new worlds, mushroom forest (round caps and stones) and temple court (columns, statues, steps), 160 frames, run once. Criterion: mean >= 90 %, all five >= 70 % and prop design >= 90 %.
+
+| | Theme | Shading | Design | Fog | Tone | Mean | All five |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Version 6b (previous release) | 97.5 | 97.5 | 80.6 | 98.8 | 92.5 | 93.4 | 71.3 |
+| **Version 8** | 98.1 | 99.4 | 85.0 | 99.4 | 93.8 | **95.1** | **76.9** |
+| Mushroom forest (v8) | 100 | 98.8 | 71.3 | 100 | 91.2 | 92.3 | 61.3 |
+| Temple court (v8) | 96.3 | 100 | 98.8 | 98.8 | 96.3 | 98.0 | 92.5 |
+
+**Rejected** under its criterion: prop design 85 % < 90 %. In the mushroom forest, 23 of 31 classic frames were read as rounded toy, and 17 of those 23 used cel or ink shading: two-tone lighting puts neighbouring facets into the same tone, so the facets disappear. Wrong design readings had a mean margin of 0.76, right ones 3.03. Looked up after the test: with a design margin >= 1.5, design was right 99.2 % of the time on 75 % of frames. The tone threshold from cross validation (1.45) held: 98.5 % right on 83 % of frames. Version 8 is shipped anyway, because it beats version 6b on the same frames and in cross validation. This decision was made after the test.
+- Confidence (out-of-fold, 19 worlds, 3120 frames): fog margin >= 0.72 gives 95 % accuracy on 86 % of frames, tone margin >= 1.45 on 78 %.
+
 ## Next steps
-- Define prop design so that it changes every world, including natural ones (for example rounded or faceted rocks), or report design as "not visible" when a frame has nothing it can change.
-- Read fog relative to scene depth (metric depth instead of three bands), since the visible amount of fog depends on how deep the scene is.
+- Make the classic design visible under cel and ink shading too (for example an outline on facet edges), or report design as "not visible" when the margin is small.
 - Validate on real game footage and with human preference judgements.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.
 - Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.

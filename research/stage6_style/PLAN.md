@@ -134,3 +134,15 @@ Yayınlanacak model (v6b): v6 tarifi (renk oranlı, λ3000 w3, kapsül, sis 0,02
 test6 kareleri). Güven tablosu: aynı tarifle 17 dünyada CV dışı margin.
 Test7 (bir kez): 17 Arşiv deposu, 18 Kanyon, pozlar 1900-1979, tohum 19, 160 kare; normal sisli kareler 0,022 ile
 yeniden çizilir. v6 (0-14) ve v6b (0-16) aynı karelerde. Kabul (v6b): ortalama >= %90 ve tam >= %70.
+## Ek 11: v8, tasarım her dünyada görünsün (test öncesi, 2026-12-15)
+Test7 kullanıldı (v6b ret: Kanyon'da klasik 31/32 "yuvarlak"). Kök neden: klasik tasarımda küreler 12x6 parçalı
+ama yumuşak gölgelendiriliyor; yuvarlak tasarımdaki kürelerden ayırt edilmiyor. Doğal dünyalar (Kanyon, Maden,
+Orman) çoğunlukla kürelerden oluşuyor.
+Motor: klasik tasarım düz yüzlü (köşeli, low-poly) gölgelendirilir (ekran türevinden yüz normali). Kutular zaten
+düz yüzlü, değişmez; küreler ve silindirler köşeli görünür. Çarpık ve yuvarlak tasarım değişmez. Yalnız klasik
+tasarımlı kareler yeniden çizilir (onizleme_v8/design_faceted.png).
+- Eğitim: dünya 0-18 = v6b eğitimi (0-16) + test7 kareleri (17-18), 3120 kare, v6b tarifi (renk oranlı, λ3000 w3).
+- Test8: iki yeni dünya, 19 Mantar ormanı (organik: dev mantar şapkaları, yuvarlak taşlar) ve 20 Tapınak avlusu
+  (taş sütunlar, heykel küreleri, basamaklar). Pozlar 2000-2079, tohum 20, 160 kare. Önizleme pozları 5000-5003.
+- Kabul (bir kez): ortalama >= %90, beşi birden >= %70 ve tasarım >= %90. Paketteki v6b aynı karelerde bilgi için.
+- 19 dünyalı CV ile güven tablosu yenilenir.

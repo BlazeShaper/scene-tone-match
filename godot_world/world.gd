@@ -36,6 +36,7 @@ func set_style(t:int,sh:int,f:int):
         u["lw"]=u["lw"]*1.5
         u["sat"]=u["sat"]*1.2
     u["fog_k"]=FOGS[f]
+    u["flat_shade"]=1 if design==0 else 0
     for m in mats.values():
         for k in u:m.set_shader_parameter(k,u[k])
     outline.set_shader_parameter("width",SHADES[sh]["width"])
@@ -533,6 +534,41 @@ func canyon():
             cone(0,1.5,z,.06,1.6,.06,wood,2)
             orb(0,2.4,z,.14,glow,2,true)
     for i in 5:orb(-16+i*8,9,-44,7.,"b0704a",1)
+func mushrooms():
+    box(0,-.15,-14,60,.3,80,"4a5a3a",0)
+    for j in 11:
+        var z=8-j*4.4
+        for sd in [-1,1]:
+            var x=sd*rand(3.,6.)
+            var h=rand(2.,4.5)
+            cone(x,h*.5,z,.35,h,.28,"d8cfb8",1,false,14)
+            var cap=orb(x,h,z,rand(1.3,2.2),["b8453a","c97a3a","8a5aa0"][(j+(1 if sd>0 else 0))%3],1)
+            cap.scale=Vector3(1.,.45,1.)
+            for q in 3:orb(sd*rand(1.4,3.),.15,z+rand(-2.,2.),rand(.18,.4),"6f6a55",2)
+            if rng.randf()<.5:
+                cone(sd*rand(1.4,2.4),.3,z+rand(-1.,1.),.1,.6,.08,"e0d6c0",2,false,10)
+                var c2=orb(sd*rand(1.4,2.4),.6,z+rand(-1.,1.),.35,"d8a040",2)
+                c2.scale=Vector3(1.,.5,1.)
+        if j%2==0:orb(rand(-1.,1.),.9,z,.13,glow,2,true)
+    for i in 6:orb(-20+i*8,6,-46,6.,"3e4a32",1)
+func temple():
+    box(0,-.15,-14,30,.3,70,"b0a48c",0)
+    for j in 4:box(0,.15+j*.3,-28-j*1.2,12-j*1.5,.3,1.2,stone,1)
+    for j in 9:
+        var z=7-j*4.
+        for sd in [-1,1]:
+            cone(sd*4.,2.2,z,.42,4.4,.36,stone,1,false,16)
+            box(sd*4.,4.55,z,1.,.3,1.,trim,1)
+            box(sd*4.,.15,z,1.1,.3,1.1,trim,1)
+            if j%3==1:
+                box(sd*2.6,.5,z+1.5,.8,1.,.8,stone,2)
+                orb(sd*2.6,1.45,z+1.5,.45,"c9b48a",2)
+            if rng.randf()<.4:orb(sd*rand(1.,2.5),.2,z+rand(-1.,1.),rand(.2,.35),"8a7a5a",2)
+        if j%2==0:
+            cone(0,.5,z,.35,1.,.45,"7a6a50",2,false,12)
+            orb(0,1.15,z,.16,glow,2,true)
+    orb(0,7.,-38,4.,trim,1)
+    box(0,3.,-38,9.,6.,4.,stone,1)
 func build(i:int):
     if is_instance_valid(stage):stage.free()
     stage=Node3D.new()
@@ -543,9 +579,9 @@ func build(i:int):
     for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
     rng.seed=86650+i*137
     wob.seed=4242+i
-    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a"][i]
-    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32"][i]
-    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a"][i]
+    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a","4a5a3a","9a8e78"][i]
+    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32","5a4632","6a5038"][i]
+    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a","c9b8a0","c9a86a"][i]
     match i:
         0:city()
         1:village()
@@ -566,6 +602,8 @@ func build(i:int):
         16:swamp()
         17:archive()
         18:canyon()
+        19:mushrooms()
+        20:temple()
 func apply_jitter():
     for tag in mats.keys():
         var b=base[tag]

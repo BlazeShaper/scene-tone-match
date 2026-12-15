@@ -5,6 +5,7 @@ uniform bool luminous = false;
 uniform int kind=1;
 uniform int mode=0;
 uniform float grade=0.0;
+uniform int flat_shade=0;
 uniform vec3 palette=vec3(1.0);
 // art style controls
 uniform int steps=0;
@@ -38,6 +39,11 @@ void fragment(){
         ALBEDO=luminous?vec3(1.):vec3(0.);
     }else{
         vec3 n=normalize(normal_world);
+        if(flat_shade==1){
+            vec3 fn=normalize(cross(dFdy(wp),dFdx(wp)));
+            if(dot(fn,CAMERA_POSITION_WORLD-wp)<0.)fn=-fn;
+            n=fn;
+        }
         float lambert=max(0.,dot(n,normalize(vec3(.6,.82,.4))));
         float bounce=.09*clamp(wp.y,0.,2.);
         float grain=.012*sin(4.*wp.x+3.*wp.y)*sin(6.*wp.z+wp.x);
