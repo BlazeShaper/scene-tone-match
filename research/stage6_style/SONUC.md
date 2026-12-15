@@ -64,3 +64,43 @@ Tam eşleşme farkı 2 kare (160'ta): ölçüte göre kabul, ama anlamlılığı
 Fabrika'da yuvarlak oyuncak 22/26 "klasik" okundu. Sebep motor: yuvarlak tasarım yalnız 6 m'den küçük kutuları küreye
 çeviriyor; Fabrika'nın kolon (7 m), kiriş (11 m), bant (60 m) ve tankları (zaten silindir) değişmiyor, iki tasarım
 neredeyse aynı görünüyor (onizleme_v5/tasarim_kiyas.png). Etiket bu dünyada gözlenemiyor; model hatası değil.
+
+## Deney 7 (v6): yuvarlak tasarımda uzun parçalar kapsül — KABUL
+Motor: yuvarlak oyuncak tasarımında en uzun kenarı >= 6 m, orta kenarı < 1,5 m kutular kapsüle döner (kolon, kiriş,
+bant, kemer). Yalnız yuvarlak tasarımlı 896 eğitim karesi yeniden çizildi. Eğitim 0-14 (2800 kare), renk oranlı.
+CV (15 dünya): renk oranlı tam %71,8 (oransız %69,6) -> seçildi. CV'de tasarım %94,7 (v5 %94,5): Orman %57 ve
+Maden %46 tam eşleşme hâlâ zayıf; doğal yuvarlak şekiller kapsülle çözülmüyor (beklenen).
+Test6: Fabrika ve Bataklık, yeni pozlar 1800-1879, 160 kare, bir kez (bu dünyalar test5'te eski tanımla kullanılmıştı).
+| | Ortalama | Tam | Tema | Gölgeleme | Tasarım | Sis | Ton |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v4 (paket, eski tanım) | 95,6 | 81,9 | 96,9 | 99,4 | 91,9 | 99,4 | 90,6 |
+| **v6** | **96,1** | **84,4** | 96,9 | 99,4 | 93,8 | 99,4 | 91,2 |
+| Fabrika (v6) | 95,8 | 83,8 | 95,0 | 100 | 96,3 | 98,8 | 88,7 |
+| Bataklık (v6) | 96,5 | 85,0 | 98,8 | 98,8 | 91,2 | 100 | 93,8 |
+Kabul ölçütleri (ort >= %90, tam >= %70, Fabrika tasarım >= %90) geçildi. Not: kazancın çoğu motordan; eski v4 de
+Fabrika tasarımını %93,8 okuyor (test5'te %72,5). Tasarım artık görünür olduğu için okunabiliyor.
+
+## Deney 8 (v7): normal sis 0,045 — CV'de REDDEDİLDİ (test edilmedi)
+Keşif (dünya 0-7): derinlik bandı sis bloğu sis doğruluğunu artırmadı (%83,4 -> %83,1). Görsel kontrol: kapalı kısa
+mekânlarda açık ve normal sis neredeyse aynı (onizleme_v7/sis_eski_yeni.png). Normal sis 0,022 -> 0,045 yapıldı,
+1006 normal sisli kare yeniden çizildi. 17 dünyalı CV: sis %85,5 (sis bloklu; bloksuz %84,7), v6 tanımıyla %87,6.
+Dünya 0-14'te: açık<->normal karışması 206 -> 103, ama normal<->yoğun 144 -> 318 (Kütüphane'de yoğunun 45/73'ü
+normal). Görünen sis miktarı sahne derinliğine bağlı; tek kareden mutlak sis seviyesi her derinlikte ayrışmıyor,
+eşiği kaydırmak hatayı taşıyor. Sis tanımı geri alındı; test7 harcanmadı. Sis bloğu eklenmedi.
+
+## Deney 9 (v6b, yayınlanan): v6 tarifi, dünya 0-16 — test7 ölçütünde REDDEDİLDİ, yine de yayınlandı
+17 dünyalı CV (aynı tarif): ort %93,7, tam %72,9. Güven: margin'in en düşük %10'unda sis %52, ton %56 doğru;
+ortancanın üstünde %98. %95 güven eşiği: sis margin >= 0,82 (karelerin %83'ü), ton >= 1,36 (%79), tasarım >= 0,1.
+Test7: Arşiv deposu ve Kanyon, 160 kare, bir kez.
+| | Ortalama | Tam | Tema | Gölgeleme | Tasarım | Sis | Ton |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v4 (önceki yayın) | 90,5 | 58,8 | 99,4 | 96,9 | 80,0 | 91,2 | 85,0 |
+| v6 (0-14) | 91,9 | 65,0 | 99,4 | 100 | 80,6 | 93,1 | 86,3 |
+| **v6b (0-16)** | **92,1** | **65,6** | 99,4 | 100 | 80,6 | 93,1 | 87,5 |
+| Arşiv deposu (v6b) | 96,8 | 87,5 | 98,8 | 100 | 100 | 91,2 | 93,8 |
+| Kanyon (v6b) | 87,5 | 43,8 | 100 | 100 | 61,3 | 95,0 | 81,2 |
+Ölçüt (ort >= %90, tam >= %70): tam eşleşme tutmadı -> REDDEDİLDİ. Sebep Kanyon'da klasik tasarımın 31/32'sinin
+"yuvarlak" okunması: dünya neredeyse tümüyle yuvarlak kayalardan oluşuyor; klasik ile yuvarlak arasındaki tek fark
+küçük bir lamba kutusu (onizleme_v7/kanyon/design_organic.png). Etiket gözlenemiyor.
+Yayın kararı (test sonrası, açıkça belirtilerek): v6b, önceki yayın v4'ten iki testte de iyi (test6 tam 84,4'e 81,9;
+test7 65,6'ya 58,8), bu yüzden paket v6b'ye geçer; README'de ret ve sebebi yazılır.

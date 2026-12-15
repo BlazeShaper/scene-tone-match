@@ -72,3 +72,65 @@ Değişiklikler:
 - Seçim: 15 dünyada dünya-dışarıda CV. Adaylar: v4 özellikleri (λ3000 w3) ve renk oranlı (λ 1000/3000, w 3).
 - Kabul (test bir kez): v5 yeni dünyalarda tam eşleşme > v4 (0-12 eğitimli, paketteki) aynı karelerde ve
   v5 ortalama >= %90. Ton doğruluğu ayrıca raporlanır.
+## Ek 7: yuvarlak tasarım büyük yapılarda da görünsün (v6), test öncesi yazıldı (2026-12-15)
+Test5 kullanıldı (v5 kabul, küçük kazanç). Fabrika'da yuvarlak oyuncak 22/26 "klasik" okundu: motor yalnız 6 m'den
+küçük kutuları küreye çeviriyordu, uzun kolon/kiriş/bantlar değişmiyordu (etiket gözlenemiyordu).
+Motor değişikliği: yuvarlak oyuncak tasarımında en uzun kenarı >= 6 m ve orta kenarı < 1,5 m olan kutular
+(kolon, kiriş, bant, kemer) kapsüle döner. Klasik ve çarpık tasarım kareleri birebir aynı kalır; yalnız yuvarlak
+tasarımlı eğitim kareleri yeniden çizilir ve özellikleri yeniden çıkarılır.
+- Eğitim: dünya 0-14, v5 ile aynı 2800 kare (yuvarlak olanlar yeni tanımla).
+- Özellik: v5 (renk oranı dahil). Seçim 15 dünyada CV: renk oranlı ve renk oransız, λ3000 w3.
+- Test6: dünya 15 Fabrika ve 16 Bataklık, yeni pozlar 1800-1879, tohum 18, 160 kare. Bu iki dünya eğitimde ve
+  seçimde hiç yok; test5'te bir kez (eski tanımla) kullanıldı, bu yüzden "yeni kamera, yeni tarz, yeni tasarım
+  tanımı" testi olarak raporlanır.
+- Kabul (bir kez): ortalama >= %90, beşi birden >= %70 ve Fabrika'da tasarım doğruluğu >= %90.
+  Paketteki v4 aynı karelerde bilgi için ölçülür (eski tanımla eğitildiği için ölçüt değil).
+## Ek 8: eksik analizi ve yol haritası (2026-12-15, v6 testi beklenirken)
+Kaynak: 15 dünyalı CV, v5 renk oranlı aday (cv6_tahmin.npz), 2800 kare. 808 karede en az bir hata var; 702'sinde
+tek hata. Tek hatanın ayarı: sis 288, ton 245, tasarım 127, tema 21, gölgeleme 21. Yani tam eşleşmeyi en çok sis
+ve ton kaybettiriyor.
+1. Sis (en büyük kayıp). Açık-normal karışması 105+101 kare. Zayıf dünyalar kapalı ve kısa derinlikli olanlar:
+   Kütüphane %69,5, Uzay istasyonu %73,2, Yeraltı mezarlığı %78,8, Maden %81,2; tema olarak noir %72,4 (sis rengi gri,
+   sahne de gri). Mevcut özellikler sisi çoğunlukla renkten okuyor; sisin asıl izi uzaklıkla kontrastın ve renk
+   çeşitliliğinin azalması. -> v7: derinlik bandına göre yerel kontrast, karo renk dağılımı, doygunluk ve kenar
+   gücü, uzak/yakın oranları (pozlama dengelenmiş kopyada da).
+2. Ton. Açık siste ton %82,3, yoğun siste %95,7: sis yoksa paletten bağımsız tek ipucu (atmosfer rengi) kayboluyor.
+   Palet ve ton ikisi de kanal başına çarpan; tek kareden kısmen ayrıştırılamaz (veri tasarımının sınırı).
+   Gün batımı %77. -> Eğitimle büyük kazanç beklenmiyor; README'de sınır olarak yazılır. Güven (margin) kalibrasyonu
+   ile "emin değilim" bilgisi verilir.
+3. Tasarım. Klasik -> yuvarlak 120 kare: Orman %70,9, Maden %63,7 (dünyanın kendi doğal yuvarlak şekilleri).
+   v6 kapsül değişikliği kısmen yardım edebilir; v6 CV'sinde ölçülecek.
+4. Güven. Kullanıcıya her ayar için margin veriliyor ama ne anlama geldiği ölçülmedi. -> CV dışı tahminlerle
+   margin'e göre doğruluk tablosu; README'de "margin < x ise bu ayara güvenme" kuralı.
+5. Model dışı, bu turda yapılmayacak: farklı dünya referansıyla ton (%43, tek kareden ayrıştırılamaz), gerçek oyun
+   görüntüsünde doğrulama (veri yok), madende yüzey sınıfı etiket tutarsızlığı.
+Sıra: v6 bitir ve yayınla -> v7 sis özellikleri (aşağıda) -> güven kalibrasyonu -> README güncelle.
+
+## Ek 9: v7 sis özellikleri, test öncesi yazıldı
+- Eğitim: v6 verisi (dünya 0-14) + test6 kareleri (Fabrika, Bataklık; test6 kullanıldıktan sonra) = 17 dünya.
+- Özellik: v6 seçimi + sis bloğu (katman derinlik bandı başına: karo içi parlaklık std ortalaması, karo ortalamaları
+  std, doygunluk, kenar gücü, banda ait ortalama renge uzaklık; ham ve pozlama dengelenmiş; uzak/yakın ve orta/yakın
+  log oranları).
+- Seçim: 17 dünyada dünya-dışarıda CV, sis bloklu ve bloksuz (λ3000 w3).
+- Test7: iki yeni dünya, 17 Arşiv deposu (kapalı, kısa derinlik, raflar: sis zor) ve 18 Kanyon (açık, doğal yuvarlak
+  kayalar: tasarım zor). Pozlar 1900-1979, tohum 19, 160 kare. Önizleme yalnız doğal ayarla pozlar 5000-5003.
+- Kabul (bir kez): v7 tam eşleşme > v6 (aynı kareler) ve v7 sis doğruluğu > v6 sis doğruluğu, ortalama >= %90.
+### Ek 9 düzeltmesi (test7 kareleri hiç çizilmeden, 2026-12-15)
+Keşif (yalnız eğitim dünyaları 0-7, seçim değil): sis bloğu sis doğruluğunu artırmadı (%83,4 -> %83,1), Kütüphane'de
+düşürdü (%78,9 -> %66,7). Aynı pozun üç sis seviyesiyle çizimi (onizleme_v7/sis_eski_yeni.png): kapalı kısa
+mekânlarda açık ve normal sis neredeyse aynı görünüyor; normal sis fog_k=0,022 ile 10 m'de yalnız %14 karışıyor.
+Etiket gözlenemiyor (kapsül sorununun benzeri). Motor değişikliği: normal sis fog_k 0,022 -> 0,045 (10 m'de %27,
+20 m'de %53); açık (0) ve yoğun (0,11) değişmez. Tüm normal sisli kareler yeniden çizilir, özellikleri yeniden çıkar.
+v7 = v6 + yeni sis tanımı; sis bloğu yalnız CV'de kazanç verirse eklenir (adaylar: bloklu/bloksuz).
+Test7, kabul ölçütü ve dünyalar değişmedi; v6 ile karşılaştırma aynı test7 karelerinde yapılır (v6 eski sis
+tanımıyla eğitildiği için v6'nın sis doğruluğu bilgi amaçlı; kabul: v7 tam > v6 tam, v7 sis > v6 sis, ort >= %90).
+Bilinen sınır: noir temasında karanlık dünyalarda sis her tanımla zor görünür (gri sis, siyah sahne).
+## Ek 10: v7 CV'de reddedildi; yayınlanacak model ve son test (test7 hiç çalışmadan yazıldı)
+v7 (normal sis 0,045) 17 dünyalı CV: sis %85,5 (v6 tanımıyla 15 dünyada %87,6), tam %71,4. Dünya 0-14'te sis
+karışması: açık<->normal 206 -> 103, normal<->yoğun 144 -> 318. Kısa mekânlarda görünen sis miktarı sahne
+derinliğine bağlı; üç seviye tek kareden her derinlikte ayrışmıyor, eşiği kaydırmak sorunu taşıyor. v7 test
+edilmedi, test7 harcanmadı. Sis tanımı 0,022'ye geri döner (kapsül ve dünya 17-18 kalır). Sis bloğu eklenmez.
+Yayınlanacak model (v6b): v6 tarifi (renk oranlı, λ3000 w3, kapsül, sis 0,022) dünya 0-16 ile eğitilir (v6 eğitimi +
+test6 kareleri). Güven tablosu: aynı tarifle 17 dünyada CV dışı margin.
+Test7 (bir kez): 17 Arşiv deposu, 18 Kanyon, pozlar 1900-1979, tohum 19, 160 kare; normal sisli kareler 0,022 ile
+yeniden çizilir. v6 (0-14) ve v6b (0-16) aynı karelerde. Kabul (v6b): ortalama >= %90 ve tam >= %70.

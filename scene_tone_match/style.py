@@ -9,7 +9,9 @@ predicted ground / prop / structure regions (layers 9, 12), colour, edge and
 fog-band statistics and the tone estimate. Heads saved with ext=1 also use
 DINOv2 statistics of an exposure-normalised copy of the frame and hand-made edge
 features (orientation histograms, structure-tensor coherence at two scales and
-gradient histograms, globally and inside the prop region). Classifier: ridge one-vs-rest, where
+gradient histograms, globally and inside the prop region). Heads saved with ext=2
+also use a colour-ratio block for tone (log R/G and log B/G histograms of unclipped
+pixels, whole frame and far band, plus clipping shares). Classifier: ridge one-vs-rest, where
 every setting except the theme also has a theme-conditional ridge that is
 averaged with the global one. The frame and its mirror image are both scored.
 """
@@ -43,10 +45,11 @@ class StyleReader:
         self.nd, self.wcol = int(z["nd"]), float(z["wcol"])
         self.W = [z[f"W{i}"].astype("f8") for i in range(5)]
         self.Wc = {t: [z[f"Wc{t}_{i}"].astype("f8") for i in range(5)] for t in range(5)}
-        self.ext = bool(int(z["ext"])) if "ext" in z.files else False
+        self.ext = int(z["ext"]) if "ext" in z.files else 0
 
     # ---------- features
-    def features(self, im: Image.Image) -> np.ndarray:
+    def features(self, im: Image.Image, chroma: np.ndarray | None = None) -> np.ndarray:
+        """Feature vector of one frame. `chroma` lets the mirror image reuse the colour-ratio block of the original."""
         m = self.m
         torch = m.torch
         seg = m.segment(im)
@@ -81,7 +84,31 @@ class StyleReader:
         if not self.ext:
             return base
         dx, ex = self._extra(im, cls)
-        return np.concatenate([base[:4608], dx, base[4608:], ex]).astype("f4")
+        out = [base[:4608], dx, base[4608:], ex]
+        if self.ext >= 2:
+            out.append(self._chroma(im, seg["depth"]) if chroma is None else chroma)
+        return np.concatenate(out).astype("f4")
+
+    @staticmethod
+    def _chroma(im: Image.Image, depth: np.ndarray) -> np.ndarray:
+        """Colour-ratio block for tone: log(R/G), log(B/G) histograms of unclipped pixels (whole frame, far band) and clipping shares."""
+        a = np.asarray(im, "f4") / 255.
+        H, W = a.shape[:2]
+        gh, gw = depth.shape
+        D = np.kron(depth, np.ones((H // gh, W // gw)))[:H, :W]
+        far = D >= np.quantile(D, .6)
+        ok = (a > .03).all(2) & (a < .97).all(2)
+        lr = np.log(a[..., 0] + 1e-3) - np.log(a[..., 1] + 1e-3)
+        lb = np.log(a[..., 2] + 1e-3) - np.log(a[..., 1] + 1e-3)
+        f = []
+        for reg in (ok, ok & far):
+            n = max(reg.sum(), 1)
+            h = np.histogram2d(np.clip(lr[reg], -2, 2), np.clip(lb[reg], -2, 2), 8, [[-2, 2], [-2, 2]])[0] / n
+            any_ = reg.any()
+            f += list(h.ravel()) + [lr[reg].mean() if any_ else 0., lb[reg].mean() if any_ else 0.,
+                                    np.median(lr[reg]) if any_ else 0., np.median(lb[reg]) if any_ else 0., reg.mean()]
+        f += list((a > .97).mean((0, 1))) + list((a < .03).mean((0, 1)))
+        return np.array(f, "f4")
 
     def _dino_stats(self, im: Image.Image) -> np.ndarray:
         m = self.m
@@ -141,8 +168,10 @@ class StyleReader:
     def read(self, image) -> dict:
         """Return the five settings read from one frame, with per-setting margins."""
         im = load_frame(image)
-        a = self._scores(self.features(im))
-        b = self._scores(self.features(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)))
+        x = self.features(im)
+        c = x[-144:] if self.ext >= 2 else None
+        a = self._scores(x)
+        b = self._scores(self.features(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT), chroma=c))
         out, levels, margin = {}, {}, {}
         for i, name in enumerate(NAMES):
             s = a[i] + b[i]

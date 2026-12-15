@@ -1,157 +1,324 @@
 # scene-tone-match
 
-Fog-aware scene tone estimation, safe step-wise tone correction and single-frame art style reading for 3D game frames.
-
-Two tools share one DINOv2 backbone:
-
-- **Tone match:** keeps the colour tone of a scene consistent with a reference frame, one safe step at a time.
-- **Style reader:** reads five engine art settings (colour theme, shading, prop design, fog, tone) from one reference frame, so the engine can redraw any other scene in that style.
+Read the art style of a 3D game frame, and keep the colour tone of a scene consistent with a reference, one safe step at a time.
 
 ![style transfer](examples/style_transfer.png)
 
-## Style reader
+What you can do with it:
+
+- **Read a style from one picture.** Give it a single reference frame. It tells you the colour theme, shading, prop design, fog and tone, as engine settings you can apply to any other scene.
+- **Match the tone of a reference.** Give it a reference frame and the current frame of a scene. It tells you whether the scene should become warmer, cooler or stay as it is, and it can correct the scene step by step without ever making it worse.
+- **See the scene layout.** It splits a frame into ground, props and structure, and into near, middle and far bands.
+
+Everything runs locally on one small frozen backbone (DINOv2-small) with light heads on top. One frame takes well under a second on a laptop GPU, and it also runs on a CPU.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [The synthetic worlds](#the-synthetic-worlds)
+- [Results](#results)
+- [How it was evaluated](#how-it-was-evaluated)
+- [Use it with your engine](#use-it-with-your-engine)
+- [Python API](#python-api)
+- [Repository layout](#repository-layout)
+- [Limits](#limits)
+
+## Quick start
+
+**1. Install** (Python 3.10 or newer):
 
 ```
-python -m scene_tone_match style reference.png
-{"settings": {"theme": "pastel", "shading": "cel", "design": "rounded toy", "fog": "dense", "tone": "neutral"}, ...
- "godot_job": {"theme": 2, "shade": 1, "design": 2, "fog": 2, "grade": 0}}
+pip install git+https://github.com/BlazeShaper/scene-tone-match
 ```
 
-The `godot_job` values plug straight into a job of the included Godot world, which then redraws the scene with those settings. The settings change colour grading, lighting style, outlines and the prop geometry itself (wonky handmade props, rounded toy props).
+This installs the package, the trained weights and the `scene-tone-match` command. PyTorch comes in as a dependency; if you want GPU support, install the CUDA build of PyTorch first ([pytorch.org](https://pytorch.org/get-started/locally/)). On first use the DINOv2-small backbone (`facebook/dinov2-small`, about 90 MB) is downloaded from the Hugging Face Hub once.
 
-![settings](examples/style_settings.png)
-
-One reference frame, applied to six worlds:
-
-![one reference](examples/style_one_reference_neon.png)
-
-### Results on unseen worlds
-
-Every test below used worlds that were never used for training or selection, new cameras and random settings and palettes, and ran once. Chance level: 29 % mean, 0.2 % all five.
-
-The shipped reader (0.3) was trained on 2040 frames from 13 worlds. Test on two new worlds, desert ruins and sewer (160 frames):
-
-| Setting | 0.2 reader (8 training worlds) | **0.3 reader (13 training worlds)** |
-|---|---:|---:|
-| Colour theme (5) | 93.8 % | **97.5 %** |
-| Shading (3) | 93.8 % | **95.6 %** |
-| Prop design (3) | 99.4 % | **100 %** |
-| Fog (3) | 88.1 % | **93.1 %** |
-| Tone (3) | 88.7 % | **86.3 %** |
-| Mean | 92.8 % | **94.5 %** |
-| All five correct on one frame | 67.5 % | **75.6 %** |
-
-Per world, all five correct: desert ruins 76.3 %, sewer 75.0 %. Both readers were scored on the same frames.
-
-On a later test with two more new worlds, factory and swamp (160 frames), the 0.3 reader got 93.1 % mean and 70.6 % all five. Earlier results of the 0.2 reader on harbor, snow pass and mine are in [RESULTS.md](RESULTS.md).
-
-Known limits:
-- Tone is the weakest setting. Most errors are in the sunset theme, where the warm theme clips the red channel and the tone mixes with the palette. A colour-ratio feature helps (tone 91.9 % against 90.6 % on factory and swamp), but it is a research result and not in the shipped reader yet.
-- Prop design is only readable when the world has props it can change. The rounded toy design turns boxes smaller than 6 m into spheres. In the factory world most shapes are long beams, tall columns and tanks that are already round, so classic and rounded toy look almost the same (22 of 26 rounded frames were read as classic).
-- Dark scenes are harder. In cross validation the mine world has the lowest all-five score (46 %).
-- The settings are the ones this engine exposes. The reader does not invent new styles; it picks the closest of 405 combinations.
-
-How it works: DINOv2 token mean and spread from three layers, DINOv2 means inside the predicted ground, prop and structure regions, colour, edge and fog-band statistics, and the tone estimate, plus DINOv2 statistics of an exposure-normalised copy of the frame and edge features (orientation histograms, structure-tensor coherence at two scales, gradient histograms). A ridge classifier reads the colour theme first; the other four settings combine a global ridge with a ridge trained only on frames of that theme. The frame and its mirror image are both scored.
-
-## Tone match
-
-Given a reference frame and the current frame of a scene, the model estimates whether the current frame should become warmer, cooler or stay as it is, and proposes at most two single-level steps. Each step is re-rendered and kept only if it moves the frame closer to the reference and leaves lights and geometry untouched.
-
-![reference vs current](examples/reference_vs_current.png)
+**2. Try it on the bundled examples** (clone the repository to get the example frames):
 
 ```
-python -m scene_tone_match recommend examples/snowpass_reference_warm.png examples/snowpass_current_cold.png
+git clone https://github.com/BlazeShaper/scene-tone-match
+cd scene-tone-match
+
+scene-tone-match style examples/mine_neutral.png
+scene-tone-match recommend examples/snowpass_reference_warm.png examples/snowpass_current_cold.png
+scene-tone-match segment examples/mine_neutral.png --out masks.png
+```
+
+**3. Read the output.** `style` prints the five settings, how sure the reader is about each one, and a job you can send to the Godot world:
+
+```json
+{"settings": {"theme": "natural", "shading": "smooth", "design": "classic", "fog": "normal", "tone": "neutral"},
+ "levels":   {"theme": 0, "shading": 0, "design": 0, "fog": 1, "tone": 1},
+ "margin":   {"theme": 4.326, "shading": 4.443, "design": 4.304, "fog": 2.467, "tone": 2.018},
+ "godot_job": {"theme": 0, "shade": 0, "design": 0, "fog": 1, "grade": 0}}
+```
+
+The margin says how sure the reader is: it is the gap between the best and the second-best answer. Small margins really are less reliable; see [How much to trust a reading](#how-much-to-trust-a-reading). `recommend` prints the tone of both frames and the advised step:
+
+```json
 {"reference": 1.096, "current": -0.614, "difference": 1.709, "step": 1, "action": "one step warmer"}
 ```
 
-### Results on unseen worlds
+Tips: frames are resized to 960 x 600, so 16:10 captures match the training data best. Add `--dino PATH` to use a local copy of DINOv2, and `--device cpu` or `--device cuda` to choose the device.
 
-The final evaluation uses three procedurally built Godot worlds (harbor, snow pass, mine) that were never used for training or model selection. The test ran once after all models and settings were locked.
+## How it works
 
-| Task | Previous version | This version |
-|---|---:|---:|
-| Tone correction, reference from the same world (270 cases) | 85.9 % | **98.2 %** |
-| Wrong-direction steps | 0 | **0** |
-| Light or geometry changes | 0 | **0** |
-| Depth band accuracy (near / mid / far) | 73.1 % | **86.7 %** |
-| Depth band mean IoU | 0.571 | **0.754** |
-| Surface class mean IoU (ground / prop / structure) | **0.786** | 0.752 |
+### The big picture
 
-Per world tone correction: harbor 90/90, snow pass 88/90, mine 87/90.
+One frozen DINOv2 backbone looks at the frame. Three small trained heads use what it sees: a layout head, a tone regressor and the style reader.
 
-Known limits:
-- A reference from a **different** world is not reliable yet (76.7 %, 5 wrong-direction steps out of 270). The materials of an unknown world and the tone cannot be separated from one frame. Ask for a reference from the same world: a concept frame, another camera angle, or a screenshot of another moment.
-- Surface class IoU dropped in the mine world. Its rock walls are labelled "structure" while similar round rocks in the training forest are labelled "prop". The head follows appearance, so a function-based labelling across worlds is needed.
-- All worlds come from one synthetic engine. Transfer to real game footage has not been measured.
-
-The full history of the experiments, including the failed ones, is in [RESULTS.md](RESULTS.md).
-
-### How it works
-
-1. **Features:** DINOv2-small patch features (layers 5, 9 and 12) on a 30 x 48 grid, plus simple colour and position statistics for each tile.
-2. **Depth and class head:** A small convolutional head with 3 x 3 context blocks predicts the surface class and depth band of every tile. It was trained on eight worlds with random palettes and per-material colour jitter.
-3. **Tone features:** Global log colour ratios, plus colour ratios inside the near, mid and far bands. Distant tiles carry the fog colour, which depends on the tone but not on the material palette. This is what makes the estimate transfer between scenes.
-4. **Tone regressor:** Ridge regression maps the features to a tone value: about -1 for cold blue, 0 for neutral and +1 for warm amber.
-5. **Controller:** If |reference - current| < 0.55, it keeps the frame. Otherwise it takes one level step towards the reference, with at most two steps. A step is reverted unless the distance shrinks and the preservation check passes.
-
-## Install
-
-```
-pip install -r requirements.txt
+```mermaid
+flowchart LR
+    F["Game frame<br/>960 x 600"] --> D["DINOv2-small<br/>frozen, layers 5, 9, 12"]
+    D --> L["Layout head<br/>ground / prop / structure<br/>near / mid / far"]
+    D --> S["Style reader<br/>5 ridge classifiers"]
+    L --> T["Tone regressor<br/>about -1 cold ... +1 warm"]
+    L --> S
+    T --> S
+    S --> O1["Five settings<br/>+ Godot job"]
+    T --> O2["Tone advice<br/>and safe correction"]
 ```
 
-The DINOv2-small weights (`facebook/dinov2-small`, Apache 2.0) are downloaded from the Hugging Face Hub on first use. To use a local copy, pass `--dino PATH`. A CUDA GPU is optional; one frame takes well under a second on an RTX 4050 laptop GPU.
+Only the heads were trained. The backbone stays as its authors released it, which keeps the model small and makes the heads cheap to retrain.
 
-## Usage
+### Layout: where is the ground, and what is far away?
 
-```python
-from scene_tone_match import SceneToneMatch
-
-m = SceneToneMatch()
-m.tone("frame.png")                          # about -1 cold, 0 neutral, +1 warm
-m.recommend("reference.png", "current.png")  # one-shot advice
-seg = m.segment("frame.png")                 # seg["classes"], seg["depth"] on a 30 x 48 grid
-
-from scene_tone_match import StyleReader
-r = StyleReader(base=m)                      # reuses the loaded backbone
-r.read("reference.png")                      # settings, levels and margins
-
-# closed loop: render(level) returns the same camera at a tone level (0 cold, 1 neutral, 2 warm)
-m.correct("reference.png", render=my_render, start=1, preserved=my_check)
-```
-
-Command line:
-
-```
-python -m scene_tone_match tone FRAME
-python -m scene_tone_match recommend REFERENCE CURRENT
-python -m scene_tone_match segment FRAME --out masks.png
-python -m scene_tone_match style REFERENCE
-```
-
-Frames are resized to 960 x 600. Use 16:10 captures for the best match with training.
+The frame is cut into a 30 x 48 grid of tiles. For every tile, a small convolutional head with 3 x 3 context predicts two things: the surface class (ground, prop or structure) and the depth band (near, middle or far).
 
 ![masks](examples/snowpass_masks.png)
 
 Left: ground, prop and structure. Right: near, mid and far.
+
+The depth bands matter for tone. Far tiles are mostly fog, and the fog colour depends on the tone of the scene but not on the colours of its materials. That is what lets the tone estimate work on scenes it has never seen.
+
+### Tone: one number, then safe steps
+
+```mermaid
+flowchart TD
+    R["Reference frame"] --> TR["tone(reference)"]
+    C["Current frame"] --> TC["tone(current)"]
+    TR --> G{"Difference smaller<br/>than 0.55?"}
+    TC --> G
+    G -- yes --> K["Keep the scene"]
+    G -- no --> ST["Take one level step<br/>towards the reference"]
+    ST --> RE["Render the scene again"]
+    RE --> CH{"Closer to the reference<br/>and lights and geometry<br/>unchanged?"}
+    CH -- no --> UN["Go back to the starting level<br/>and stop"]
+    CH -- yes --> MX{"Two steps taken<br/>or close enough?"}
+    MX -- no --> ST
+    MX -- yes --> DONE["Done"]
+```
+
+The tone features are log colour ratios of the whole frame and of the near, middle and far bands. A ridge regression turns them into one number: about -1 for cold blue, 0 for neutral and +1 for warm amber. The controller never takes more than two steps. If a step does not bring the scene closer to the reference, or changes lights or geometry, it goes back to the starting level and stops. In the tests it never stepped in the wrong direction with a reference from the same world.
+
+### Style: five questions about one frame
+
+The style reader answers five questions, each with a fixed set of answers:
+
+| Setting | Answers |
+|---|---|
+| Colour theme | natural, neon night, pastel, noir, sunset |
+| Shading | smooth, cel, ink outline |
+| Prop design | classic, wonky handmade, rounded toy |
+| Fog | clear, normal, dense |
+| Tone | cold, neutral, warm |
+
+That is 405 combinations. Each setting changes something different in the picture, so the reader collects several kinds of evidence:
+
+```mermaid
+flowchart LR
+    I["Frame<br/>and its mirror image"] --> A["DINOv2 token mean and spread<br/>3 layers<br/><i>overall look</i>"]
+    I --> B["DINOv2 means inside<br/>ground, prop, structure<br/><i>what the props look like</i>"]
+    I --> X["DINOv2 on an<br/>exposure-balanced copy<br/><i>dark scenes</i>"]
+    I --> E["Edge features<br/>orientation, straight vs curved<br/><i>prop design, outlines</i>"]
+    I --> CO["Colour, light and fog-band<br/>statistics, tone estimate<br/><i>theme, fog</i>"]
+    I --> CR["Colour ratios of unclipped pixels<br/>whole frame and far band<br/><i>tone</i>"]
+    A & B & X & E & CO & CR --> Z["Standardise<br/>and join"]
+    Z --> TH["Ridge: colour theme"]
+    TH --> P["Ridge per setting<br/>global + trained only on<br/>frames of that theme"]
+    P --> OUT["Five answers<br/>with margins"]
+```
+
+The colour theme is read first, because it changes how everything else looks: a warm tone looks different in the sunset theme than in the natural theme. For the other four settings, a global classifier and a classifier trained only on frames of the predicted theme vote together. The frame and its mirror image are both scored, and their votes are added.
+
+Why each block is there, in short:
+
+- **Region features** let the reader look at the props on their own, instead of the whole scene. Prop design is a property of the props.
+- **The exposure-balanced copy** brightens dark frames before looking at them, so that dark worlds like the mine do not hide their shapes.
+- **Edge features** tell straight edges from curved ones: classic props have straight edges, rounded toy props have curves, and ink outlines add dark lines everywhere.
+- **Colour ratios** help with tone in strong themes. In the sunset theme the red channel is often clipped, so the reader only looks at pixels where no channel is clipped, and at the far band, where fog carries the tone.
+
+## The synthetic worlds
+
+All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 19 worlds from simple shapes. The shipped reader was trained on worlds 0 to 16; archive and canyon were kept for the final test. Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
+
+![worlds](examples/worlds.png)
+
+The five settings change real engine parameters: colour grading and theme colours, lighting style and outlines, fog density, and the geometry of the props themselves.
+
+![settings](examples/style_settings.png)
+
+The rounded toy design turns small boxes into spheres and long bars (columns, beams, belts, arches) into capsules. Before version 6, long bars stayed boxes, so in a world built mostly of beams, like the factory, classic and rounded toy looked almost the same. This was found during testing and fixed in the engine:
+
+![rounded toy design](examples/design_rounded.png)
+
+Some worlds are made almost entirely of round shapes. In the canyon, classic and rounded toy differ only in one small lamp stand, so the design cannot be read there (see [Limits](#limits)):
+
+![design in an organic world](examples/design_organic.png)
+
+## Results
+
+Every number below comes from worlds that were never used for training or for choosing settings. Each test ran once, after everything was locked. Chance level for the style reader is 29 % for the mean of the five settings and 0.2 % for all five at once.
+
+### Style reader
+
+The strictest measure is **all five correct on one frame**: the reader has to get every setting right at the same time.
+
+![progress](examples/progress.png)
+
+Each row compares two versions on exactly the same frames. Most of the progress came from more varied training worlds and from fixing what the reader could not possibly see.
+
+The shipped reader is version 6b: the version 6 recipe (rounded design fix, colour-ratio tone block) trained on worlds 0 to 16. Its final test used two new worlds, archive and canyon (160 frames):
+
+| Setting | Previous release (v4) | **Shipped (v6b)** | Archive | Canyon |
+|---|---:|---:|---:|---:|
+| Colour theme (5) | 99.4 % | **99.4 %** | 98.8 % | 100 % |
+| Shading (3) | 96.9 % | **100 %** | 100 % | 100 % |
+| Prop design (3) | 80.0 % | **80.6 %** | 100 % | 61.3 % |
+| Fog (3) | 91.2 % | **93.1 %** | 91.2 % | 95.0 % |
+| Tone (3) | 85.0 % | **87.5 %** | 93.8 % | 81.2 % |
+| Mean | 90.5 % | **92.1 %** | 96.8 % | 87.5 % |
+| All five correct | 58.8 % | **65.6 %** | 87.5 % | 43.8 % |
+
+**This test failed its acceptance criterion** (all five correct >= 70 %). Almost all of the loss is prop design in the canyon: 31 of 32 classic frames were read as rounded toy, because that world is made of round rocks and the classic design adds almost nothing straight to it (picture above). Version 6b is still shipped, because it beats the previous release on both tests where both were scored (test 6: 84.4 % against 81.9 %, test 7: 65.6 % against 58.8 %). That decision was made after the test, and it is reported as such.
+
+On the factory and swamp worlds (test 6, 160 frames), version 6 trained on worlds 0 to 14 reached 96.1 % mean and 84.4 % all five.
+
+### How much to trust a reading
+
+The margin that comes with each setting is meaningful. In cross validation over 17 worlds (each world left out in turn, 2960 frames), accuracy by margin was:
+
+| Setting | Lowest 10 % of margins | 10 to 25 % | 25 to 50 % | Top half | Margin for 95 % accuracy | Share of frames above it |
+|---|---:|---:|---:|---:|---:|---:|
+| Colour theme | 82.4 % | 98.9 % | 99.7 % | 99.7 % | any | 100 % |
+| Shading | 88.5 % | 99.3 % | 100 % | 99.7 % | any | 100 % |
+| Prop design | 77.4 % | 89.6 % | 96.2 % | 98.9 % | 0.1 | 99 % |
+| Fog | 52.0 % | 73.0 % | 93.1 % | 98.6 % | 0.82 | 83 % |
+| Tone | 56.4 % | 74.1 % | 91.5 % | 97.9 % | 1.36 | 79 % |
+
+Rule of thumb: trust fog when its margin is at least 0.8 and tone when its margin is at least 1.4. Below 0.5, treat those two as a guess and check them by eye.
+
+### Tone match
+
+Tested on harbor, snow pass and mine (270 cases each), with a reference from the same world:
+
+| Task | Result |
+|---|---:|
+| Tone correction ends at the reference level | **98.2 %** |
+| Steps in the wrong direction | **0** |
+| Changes to lights or geometry | **0** |
+| Depth band accuracy (near / mid / far) | 86.7 % |
+| Surface class mean IoU (ground / prop / structure) | 0.752 |
+
+Per world: harbor 90/90, snow pass 88/90, mine 87/90.
+
+The full history, including every failed attempt, is in [RESULTS.md](RESULTS.md). Locked selection and test results are in [`results/`](results).
+
+## How it was evaluated
+
+```mermaid
+flowchart LR
+    W["Worlds"] --> TRN["Training worlds"]
+    W --> TST["Test worlds<br/>never used before"]
+    TRN --> CV["Leave-one-world-out<br/>cross validation<br/><i>choose features and settings</i>"]
+    CV --> FIT["Train the chosen model<br/>on all training worlds"]
+    FIT --> LOCK["Write the acceptance<br/>criterion and lock the model"]
+    TST --> RUN["Test once"]
+    LOCK --> RUN
+    RUN --> REP["Report, pass or fail"]
+```
+
+- Training, selection and test worlds were kept apart. Settings were chosen only by cross validation in which each training world in turn is left out.
+- The acceptance criterion of each version was written down before its test, and was not changed afterwards. Versions that failed are reported as failed.
+- A test set is used once. When a test had been used, the next version was tested on new worlds or new frames.
+- For tone, model files and settings were hashed into a lock file before the test, and predictions were hashed before the answer key was read.
+
+## Use it with your engine
+
+The settings the reader returns are the ones the included Godot world exposes. To redraw a scene in the style of a reference:
+
+1. Read the style: `scene-tone-match style reference.png` and take the `godot_job` values.
+2. Write a jobs file, one entry per frame to render:
+
+```json
+[{"name": "my_frame", "world": 8, "pose": 1, "palette": [1, 1, 1],
+  "theme": 3, "shade": 2, "design": 2, "fog": 1, "grade": 0, "masks": false}]
+```
+
+3. Render it with Godot 4.6:
+
+```
+godot --path godot_world -- OUTPUT_FOLDER jobs.json
+```
+
+`world` is a world number from the gallery above (0 to 18), `pose` picks a camera, `palette` multiplies the material colours, and `grade` is the tone (-1 cold, 0 neutral, 1 warm). With `"masks": true` it also writes class, depth and light masks.
+
+For your own engine, map the five settings to your own parameters. The tone correction loop only needs a function that renders the scene at a given tone level:
+
+```python
+m.correct("reference.png", render=my_render, start=1, preserved=my_check)
+```
+
+`my_render(level)` returns the frame at tone level 0, 1 or 2 (cold, neutral, warm). `my_check(level)` returns False if lights or geometry changed at that level. The result is a dict with the final `level`, the `steps` taken and a `status` (`done`, `reverted` or `stop: boundary`).
+
+## Python API
+
+```python
+from scene_tone_match import SceneToneMatch, StyleReader
+
+m = SceneToneMatch()                         # loads DINOv2 and the heads
+m.tone("frame.png")                          # about -1 cold, 0 neutral, +1 warm
+m.recommend("reference.png", "current.png")  # one-shot advice
+seg = m.segment("frame.png")                 # seg["classes"], seg["depth"] on a 30 x 48 grid
+
+r = StyleReader(base=m)                      # reuses the loaded backbone
+out = r.read("reference.png")                # settings, levels and margins
+StyleReader.godot_job(out["levels"])         # job values for godot_world
+```
+
+| Call | Returns |
+|---|---|
+| `SceneToneMatch(dino=None, device=None)` | the model; `dino` can be a local path or a hub id |
+| `tone(frame)` | float, about -1 cold to +1 warm |
+| `recommend(reference, current)` | dict with both tones, their difference and the advised step |
+| `segment(frame)` | dict with `classes` and `depth`, each a 30 x 48 array of 0, 1, 2 |
+| `correct(reference, render, start, preserved=None)` | dict with the final `level`, `steps` and `status` |
+| `StyleReader.read(frame)` | dict with `settings`, `levels` and `margin` |
+
+Frames can be file paths or PIL images.
 
 ## Repository layout
 
 | Path | Content |
 |---|---|
 | `scene_tone_match/` | Inference package and command line |
-| `weights/` | Trained head (safetensors), input normalisation, tone regressor, style reader, settings |
-| `godot_world/` | Godot 4.6 project that generates the 17 synthetic worlds, masks, tone variants and art styles |
+| `scene_tone_match/weights/` | Trained heads: layout head (safetensors), input normalisation, tone regressor, style reader, settings |
+| `godot_world/` | Godot 4.6 project that generates the 19 worlds, masks, tone variants and art styles |
 | `research/` | Original experiment scripts (see [research/README.md](research/README.md)) |
-| `results/` | Locked test results of each stage as JSON |
-| `examples/` | Sample frames from the unseen test worlds |
+| `results/` | Locked selection and test results of each stage as JSON |
+| `examples/` | Sample frames and figures |
 
-## Evaluation protocol
+## Limits
 
-- Train, select and test worlds were kept apart. Test worlds were seen only once, in a smoke render from a pose that is not part of the test.
-- Settings were chosen with leave-one-world-out cross validation. The selection rule was: zero wrong-direction steps first, then accuracy, then the most conservative threshold.
-- Before each test, model files and settings were hashed into a lock file. Predictions were hashed before the answer key was read.
-- Acceptance criteria were written before testing and were not changed afterwards. Results that failed their criterion are reported as failed.
+- **Synthetic worlds only.** All worlds come from one procedural engine. How well this transfers to real game footage has not been measured yet.
+- **Fixed settings.** The reader picks the closest of the 405 combinations this engine offers. It does not invent new styles.
+- **References from another world are not reliable for tone.** From one frame of an unknown world, its material colours and its tone cannot be separated. On new worlds, a reference from a different world gave the right tone in only about 43 % of cases. Use a reference from the same world: a concept frame, another camera angle or another moment.
+- **Prop design needs something to change.** The design setting changes boxes and bars. In worlds made of round natural shapes (canyon, and partly mine and forest), classic and rounded toy look almost the same, and the reader says rounded toy. In the canyon this cost the final test its criterion.
+- **Fog depends on how deep the scene is.** In short indoor scenes (library, space station) the difference between clear and normal fog is small, because there is little distance for fog to build up. Making normal fog stronger was tried: it fixed clear against normal but made normal against dense worse, so it was reverted (see RESULTS.md).
+- **Tone without fog is partly ambiguous.** Tone and the material palette both scale the colour channels. With clear fog, tone accuracy drops to about 82 % in cross validation; with dense fog it is about 96 %, because the fog colour shows the tone directly.
+- **Dark scenes are harder.** The mine world has the lowest all-five score in cross validation (46 %).
+- **Surface classes follow appearance.** Rock walls in the mine are labelled structure, while similar round rocks in the forest are props, so class IoU drops there.
 
 ## License
 

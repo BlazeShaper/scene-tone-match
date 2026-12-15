@@ -75,6 +75,19 @@ func box(x,y,z,w,h,d,c,k=1,lit=false):
         var o=put(s,Vector3(x,y,z),c,k,lit)
         o.scale=Vector3(w,h,d)*1.12
         return o
+    var dm=[w,h,d]
+    var srt=dm.duplicate()
+    srt.sort()
+    if design==2 and k!=0 and srt[2]>=6. and srt[1]<1.5:
+        var cp=CapsuleMesh.new()
+        cp.radius=srt[1]*.55
+        cp.height=max(srt[2],cp.radius*2.+.01)
+        cp.radial_segments=24
+        cp.rings=6
+        var oc=put(cp,Vector3(x,y,z),c,k,lit)
+        if w==srt[2]:oc.rotation.z=PI/2
+        elif d==srt[2]:oc.rotation.x=PI/2
+        return oc
     var b=BoxMesh.new()
     b.size=Vector3(w,h,d)
     return put(b,Vector3(x,y,z),c,k,lit)
@@ -487,6 +500,39 @@ func swamp():
             if rng.randf()<.5:orb(sd*rand(1.6,3.),-.2,z+rand(-1.,1.),rand(.3,.6),"4e5a3c",2)
         if j%2==1:lightpost(1.3,z,1.8)
     for i in 7:cone(-18+i*6,4,-42,.5,8,.2,"2f2a22",1,false,10)
+func archive():
+    box(0,-.12,-10,16,.24,46,"5d5a55",0)
+    box(0,5.2,-10,16,.25,46,"3e3c3a")
+    for sd in [-1,1]:box(7.6*sd,2.6,-10,.3,5.2,46,stone,1)
+    box(0,2.6,-32.5,16,5.2,.3,stone,1)
+    for j in 9:
+        var z=7-j*4.2
+        for sd in [-1,1]:
+            var x=sd*4.2
+            for lv in 4:box(x,.15+lv*1.1,z,1.,.08,3.2,wood,1)
+            for e in [-1,1]:box(x+e*.45,2.,z,.08,4.2,.08,metal,1)
+            for lv in 4:
+                for q in 3:
+                    if rng.randf()<.7:box(x+rand(-.2,.2),.45+lv*1.1,z-1.1+q*1.1,rand(.5,.8),rand(.35,.55),rand(.6,.9),["8a7a5a","6b5a44","a08f6a","5a4a3a"][q%4],2)
+        if j%2==0:
+            box(0,4.9,z,.3,.15,1.8,trim,1)
+            orb(0,4.75,z,.16,glow,2,true)
+        if rng.randf()<.5:crate(rand(-1.5,1.5),z+rand(-1.,1.),rand(.5,.8))
+func canyon():
+    box(0,-.15,-14,60,.3,80,"a0603c",0)
+    for j in 12:
+        var z=8-j*4.2
+        for sd in [-1,1]:
+            var x=sd*rand(5.,8.)
+            orb(x,rand(1.,3.),z,rand(2.,3.4),stone,1)
+            if rng.randf()<.6:orb(x+sd*2.5,rand(4.,6.5),z+rand(-1.,1.),rand(1.8,2.8),trim,1)
+            if rng.randf()<.6:orb(sd*rand(1.8,3.2),.2,z+rand(-1.5,1.5),rand(.25,.6),"7a4a30",2)
+            if rng.randf()<.35:cone(sd*rand(2.,3.5),.6,z+rand(-1.,1.),.18,1.2,.14,"5f7a3a",2,false,8)
+        if j%3==1:
+            box(0,.35,z,1.1,.7,.8,wood,2)
+            cone(0,1.5,z,.06,1.6,.06,wood,2)
+            orb(0,2.4,z,.14,glow,2,true)
+    for i in 5:orb(-16+i*8,9,-44,7.,"b0704a",1)
 func build(i:int):
     if is_instance_valid(stage):stage.free()
     stage=Node3D.new()
@@ -497,9 +543,9 @@ func build(i:int):
     for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
     rng.seed=86650+i*137
     wob.seed=4242+i
-    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048"][i]
-    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630"][i]
-    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a"][i]
+    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a"][i]
+    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32"][i]
+    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a"][i]
     match i:
         0:city()
         1:village()
@@ -518,6 +564,8 @@ func build(i:int):
         14:sewer()
         15:factory()
         16:swamp()
+        17:archive()
+        18:canyon()
 func apply_jitter():
     for tag in mats.keys():
         var b=base[tag]

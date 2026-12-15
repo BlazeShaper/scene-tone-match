@@ -1,0 +1,73 @@
+{
+ "v6": {
+  "hepsi": {
+   "ort": 0.9187,
+   "tam": 0.65,
+   "ayar": {
+    "theme": 0.994,
+    "shade": 1.0,
+    "design": 0.806,
+    "fog": 0.931,
+    "grade": 0.863
+   }
+  },
+  "Arşiv deposu": {
+   "ort": 0.965,
+   "tam": 0.8625,
+   "ayar": {
+    "theme": 0.988,
+    "shade": 1.0,
+    "design": 1.0,
+    "fog": 0.912,
+    "grade": 0.925
+   }
+  },
+  "Kanyon": {
+   "ort": 0.8725,
+   "tam": 0.4375,
+   "ayar": {
+    "theme": 1.0,
+    "shade": 1.0,
+    "design": 0.613,
+    "fog": 0.95,
+    "grade": 0.8
+   }
+  }
+ },
+ "v6b": {
+  "hepsi": {
+   "ort": 0.9212,
+   "tam": 0.6562,
+   "ayar": {
+    "theme": 0.994,
+    "shade": 1.0,
+    "design": 0.806,
+    "fog": 0.931,
+    "grade": 0.875
+   }
+  },
+  "Arşiv deposu": {
+   "ort": 0.9675,
+   "tam": 0.875,
+   "ayar": {
+    "theme": 0.988,
+    "shade": 1.0,
+    "design": 1.0,
+    "fog": 0.912,
+    "grade": 0.938
+   }
+  },
+  "Kanyon": {
+   "ort": 0.875,
+   "tam": 0.4375,
+   "ayar": {
+    "theme": 1.0,
+    "shade": 1.0,
+    "design": 0.613,
+    "fog": 0.95,
+    "grade": 0.812
+   }
+  }
+ },
+ "kabul": false
+}

@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-ROOT = Path(__file__).resolve().parent.parent
-WEIGHTS = ROOT / "weights"
+PKG = Path(__file__).resolve().parent
+WEIGHTS = PKG / "weights"
 FRAME = (960, 600)
 MEAN = np.array([.485, .456, .406], "f4")
 STD = np.array([.229, .224, .225], "f4")

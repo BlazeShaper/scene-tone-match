@@ -62,7 +62,7 @@ Each stage was tested on worlds that were held out from training and selection. 
 | Mine | 98.3 | 91.7 | 75.0 | 75.0 | 88.3 | 85.7 | 48.3 |
 | All | 97.2 | 97.2 | 86.1 | 87.2 | 91.1 | **91.8** | **67.2** |
 
-## Stage 7: style reader on more worlds (0.3, this release)
+## Stage 7: style reader on more worlds (0.3)
 Each version below was chosen by leave-one-world-out cross validation on training worlds only and tested once on worlds it had never seen. Every criterion was written before its test.
 
 - Version 3: DINOv2 statistics of an exposure-normalised copy of the frame and hand-made edge features (orientation histograms, structure-tensor coherence at two scales, soft-shadow share in the prop region), still 1440 frames from 8 worlds. Test on two new worlds, catacomb and greenhouse, plus new frames from harbor, snow pass and mine (240 frames). New worlds: mean 91.7 %, all five 69.2 % (version 2: 91.3 %, 64.2 %). All 240 frames: all five 63.3 % against 61.3 %. **Accepted** (small gain, only on the new worlds; mine stayed at 25 % all five).
@@ -89,10 +89,34 @@ Each version below was chosen by leave-one-world-out cross validation on trainin
 **Accepted**, but the all-five gain is 2 frames out of 160, so it is weak evidence. The tone gain agrees with cross validation.
 - Factory: 22 of 26 rounded toy frames were read as classic. This is a limit of the renderer, not of the reader: rounded toy only turns boxes smaller than 6 m into spheres, and the factory is mostly long beams, tall columns and tanks that are already round, so the two designs look almost the same.
 
+## Stage 8: making settings visible (0.4, this release)
+An error analysis of cross validation over 15 worlds (2800 frames) showed where all-five accuracy is lost. Of 702 frames with exactly one wrong setting, the wrong one was fog in 288, tone in 245, prop design in 127, theme in 21 and shading in 21. Looking at the frames showed that several of these errors are not reading errors: the setting was barely visible in the picture.
+
+- Version 6: the rounded toy design now also turns long bars (longest side >= 6 m, middle side < 1.5 m) into capsules, so columns, beams, belts and arches change too. Only the 896 rounded training frames were rendered again. Cross validation over 15 worlds: all five 71.8 % (without the colour-ratio block 69.6 %). Test 6 on new frames of factory and swamp (these worlds were used once before, in test 5, with the old design): mean 96.1 %, all five 84.4 %, factory design 96.3 % (test 5: 72.5 %). **Accepted.** Most of this gain comes from the engine fix: the previous release reads the factory design at 93.8 % on the same frames, because the design is now visible.
+
+| | Theme | Shading | Design | Fog | Tone | Mean | All five |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Version 4 (previous release) | 96.9 | 99.4 | 91.9 | 99.4 | 90.6 | 95.6 | 81.9 |
+| **Version 6** | 96.9 | 99.4 | 93.8 | 99.4 | 91.2 | **96.1** | **84.4** |
+
+- Version 7, fog: a fog block (local contrast, colour spread, saturation and edge strength per depth band) did not help in an early check on training worlds (fog 83.4 % to 83.1 %). Rendering one camera at the three fog levels showed that in short indoor scenes clear and normal fog look almost the same. Normal fog was made stronger (fog coefficient 0.022 to 0.045) and 1006 frames were rendered again. Cross validation over 17 worlds: fog 85.5 % against 87.6 % before. Clear against normal confusions halved (206 to 103), but normal against dense more than doubled (144 to 318). How much fog is visible depends on the depth of the scene, which one frame shows only roughly. **Rejected in cross validation**; the change was reverted and the test worlds were not used.
+- Version 6b (shipped): the version 6 recipe trained on worlds 0 to 16 (2960 frames). Final test on two new worlds, archive (indoor, short, shelves) and canyon (outdoor, round rocks), 160 frames. Criterion: mean >= 90 % and all five >= 70 %.
+
+| | Theme | Shading | Design | Fog | Tone | Mean | All five |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Version 4 (previous release) | 99.4 | 96.9 | 80.0 | 91.2 | 85.0 | 90.5 | 58.8 |
+| Version 6 (worlds 0-14) | 99.4 | 100 | 80.6 | 93.1 | 86.3 | 91.9 | 65.0 |
+| **Version 6b (worlds 0-16)** | 99.4 | 100 | 80.6 | 93.1 | 87.5 | **92.1** | **65.6** |
+| Archive (v6b) | 98.8 | 100 | 100 | 91.2 | 93.8 | 96.8 | 87.5 |
+| Canyon (v6b) | 100 | 100 | 61.3 | 95.0 | 81.2 | 87.5 | 43.8 |
+
+**Rejected** under its criterion (all five 65.6 %). In the canyon, 31 of 32 classic frames were read as rounded toy: the world is made of round rocks and the classic design differs from rounded toy only in one small lamp stand. Version 6b is shipped anyway, because it beats the previous release on both tests where both were scored. This decision was made after the test.
+
+- Confidence: out-of-fold margins over 17 worlds. In the lowest 10 % of margins, fog is right 52 % and tone 56 % of the time; above the median, both are right about 98 % of the time. Fog margin >= 0.82 gives 95 % accuracy on 83 % of frames; tone margin >= 1.36 gives 95 % on 79 % of frames.
+
 ## Next steps
-- Make the rounded toy design change large structures too (rounded edges), so prop design is visible in every world, then render all data again.
-- Ship the colour-ratio tone feature in the package.
-- Make style reading robust in dark scenes (mine is still the weakest world in cross validation).
-- Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.
+- Define prop design so that it changes every world, including natural ones (for example rounded or faceted rocks), or report design as "not visible" when a frame has nothing it can change.
+- Read fog relative to scene depth (metric depth instead of three bands), since the visible amount of fog depends on how deep the scene is.
 - Validate on real game footage and with human preference judgements.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.
+- Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.
