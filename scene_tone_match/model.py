@@ -33,6 +33,21 @@ def load_frame(path_or_image) -> Image.Image:
     return im
 
 
+def grade_frame(path_or_image, g: float) -> Image.Image:
+    """Apply one tone step of the training engine to a finished frame (g=-1 cold, +1 warm).
+
+    Same channel factors as the godot_world grade, applied in linear light. Used only to measure
+    how far one step moves the tone value in a new game (calibrate); it does not stand in for
+    changing the game's own lights or colour grading.
+    """
+    im = load_frame(path_or_image)
+    a = np.asarray(im, "f8") / 255.
+    lin = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+    lin = np.clip(lin * np.array([1 + .36 * g, 1 + .018 * g, 1 - .35 * g]), 0, 1)
+    out = np.where(lin <= .0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - .055)
+    return Image.fromarray((out * 255 + .5).astype("u1"))
+
+
 def _head_module():
     import torch.nn as nn
 
@@ -149,6 +164,32 @@ class SceneToneMatch:
         x = np.concatenate([self._global(a), self._bands(a, band)]).astype("f8")
         w = self.tone_w
         return float(((x - w["mu"]) / w["sd"]) @ w["w"] + w["b"])
+
+    # ---------- calibration for a new game
+    def calibrate(self, frames) -> dict:
+        """Measure the tone step of a new game and scale the decision threshold to it.
+
+        frames: 10 to 15 ordinary frames of the game from different cameras (not used again for testing).
+        Each frame gets one synthetic step colder and warmer (grade_frame); the median shift of the
+        tone value is the game's step size s. The threshold becomes tau * s. Call set_tau(result["tau"])
+        to use it. Only valid when the reference comes from the same camera and geometry.
+        """
+        d = []
+        for f in frames:
+            b = load_frame(f)
+            t0 = self.tone(b)
+            d += [abs(self.tone(grade_frame(b, 1)) - t0), abs(t0 - self.tone(grade_frame(b, -1)))]
+        if not d:
+            raise ValueError("calibrate needs at least one frame")
+        s = float(np.median(d))
+        base = self.cfg["tone"].get("tau_package", self.cfg["tone"]["tau"])
+        return dict(step=round(s, 4), tau_package=base, tau=round(base * s, 4), frames=len(d) // 2,
+                    step_p10_p90=[round(float(np.percentile(d, 10)), 4), round(float(np.percentile(d, 90)), 4)])
+
+    def set_tau(self, tau: float) -> None:
+        """Use a calibrated threshold in recommend and correct (same-camera references only)."""
+        self.cfg["tone"].setdefault("tau_package", self.cfg["tone"]["tau"])
+        self.cfg["tone"]["tau"] = float(tau)
 
     # ---------- decisions
     def recommend(self, reference, current) -> dict:

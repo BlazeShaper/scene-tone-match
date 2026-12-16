@@ -141,7 +141,7 @@ Even with exact depth, the slope adds nothing to the full model: how contrast ch
 **Rejected** under its criterion: prop design 85 % < 90 %. In the mushroom forest, 23 of 31 classic frames were read as rounded toy, and 17 of those 23 used cel or ink shading: two-tone lighting puts neighbouring facets into the same tone, so the facets disappear. Wrong design readings had a mean margin of 0.76, right ones 3.03. Looked up after the test: with a design margin >= 1.5, design was right 99.2 % of the time on 75 % of frames. The tone threshold from cross validation (1.45) held: 98.5 % right on 83 % of frames. Version 8 is shipped anyway, because it beats version 6b on the same frames and in cross validation. This decision was made after the test.
 - Confidence (out-of-fold, 19 worlds, 3120 frames): fog margin >= 0.72 gives 95 % accuracy on 86 % of frames, tone margin >= 1.45 on 78 %.
 
-## Stage 10: facets under cel and ink shading (0.6, this release)
+## Stage 10: facets under cel and ink shading (0.6)
 Cause of the version 8 failure in test 8: cel and ink shading cut the light into two bands, so neighbouring facets of a classic rock or cap fell into the same band and got one flat colour. Only the stepped band edge was left of the facets, and the mushroom forest read as rounded toy.
 
 - Engine: under cel and ink, classic keeps 30 % of each facet's own light inside its band (`lambert = mix(banded, raw, 0.3)`). The value was chosen from preview images only (0, 0.3 and 0.5 compared); no test data was used. Smooth shading, warped and rounded toy designs do not change. The 776 classic training frames under cel or ink were rendered again (30 to 44 % of their pixels changed).
@@ -167,8 +167,34 @@ One world got worse: harbor design 99.4 % to 95.6 %.
 **Accepted.** All 29 classic frames under cel or ink were read correctly. The previous reader scores the same on these frames, so the gain comes from the engine fix that makes the setting visible, not from the reader; this test does not separate the two readers. Version 9 is shipped because it passed its criterion and is slightly better in cross validation. The ice cave is the weakest new world for theme and fog.
 - Confidence (out-of-fold, 21 worlds, 3280 frames): fog margin >= 0.80 gives 95 % accuracy on 86 % of frames, tone margin >= 1.35 on 80 %.
 
+## Stage 11: first real game, tone threshold calibration (0.7, this release)
+First check on frames that do not come from the procedural engine: a real Godot 4.6 game by the author (gothic castle at night). The game was not changed; a copy ran a capture script on 55 fixed camera poses (32 rooms, 23 outdoor views), 960 x 600, HUD hidden. Game frames are not published.
+
+**First look (version 9 reader, no changes).**
+- Tone: a synthetic step on the finished frame (training grade factors, linear light) ordered cold < neutral < warm on 55 of 55 poses, and `recommend` got two-step differences right 55 of 55. But one step moved the tone value by only 0.365 (median) against the threshold 0.55, so `recommend` answered "keep" to every one-step difference (0 of 55 each way).
+- Style tone label: "cold" on 49 of 55 frames of the game's own look, and never "warm" with a warm step. The reader takes the indigo night palette for tone; the material-colour vs tone ambiguity of the limits section, now on real footage.
+- Fog at 0x, 1x and 3x the game's fog (density, height fog, volumetric fog): the fog score (dense minus clear) rose 0x < 3x on 53 of 55 and 0x < 1x < 3x on 44, but the label moved up on only 11 and read dense once. The game's 3x fog is still far below the training's dense fog, and rooms are short.
+- Shading smooth 55 of 55. Theme: rooms mostly sunset (26 of 31), outdoor sunset 13 / natural 11. Design: rooms classic (30 of 31), vegetation wonky handmade (22 of 24). No ground truth for these.
+
+**Calibration (pre-registered, run once).** Rule written before the test: measure the step size `s` on 11 calibration poses (indices 0, 5, ..., 50) with the synthetic step, set the threshold to `0.55 x s`; test on the other 44 poses with the tone changed inside the game: all 1317 light colours, ambient light, fog light colour and volumetric fog albedo and emission shifted by the grade factors in linear light, day-night controller paused (sky shader and emissive materials unchanged). Criteria: correction ends at the reference level >= 90 % with <= 1 % wrong-direction steps, recommend >= 90 %.
+
+`s = 0.3605`, threshold `0.198`. In-game step size on the test poses: 0.445 median (indoor 0.456, outdoor 0.307), so the synthetic step slightly underestimates the in-game step and the threshold stays on the safe side.
+
+| 44 test poses, in-game tone | Shipped 0.55 | Calibrated 0.198 |
+|---|---:|---:|
+| `correct` ends at the reference level (396) | 165 (41.7 %) | **369 (93.2 %)** |
+| indoor (243) / outdoor (153) | 40.7 % / 43.1 % | 98.8 % / 84.3 % |
+| Wrong-direction steps | 0 of 113 | **0 of 325** |
+| `recommend` right step (264) | 102 (38.6 %) | **246 (93.2 %)** |
+| Other camera as reference, right direction (5844, secondary) | 51.0 % | 84.1 % |
+| Other camera as reference, same tone, keep (2922, secondary) | 93.3 % | 52.2 % |
+
+**Accepted.** The calibrated threshold is only for references from the same camera: with a reference from another camera it takes a needless step for about half of the frames that already match. Shipped as `calibrate`, `set_tau`, `grade_frame` and the `calibrate` command with the `--cal` flag; the weights do not change.
+
 ## Next steps
-- Validate on real game footage and with human preference judgements.
+- More real games, and human preference judgements.
+- Outdoor night shots under calibration (84 %): the sky and glowing materials do not follow the lights; a tone change in the game's colour grading may behave differently.
+- A real-game fog reading: the fog score orders correctly, the labels do not.
 - Pale, low-contrast worlds (ice cave) are the weakest for theme and fog; add similar worlds to training.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.
 - Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.

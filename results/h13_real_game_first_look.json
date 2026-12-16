@@ -1,0 +1,60 @@
+{
+ "kare_sayisi": 55,
+ "A_theme": {
+  "dagilim": {
+   "sunset": 39,
+   "natural": 16
+  },
+  "margin_medyan": 0.686
+ },
+ "A_shading": {
+  "dagilim": {
+   "smooth": 55
+  },
+  "margin_medyan": 2.859
+ },
+ "A_design": {
+  "dagilim": {
+   "classic": 32,
+   "wonky handmade": 23
+  },
+  "margin_medyan": 1.673
+ },
+ "A_fog": {
+  "dagilim": {
+   "clear": 43,
+   "normal": 12
+  },
+  "margin_medyan": 1.98
+ },
+ "A_tone": {
+  "dagilim": {
+   "cold": 49,
+   "neutral": 6
+  },
+  "margin_medyan": 1.872
+ },
+ "B_sis": {
+  "skor_sirasi_f0_f1_f3": 44,
+  "skor_f0_lt_f3": 53,
+  "seviye_monoton": 52,
+  "seviye_f0_lt_f3": 11,
+  "f0_clear": 46,
+  "f3_dense": 1
+ },
+ "C_ton": {
+  "tau": 0.55,
+  "sira_soguk_notr_sicak": 55,
+  "oneri_sicak_ref_notr_kare_dogru": 0,
+  "oneri_soguk_ref_notr_kare_dogru": 0,
+  "oneri_ayni_kare_tut": 55,
+  "oneri_sicak_ref_soguk_kare_dogru": 55,
+  "stil_ton_dogru": {
+   "-1": 47,
+   "0": 6,
+   "1": 0
+  },
+  "ham_ton_f1_medyan": 0.026,
+  "adim_farki_medyan": 0.365
+ }
+}

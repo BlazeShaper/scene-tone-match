@@ -1,0 +1,347 @@
+{
+ "kalibrasyon": {
+  "pozlar": [
+   "gece_bahce_genis",
+   "sato_cemetery_chapel_giris",
+   "sato_dis_yaklasma",
+   "sato_garden_giris",
+   "sato_guest_room_giris",
+   "sato_kule_dis",
+   "sato_mill_lane_giris",
+   "sato_potager_giris",
+   "sato_salon_giris",
+   "sato_stable_yard_giris",
+   "sato_west_lodge_giris"
+  ],
+  "s": 0.3605,
+  "tau_paket": 0.55,
+  "tau_kal": 0.1983
+ },
+ "paket": {
+  "hepsi": {
+   "T1": "102/264",
+   "T1_yuzde": 38.6,
+   "T2": {
+    "ref_seviyesinde": 165,
+    "n": 396,
+    "yanlis_adim": 0,
+    "toplam_adim": 113,
+    "durum": {
+     "done": 396
+    }
+   }
+  },
+  "ic": {
+   "T1": "64/162",
+   "T1_yuzde": 39.5,
+   "T2": {
+    "ref_seviyesinde": 99,
+    "n": 243,
+    "yanlis_adim": 0,
+    "toplam_adim": 70,
+    "durum": {
+     "done": 243
+    }
+   }
+  },
+  "dis": {
+   "T1": "38/102",
+   "T1_yuzde": 37.3,
+   "T2": {
+    "ref_seviyesinde": 66,
+    "n": 153,
+    "yanlis_adim": 0,
+    "toplam_adim": 43,
+    "durum": {
+     "done": 153
+    }
+   }
+  },
+  "T3": {
+   "dogru": 2980,
+   "n": 5844,
+   "ayni_seviye_keep": 2726,
+   "ayni_seviye_n": 2922
+  }
+ },
+ "kalibre": {
+  "hepsi": {
+   "T1": "246/264",
+   "T1_yuzde": 93.2,
+   "T2": {
+    "ref_seviyesinde": 369,
+    "n": 396,
+    "yanlis_adim": 0,
+    "toplam_adim": 325,
+    "durum": {
+     "done": 396
+    }
+   }
+  },
+  "ic": {
+   "T1": "160/162",
+   "T1_yuzde": 98.8,
+   "T2": {
+    "ref_seviyesinde": 240,
+    "n": 243,
+    "yanlis_adim": 0,
+    "toplam_adim": 213,
+    "durum": {
+     "done": 243
+    }
+   }
+  },
+  "dis": {
+   "T1": "86/102",
+   "T1_yuzde": 84.3,
+   "T2": {
+    "ref_seviyesinde": 129,
+    "n": 153,
+    "yanlis_adim": 0,
+    "toplam_adim": 112,
+    "durum": {
+     "done": 153
+    }
+   }
+  },
+  "T3": {
+   "dogru": 4916,
+   "n": 5844,
+   "ayni_seviye_keep": 1524,
+   "ayni_seviye_n": 2922
+  }
+ },
+ "oyun_ici_adim_medyan": 0.4453,
+ "oyun_ici_adim_ic_dis": {
+  "ic": 0.4561,
+  "dis": 0.3069
+ },
+ "tone": {
+  "sato_archive_room_giris": {
+   "0": -0.0893,
+   "1": 0.4363,
+   "2": 0.8984
+  },
+  "sato_bakehouse_giris": {
+   "0": -0.2326,
+   "1": 0.2601,
+   "2": 0.7059
+  },
+  "sato_banquet_hall_giris": {
+   "0": -0.2906,
+   "1": 0.1498,
+   "2": 0.6174
+  },
+  "sato_buttery_giris": {
+   "0": -0.1017,
+   "1": 0.459,
+   "2": 0.9431
+  },
+  "sato_cooperage_giris": {
+   "0": -0.3352,
+   "1": 0.1437,
+   "2": 0.5601
+  },
+  "sato_dis_bahce": {
+   "0": -1.0719,
+   "1": -0.7618,
+   "2": -0.6524
+  },
+  "sato_dis_meyve": {
+   "0": -1.2176,
+   "1": -0.9875,
+   "2": -0.8605
+  },
+  "sato_dis_mezarlik": {
+   "0": -1.89,
+   "1": -1.3192,
+   "2": -1.1256
+  },
+  "sato_dry_larder_giris": {
+   "0": -0.2675,
+   "1": 0.2837,
+   "2": 0.6801
+  },
+  "sato_east_lodge_giris": {
+   "0": -0.264,
+   "1": 0.2861,
+   "2": 0.7453
+  },
+  "sato_east_ridge_giris": {
+   "0": -2.1066,
+   "1": -1.4868,
+   "2": -1.1832
+  },
+  "sato_estate_walk_giris": {
+   "0": -2.0984,
+   "1": -1.4003,
+   "2": -1.0989
+  },
+  "sato_gatehouse_giris": {
+   "0": -0.0893,
+   "1": 0.2952,
+   "2": 0.6764
+  },
+  "sato_glass_garden_giris": {
+   "0": -1.596,
+   "1": -1.1095,
+   "2": -0.9935
+  },
+  "sato_grand_hall_giris": {
+   "0": -0.5814,
+   "1": -0.1153,
+   "2": 0.2527
+  },
+  "sato_graveyard_giris": {
+   "0": -1.6605,
+   "1": -1.2334,
+   "2": -1.0885
+  },
+  "sato_hunting_wood_giris": {
+   "0": -2.1048,
+   "1": -1.645,
+   "2": -1.4082
+  },
+  "sato_inner_court_giris": {
+   "0": -1.7523,
+   "1": -1.2183,
+   "2": -0.8719
+  },
+  "sato_kitchen_giris": {
+   "0": -0.1993,
+   "1": 0.3095,
+   "2": 0.7375
+  },
+  "sato_knights_hall_giris": {
+   "0": -0.4091,
+   "1": 0.0972,
+   "2": 0.4699
+  },
+  "sato_kule_ic": {
+   "0": -0.4798,
+   "1": -0.2108,
+   "2": -0.0471
+  },
+  "sato_laundry_giris": {
+   "0": -0.5034,
+   "1": 0.0454,
+   "2": 0.5209
+  },
+  "sato_library_giris": {
+   "0": -0.3958,
+   "1": 0.2185,
+   "2": 0.6785
+  },
+  "sato_lord_solar_giris": {
+   "0": -0.5005,
+   "1": -0.0126,
+   "2": 0.4323
+  },
+  "sato_mill_pond_giris": {
+   "0": -1.4535,
+   "1": -1.1385,
+   "2": -1.0005
+  },
+  "sato_music_room_giris": {
+   "0": -0.1802,
+   "1": 0.2576,
+   "2": 0.5939
+  },
+  "sato_orchard_giris": {
+   "0": -1.9023,
+   "1": -1.4083,
+   "2": -1.1731
+  },
+  "sato_portrait_gallery_giris": {
+   "0": 0.1921,
+   "1": 0.6386,
+   "2": 1.0315
+  },
+  "sato_presence_lobby_giris": {
+   "0": -0.4138,
+   "1": 0.1104,
+   "2": 0.5257
+  },
+  "sato_privy_passage_giris": {
+   "0": -0.3829,
+   "1": 0.0952,
+   "2": 0.4363
+  },
+  "sato_pumpkin_field_giris": {
+   "0": -1.7433,
+   "1": -1.2961,
+   "2": -1.0962
+  },
+  "sato_raven_wood_giris": {
+   "0": -2.0439,
+   "1": -1.4772,
+   "2": -1.316
+  },
+  "sato_screens_passage_giris": {
+   "0": -0.2971,
+   "1": 0.2206,
+   "2": 0.6286
+  },
+  "sato_scullery_giris": {
+   "0": -0.4796,
+   "1": 0.0984,
+   "2": 0.5426
+  },
+  "sato_sewing_room_giris": {
+   "0": -0.2577,
+   "1": 0.2384,
+   "2": 0.6515
+  },
+  "sato_sheep_fold_giris": {
+   "0": -1.7606,
+   "1": -1.3725,
+   "2": -1.1218
+  },
+  "sato_throne_room_giris": {
+   "0": -0.3913,
+   "1": 0.1505,
+   "2": 0.5175
+  },
+  "sato_tower_stair_giris": {
+   "0": -0.6732,
+   "1": -0.0399,
+   "2": 0.4108
+  },
+  "sato_vineyard_giris": {
+   "0": -1.7035,
+   "1": -1.2436,
+   "2": -1.0153
+  },
+  "sato_watch_room_giris": {
+   "0": -0.4093,
+   "1": 0.0437,
+   "2": 0.341
+  },
+  "sato_west_ride_giris": {
+   "0": -1.7718,
+   "1": -1.321,
+   "2": -1.2104
+  },
+  "sato_wheat_field_giris": {
+   "0": -1.9087,
+   "1": -1.1997,
+   "2": -0.8993
+  },
+  "sato_widow_room_giris": {
+   "0": -0.0174,
+   "1": 0.4318,
+   "2": 0.8012
+  },
+  "sato_wine_cellar_giris": {
+   "0": -0.5713,
+   "1": -0.0298,
+   "2": 0.4607
+  }
+ },
+ "KARAR": {
+  "T2_ref_yuzde": 93.2,
+  "T2_yanlis_adim_yuzde": 0.0,
+  "T1_yuzde": 93.2,
+  "KABUL": true
+ }
+}

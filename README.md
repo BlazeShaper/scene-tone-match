@@ -20,6 +20,7 @@ Everything runs locally on one small frozen backbone (DINOv2-small) with light h
 - [Results](#results)
 - [How it was evaluated](#how-it-was-evaluated)
 - [Use it with your engine](#use-it-with-your-engine)
+- [Use it on a real game: calibrate](#use-it-on-a-real-game-calibrate)
 - [Python API](#python-api)
 - [Repository layout](#repository-layout)
 - [Limits](#limits)
@@ -280,6 +281,62 @@ m.correct("reference.png", render=my_render, start=1, preserved=my_check)
 
 `my_render(level)` returns the frame at tone level 0, 1 or 2 (cold, neutral, warm). `my_check(level)` returns False if lights or geometry changed at that level. The result is a dict with the final `level`, the `steps` taken and a `status` (`done`, `reverted` or `stop: boundary`).
 
+## Use it on a real game: calibrate
+
+On a real game the tone reader gets the **direction** right but sees each step as **smaller** than in the synthetic worlds: one tone step moved the tone value by about 0.36 to 0.45 instead of about 1. With the shipped threshold (0.55) `recommend` then answers "keep" to a one-step difference. Calibration fixes this without retraining: it measures the game's step size from a few frames and scales the threshold.
+
+1. Capture 10 to 15 ordinary frames of the game from different cameras (16:10, HUD hidden). Keep them out of any later check.
+2. Calibrate:
+
+```
+scene-tone-match calibrate calibration_frames/ --out cal.json
+```
+
+```json
+{"step": 0.3605, "tau_package": 0.55, "tau": 0.1983, "frames": 11, "step_p10_p90": [0.3275, 0.3893]}
+```
+
+Each frame gets one synthetic step colder and warmer (the training grade factors, in linear light, `grade_frame`); the median shift of the tone value is the step size, and the threshold becomes `0.55 x step`.
+
+3. Use it, **with a reference from the same camera and geometry** (a concept paint-over of the same shot, an earlier build, another grading try):
+
+```
+scene-tone-match --cal cal.json recommend reference.png current.png
+```
+
+```python
+m = SceneToneMatch()
+m.set_tau(m.calibrate(frames)["tau"])
+m.correct("reference.png", render=render_at, start=1)   # render_at changes the game's own lights or grading
+```
+
+For a reference from a different camera, keep the shipped threshold and treat the answer as a hint.
+
+### Real game check
+
+One real Godot 4.6 game (gothic castle at night: candle-lit rooms and moonlit grounds), not seen in training. Calibration used 11 camera poses; the test used 44 other poses, with the tone changed **inside the game** (every light, ambient and fog colour shifted by the grade factors), 3 levels each, run once against criteria written before the run (correction ends at the reference level >= 90 %, wrong-direction steps <= 1 %, recommend >= 90 %).
+
+| Task (44 held-out cameras) | Shipped threshold 0.55 | Calibrated 0.198 |
+|---|---:|---:|
+| `correct` ends at the reference level (396 cases) | 41.7 % | **93.2 %** (indoor 98.8 %, outdoor 84.3 %) |
+| Steps in the wrong direction | 0 of 113 | **0 of 325** |
+| `recommend` gives the right step (264 cases) | 38.6 % | **93.2 %** |
+| Reference from another camera: right direction (5844) | 51.0 % | 84.1 % |
+| Reference from another camera, same tone: "keep" (2922) | 93.3 % | **52.2 %** |
+
+**Accepted.** The last row is why the calibrated threshold is only for same-camera references. Outdoor night shots are weaker because the sky and glowing materials do not change with the lights.
+
+What else carries over to this game (55 poses, no ground truth except fog order):
+
+| Reading | On the real game |
+|---|---|
+| Tone value, `recommend`, `correct` | Direction right in every case; needs calibration |
+| Style `tone` label | Do not use: the game's indigo night palette reads as "cold" (49 of 55), even with a warm step applied |
+| Fog | Score rises with the game's fog (0x < 3x on 53 of 55), but the label rarely changes (3x read as dense once): use it to compare, not as an absolute label |
+| Theme, shading, design | Plausible, no ground truth: shading smooth 55 of 55, indoor rooms "sunset" 26 of 31, architecture "classic" 30 of 31, vegetation "wonky handmade" 22 of 24 |
+
+Details: [RESULTS.md](RESULTS.md) stage 11, [`research/stage11_real_game/`](research/stage11_real_game).
+
 ## Python API
 
 ```python
@@ -302,6 +359,9 @@ StyleReader.godot_job(out["levels"])         # job values for godot_world
 | `recommend(reference, current)` | dict with both tones, their difference and the advised step |
 | `segment(frame)` | dict with `classes` and `depth`, each a 30 x 48 array of 0, 1, 2 |
 | `correct(reference, render, start, preserved=None)` | dict with the final `level`, `steps` and `status` |
+| `calibrate(frames)` | dict with the game's tone `step` and the scaled threshold `tau` |
+| `set_tau(tau)` | use a calibrated threshold in `recommend` and `correct` (same-camera references) |
+| `grade_frame(frame, g)` | the frame one synthetic tone step colder (`g=-1`) or warmer (`g=1`) |
 | `StyleReader.read(frame)` | dict with `settings`, `levels` and `margin` |
 
 Frames can be file paths or PIL images.
@@ -319,7 +379,7 @@ Frames can be file paths or PIL images.
 
 ## Limits
 
-- **Synthetic worlds only.** All worlds come from one procedural engine. How well this transfers to real game footage has not been measured yet.
+- **One real game so far.** Training used one procedural engine. On one real game the tone direction transferred and a calibrated threshold reached 93 % (see [Use it on a real game](#use-it-on-a-real-game-calibrate)); the style tone label and absolute fog labels did not. Other games and human preference are not measured yet.
 - **Fixed settings.** The reader picks the closest of the 405 combinations this engine offers. It does not invent new styles.
 - **References from another world are not reliable for tone.** From one frame of an unknown world, its material colours and its tone cannot be separated. On new worlds, a reference from a different world gave the right tone in only about 43 % of cases. Use a reference from the same world: a concept frame, another camera angle or another moment.
 - **Prop design depends on what the engine draws.** The design setting is readable because the engine makes it visible: capsules for rounded bars, facets for classic, facet tones under cel and ink. In other renderers, classic and rounded toy may not differ in the same way. Round-shape worlds remain the hardest case (mushroom forest 85 % design in cross validation).
