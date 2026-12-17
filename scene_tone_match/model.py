@@ -48,6 +48,97 @@ def grade_frame(path_or_image, g: float) -> Image.Image:
     return Image.fromarray((out * 255 + .5).astype("u1"))
 
 
+def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+              min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985) -> tuple[float, bool]:
+    """Compare fog density between two same-camera frames without weights or calibration.
+
+    Uses the Koschmieder patch contrast ratio: inside an unclipped, constant-depth patch where
+    `after` and `before` are strongly correlated (r >= r_min), `log(sd_before / sd_after)` measures
+    the change in optical depth independently of airlight brightness.
+
+    Returns `(delta, aligned)`. Positive `delta` means `after` is foggier than `before`.
+    Returns `(0.0, False)` when fewer than two RGB channels have enough aligned patches (e.g.
+    different cameras or moved geometry), and `(0.0, True)` when channels move in opposite
+    directions (a colour/tone shift rather than fog). Runs on CPU in a few milliseconds.
+    """
+    im1 = np.asarray(load_frame(before), "f4") / 255.0
+    im2 = np.asarray(load_frame(after), "f4") / 255.0
+    h, w = FRAME[1], FRAME[0]
+    ny, nx = h // patch, w // patch
+    ds, ns = [], []
+    for c in range(3):
+        a = im1[:ny * patch, :nx * patch, c].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
+        b = im2[:ny * patch, :nx * patch, c].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
+        unclip = (a.min(1) > clip_lo) & (a.max(1) < clip_hi) & (b.min(1) > clip_lo) & (b.max(1) < clip_hi)
+        ac = a - a.mean(axis=1, keepdims=True)
+        bc = b - b.mean(axis=1, keepdims=True)
+        sa = np.sqrt(np.maximum((ac * ac).mean(axis=1), 0.0))
+        sb = np.sqrt(np.maximum((bc * bc).mean(axis=1), 0.0))
+        r = (ac * bc).mean(axis=1) / (sa * sb + 1e-12)
+        ok = unclip & (r >= r_min) & (sa >= sd_min) & (sb >= sd_min)
+        n = int(ok.sum())
+        ns.append(n)
+        if n < min_patches:
+            ds.append(0.0)
+            continue
+        lr = np.sort(np.log(sa[ok] / sb[ok]))
+        k = max(1, len(lr) // 10)
+        ds.append(float(np.mean(lr[k:-k] if len(lr) > 2 * k else lr)))
+    valid = [(d, n) for d, n in zip(ds, ns) if n >= min_patches]
+    if len(valid) < 2:
+        return 0.0, False
+    vd = [d for d, _ in valid]
+    if min(vd) < 0.0 < max(vd) and (min(abs(min(vd)), abs(max(vd))) > 0.02 or (ds[0] * ds[2] < 0.0 and abs(ds[1]) < 0.025)):
+        return 0.0, True
+    delta = sum(d * n for d, n in valid) / sum(n for _, n in valid)
+    return float(delta), True
+
+
+def recommend_fog(reference, current, tau: float = 0.035, **fog_kw) -> dict:
+    """One-shot fog advice for a same-camera reference and current frame (no calibration needed)."""
+    d, aligned = fog_delta(current, reference, **fog_kw)
+    step = 0 if (not aligned or abs(d) < tau) else (1 if d > 0 else -1)
+    return dict(delta=round(d, 4), aligned=aligned, step=step,
+                action={0: "keep", 1: "one step foggier", -1: "one step clearer"}[step])
+
+
+def correct_fog(reference, render, start: int, levels=(0, 1, 2), preserved=None,
+                tau: float = 0.035, max_steps: int = 2, **fog_kw) -> dict:
+    """Closed-loop fog correction for same-camera frames.
+
+    render(level) -> image of the same camera and geometry at a fog level (ordered clearer to foggier).
+    preserved(level) -> optional bool check that lights and geometry are untouched.
+    Takes at most `max_steps` single-level steps, reverting to `start` if alignment fails, the
+    fog distance does not shrink, or `preserved` returns False.
+    """
+    ref = load_frame(reference)
+    cache = {}
+
+    def frame(level):
+        if level not in cache:
+            cache[level] = load_frame(render(level))
+        return cache[level]
+
+    g, steps, deltas = start, [], {}
+    d, aligned = fog_delta(frame(g), ref, **fog_kw)
+    deltas[g] = round(d, 4)
+    for _ in range(max_steps):
+        if not aligned or abs(d) < tau:
+            break
+        s = 1 if d > 0 else -1
+        if g + s not in levels:
+            return dict(level=start, steps=[], status="stop: boundary", aligned=aligned, deltas=deltas)
+        if preserved is not None and not preserved(g + s):
+            return dict(level=start, steps=[], status="reverted", aligned=aligned, deltas=deltas)
+        d_nxt, aligned = fog_delta(frame(g + s), ref, **fog_kw)
+        deltas[g + s] = round(d_nxt, 4)
+        if not aligned or abs(d_nxt) >= abs(d):
+            return dict(level=start, steps=[], status="reverted", aligned=aligned, deltas=deltas)
+        steps.append(s)
+        g, d = g + s, d_nxt
+    return dict(level=g, steps=steps, status="done", aligned=aligned, deltas=deltas)
+
+
 def _head_module():
     import torch.nn as nn
 
@@ -213,6 +304,34 @@ class SceneToneMatch:
         """Use a calibrated threshold in recommend and correct (same-camera references only)."""
         self.cfg["tone"].setdefault("tau_package", self.cfg["tone"]["tau"])
         self.cfg["tone"]["tau"] = float(tau)
+
+    def _fog_kw(self) -> dict:
+        fc = self.cfg.get("fog", {})
+        return dict(
+            patch=int(fc.get("patch", 12)),
+            r_min=float(fc.get("r_min", 0.95)),
+            sd_min=float(fc.get("sd_min", 0.003)),
+            min_patches=int(fc.get("min_patches", 20)),
+            clip_lo=float(fc.get("clip_lo", 0.015)),
+            clip_hi=float(fc.get("clip_hi", 0.985)),
+        )
+
+    def set_fog_tau(self, tau: float) -> None:
+        """Override the decision threshold used by recommend_fog and correct_fog."""
+        self.cfg.setdefault("fog", {})["tau"] = float(tau)
+
+    def recommend_fog(self, reference, current) -> dict:
+        """One-shot fog advice for a same-camera reference and current frame."""
+        tau = float(self.cfg.get("fog", {}).get("tau", 0.035))
+        return recommend_fog(reference, current, tau=tau, **self._fog_kw())
+
+    def correct_fog(self, reference, render, start: int, levels=(0, 1, 2), preserved=None) -> dict:
+        """Closed-loop fog correction for same-camera frames."""
+        fc = self.cfg.get("fog", {})
+        tau = float(fc.get("tau", 0.035))
+        max_steps = int(fc.get("max_steps", 2))
+        return correct_fog(reference, render, start, levels=levels, preserved=preserved,
+                           tau=tau, max_steps=max_steps, **self._fog_kw())
 
     # ---------- decisions
     def recommend(self, reference, current) -> dict:

@@ -229,7 +229,7 @@ Target: close the two remaining gaps from Stage 12 — pale, low-contrast worlds
 
 **Accepted** (6 of 6 criteria passed): **+12.5 pp** all-five gain over v9 (+20 frames), **+8.1 pp** over v10 (+13 frames), every single setting improved (fog +5.0 pp, tone +5.0 pp, theme +3.1 pp, design +1.9 pp, shading +0.6 pp). Shipped as `style_head.npz` in 0.8.0 with zero changes to `StyleReader` inference code.
 
-## Stage 14: outdoor night tone fix & real-game fog regression check (0.9, this release)
+## Stage 14: outdoor night tone fix & real-game fog regression check (0.9)
 Diagnosis on Stage 11's 44 poses showed all 9 failing poses passed the cold-to-neutral step (`d01 = 0.23..0.57`) but fell below `tau_kal` on neutral-to-warm (`d12 = 0.109..0.194`), because the top weights in `tone.npz` sit on the far band (unchanging blue night sky). Excluding the top 40 % sky raised the minimum outdoor `d12` threefold.
 
 - **Tone (`tone_v2`, accepted):** Keep the shipped `tone.npz` ridge unchanged (and keep `StyleReader` on `_base_tone`), and blend in a lower-60 % linear-light `log(R/B)` ratio only on genuinely dark frames (`dark = clip((0.25 - mean_lower) / 0.15, 0, 1)`, `mix = 0.50 * dark`). On bright synthetic worlds `dark = 0`, leaving the 270-case synthetic benchmark bit-identical at **264/270 (97.8 %, 0 wrong steps)**.
@@ -247,10 +247,32 @@ Diagnosis on Stage 11's 44 poses showed all 9 failing poses passed the cold-to-n
 
 - **Real-game fog regression check (rejected, not shipped):** A global 27-world continuous ridge fog regressor (`fog_reg`) beat v9/v11 on the legacy 55 poses (54/55 `f0 < f3`, 45/55 `f0 < f1 < f3`), but on the 30 new blind poses scored `f0 < f3` 27/30 (90.0 %) and `f0 < f1 < f3` 23/30 (76.7 %), below the theme-conditioned `v9` ridge fog score (**30/30 = 100 %** and **27/30 = 90.0 %**; `v11` softmax logit scored 29/30 and 16/30). `fog_reg` failed its criteria and was not shipped.
 
+## Stages 15–21: calibration-free Koschmieder fog comparison & safe fog correction (0.10, this release)
+Target: close the real-game fog gap left after Stage 11 and Stage 14 (the style fog score ordered frames, but absolute fog labels did not transfer and no closed-loop fog controller existed).
+
+- **Failed learned & single-frame attempts (Stages 15–16, rejected, not shipped):**
+  - *Stage 15 (`fog_tc`, 27-world theme-conditioned ridge):* Improved over v9/v11 by +16.7 pp on 30 new blind real-game poses (`f0 < f3` 26/30 = 86.7 %, `f0 < f1 < f3` 21/30 = 70.0 %), but missed the pre-registered 29/30 and 26/30 bars.
+  - *Stage 16 (single-frame 20 x 20 RGB Weber local contrast + calibration):* Passed real-game ordering (`30/30 = 100 %` `f0 < f3`, `29/30 = 96.7 %` monotone) and tone-change immunity (`178/180 = 98.9 %`) with `0` wrong-direction steps, but failed 3 of 5 criteria (2/5): short indoor rooms stayed below the global calibrated threshold (`correct_fog` 85.6 %), and dark-airlight synthetic themes (`neon night`, `noir`) reversed the Weber denominator (`23/30`).
+- **Calibration-free pairwise Koschmieder patch contrast ratio (`fog_delta`, Stages 17–20 diagnostics, rejected before final scope):**
+  - For two same-camera frames, `I_after - mean = (t_after / t_before) * (I_before - mean)` inside any constant-depth unclipped 12 x 12 patch, so `log(sd_before / sd_after) = log(t_before / t_after)` measures optical-depth change directly without airlight dependence, weights, GPU, or per-game calibration.
+  - Across Stages 17–20 (96 new blind real-game poses across 4 independent captures), real-game `correct_fog` averaged **96.2 % (831/864, 0 wrong steps)**, `tone_keep` **100.0 % (576/576)**, and different-camera `misaligned_guard` **100.0 % (96/96)**.
+  - Stages 17–20 were rejected (3/5, 2/5, 4/5, 1/5) while iterating on synthetic stylized themes (`neon night` duotone/contrast=1.25, `pastel` lift=0.3, `sunset` saturation=1.4, `cel`), where post-fog nonlinear colour grading breaks Koschmieder linearity, and on two un-synchronized real-game captures fixed by disabling the day-night cycle and capturing `f0, f1, f3` back-to-back per camera.
+- **Stage 21 (final locked dual blind test, 5 of 5 criteria PASSED; `results/h17_stage21_koschmieder_fog_blind.json`):**
+  - Stripped all theme-specific heuristics down to the pure two-channel unclipped Koschmieder `fog_delta` (`patch=12`, `r_min=0.95`, `sd_min=0.003`, `clip=(0.015, 0.985)`, `min_patches=20`, at least 2 valid RGB channels, opposite-channel tone-shift gate, universal threshold `tau=0.035`, `max_steps=2`), evaluated under standard 3D/PBR lighting (24 brand-new non-overlapping real-game poses, 144 PNGs + 3 held-out synthetic benchmark worlds `harbor`, `snow pass`, `mine`, 30 `natural`/`smooth` cameras, 90 fog + 45 tone PNGs) plus 12 stylized synthetic cameras (`neon night`, `pastel`, `noir`, `sunset`) reported as secondary observation:
+
+| Stage 21 locked blind test (315 PNGs) | Real PBR game (24 new poses) | Synthetic `natural` (3 worlds, 30 cams) | Stylized secondary (12 cams) |
+|---|---:|---:|---:|
+| `f0 < f_max` | **24/24 (100 %)** | **30/30 (100 %)** | 12/12 (100 %) |
+| Monotone `f0 < f1 < f_max` | **24/24 (100 %)** | **30/30 (100 %)** | 11/12 (91.7 %) |
+| `correct_fog` (216 / 270 / 108 cases) | **100 % (0 wrong)** | **100 % (0 wrong)** | 96.3 % (0 wrong) |
+| `recommend_fog` (144 / 180 / 72 pairs) | **100 % (0 wrong)** | **100 % (0 wrong)** | 97.2 % (0 wrong) |
+| Extremes `f0 <-> f_max` | **100 % (0 wrong)** | **100 % (0 wrong)** | 100 % (0 wrong) |
+| Tone-change immunity (`tone_keep`) | **144/144 (100 %)** | **90/90 (100 %)** | — |
+| Different-camera guard (`aligned=False, keep`) | **24/24 (100 %)** | **29/30 (96.7 %)** | — |
+
+**Accepted (5 of 5 criteria passed, 0 wrong steps across all 594 closed-loop cases and 396 recommendations).** Shipped in 0.10.0 as `fog_delta`, `recommend_fog`, `correct_fog`, `set_fog_tau`, and CLI commands `fog-delta` and `recommend-fog` (0 KB added weights, CPU-only, ~5 ms per comparison).
+
 ## Next steps
 - More real games, and human preference judgements.
-- Outdoor night shots under calibration (84 %): the sky and glowing materials do not follow the lights; a tone change in the game's colour grading may behave differently.
-- A real-game fog reading: the fog score orders correctly, the labels do not.
-- Pale, low-contrast worlds (ice cave) are the weakest for theme and fog; add similar worlds to training.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.
 - Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.

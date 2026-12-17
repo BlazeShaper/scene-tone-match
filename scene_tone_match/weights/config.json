@@ -33,6 +33,17 @@
   "dark_thresh": 0.25,
   "dark_span": 0.15
  },
+ "fog": {
+  "method": "koschmieder_patch_ratio",
+  "patch": 12,
+  "r_min": 0.95,
+  "sd_min": 0.003,
+  "min_patches": 20,
+  "clip_lo": 0.015,
+  "clip_hi": 0.985,
+  "tau": 0.035,
+  "max_steps": 2
+ },
  "classes": [
   "ground",
   "prop",

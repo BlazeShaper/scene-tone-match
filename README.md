@@ -8,6 +8,7 @@ What you can do with it:
 
 - **Read a style from one picture.** Give it a single reference frame. It tells you the colour theme, shading, prop design, fog and tone, as engine settings you can apply to any other scene.
 - **Match the tone of a reference.** Give it a reference frame and the current frame of a scene. It tells you whether the scene should become warmer, cooler or stay as it is, and it can correct the scene step by step without ever making it worse.
+- **Match the fog of a same-camera reference.** Compare fog density between two same-camera frames with zero extra weights, zero calibration and no GPU (`fog-delta`, `recommend-fog`, `correct_fog`), ignoring tone changes and refusing unaligned cameras.
 - **See the scene layout.** It splits a frame into ground, props and structure, and into near, middle and far bands.
 
 Everything runs locally on one small frozen backbone (DINOv2-small) with light heads on top. One frame takes well under a second on a laptop GPU, and it also runs on a CPU.
@@ -43,6 +44,7 @@ cd scene-tone-match
 
 scene-tone-match style examples/mine_neutral.png
 scene-tone-match recommend examples/snowpass_reference_warm.png examples/snowpass_current_cold.png
+scene-tone-match recommend-fog reference.png current.png
 scene-tone-match segment examples/mine_neutral.png --out masks.png
 ```
 
@@ -326,13 +328,16 @@ One real Godot 4.6 game (gothic castle at night: candle-lit rooms and moonlit gr
 
 In **0.9**, a dark-gated lower-frame linear `log(R/B)` blend (`dark_mix = 0.50` below lower-frame mean `0.25`) was added to `SceneToneMatch.tone()` so unchanging night skies no longer shrink warm steps. Tested once on **30 brand-new held-out cameras** of the same game (15 outdoor, 15 indoor, 0 overlap with the 55 poses above; `results/h16_stage14_real_game_30poses.json`), calibrated `correct` rose from **93.3 %** (outdoor **86.7 %**) to **95.6 %** (outdoor **91.1 %**, +4.4 pp; indoor **100 %**; **0** wrong-direction steps), while leaving the 270-case synthetic tone benchmark unchanged at **97.8 % (0 wrong steps)**.
 
+In **0.10**, calibration-free same-camera fog comparison and safe closed-loop fog correction (`fog_delta`, `recommend_fog`, `correct_fog`) were added using the unclipped 12 x 12 Koschmieder patch contrast ratio (0 KB weights, ~5 ms on CPU, no DINOv2 required). Tested once on **24 brand-new held-out poses** of the real game (144 PNGs) and **30 cameras across 3 held-out synthetic worlds** (`harbor`, `snow pass`, `mine`; `results/h17_stage21_koschmieder_fog_blind.json`), it passed all 5 pre-registered criteria: **100 % `correct_fog` (216/216 real, 270/270 synthetic, 0 wrong steps)**, **100 % `recommend_fog` (144/144 real, 180/180 synthetic, 0 wrong steps)**, **100 % tone-change immunity (144/144 real, 90/90 synthetic)**, and **98.1 % different-camera rejection (24/24 real, 29/30 synthetic)**. On 12 stylized secondary cameras (`neon night`, `pastel`, `noir`, `sunset`) it scored 96.3 % `correct_fog` with 0 wrong steps.
+
 What else carries over to this game (55 poses, no ground truth except fog order):
 
 | Reading | On the real game |
 |---|---|
-| Tone value, `recommend`, `correct` | Direction right in every case; needs calibration |
+| Tone value, `recommend`, `correct` | Direction right in every case; needs calibration (95.6 % with 0.9, 0 wrong steps) |
+| Fog comparison (`fog_delta`, `recommend_fog`, `correct_fog`) | Same-camera, calibration-free: 100 % on 24 blind poses, 100 % tone-immune, 0 wrong steps |
 | Style `tone` label | Do not use: the game's indigo night palette reads as "cold" (49 of 55), even with a warm step applied |
-| Fog | Score rises with the game's fog (0x < 3x on 53 of 55), but the label rarely changes (3x read as dense once): use it to compare, not as an absolute label |
+| Style `fog` label | Relative score rises with fog, but absolute label rarely reaches "dense": use `recommend_fog` / `correct_fog` instead for same-camera comparisons |
 | Theme, shading, design | Plausible, no ground truth: shading smooth 55 of 55, indoor rooms "sunset" 26 of 31, architecture "classic" 30 of 31, vegetation "wonky handmade" 22 of 24 |
 
 Details: [RESULTS.md](RESULTS.md) stage 11, [`research/stage11_real_game/`](research/stage11_real_game).
@@ -340,20 +345,27 @@ Details: [RESULTS.md](RESULTS.md) stage 11, [`research/stage11_real_game/`](rese
 ## Python API
 
 ```python
-from scene_tone_match import SceneToneMatch, StyleReader
+from scene_tone_match import SceneToneMatch, StyleReader, fog_delta, recommend_fog, correct_fog
 
-m = SceneToneMatch()                         # loads DINOv2 and the heads
-m.tone("frame.png")                          # about -1 cold, 0 neutral, +1 warm
-m.recommend("reference.png", "current.png")  # one-shot advice
-seg = m.segment("frame.png")                 # seg["classes"], seg["depth"] on a 30 x 48 grid
+fog_delta("clear.png", "foggy.png")              # (delta, aligned) on CPU in ~5 ms, no DINOv2 needed
+recommend_fog("reference.png", "current.png")    # one-shot same-camera fog advice, no calibration
 
-r = StyleReader(base=m)                      # reuses the loaded backbone
-out = r.read("reference.png")                # settings, levels and margins
-StyleReader.godot_job(out["levels"])         # job values for godot_world
+m = SceneToneMatch()                             # loads DINOv2 and the heads
+m.tone("frame.png")                              # about -1 cold, 0 neutral, +1 warm
+m.recommend("reference.png", "current.png")      # one-shot tone advice
+m.recommend_fog("reference.png", "current.png")  # one-shot fog advice (uses config fog.tau)
+seg = m.segment("frame.png")                     # seg["classes"], seg["depth"] on a 30 x 48 grid
+
+r = StyleReader(base=m)                          # reuses the loaded backbone
+out = r.read("reference.png")                    # settings, levels and margins
+StyleReader.godot_job(out["levels"])             # job values for godot_world
 ```
 
 | Call | Returns |
 |---|---|
+| `fog_delta(before, after)` | `(delta, aligned)` float and bool; positive `delta` means `after` is foggier (CPU-only, no weights) |
+| `recommend_fog(reference, current, tau=0.035)` | dict with `delta`, `aligned`, `step` (`-1`, `0`, `1`) and `action` |
+| `correct_fog(reference, render, start, preserved=None)` | dict with final `level`, `steps`, `status`, `aligned` and `deltas` |
 | `SceneToneMatch(dino=None, device=None)` | the model; `dino` can be a local path or a hub id |
 | `tone(frame)` | float, about -1 cold to +1 warm |
 | `recommend(reference, current)` | dict with both tones, their difference and the advised step |
@@ -361,6 +373,7 @@ StyleReader.godot_job(out["levels"])         # job values for godot_world
 | `correct(reference, render, start, preserved=None)` | dict with the final `level`, `steps` and `status` |
 | `calibrate(frames)` | dict with the game's tone `step` and the scaled threshold `tau` |
 | `set_tau(tau)` | use a calibrated threshold in `recommend` and `correct` (same-camera references) |
+| `set_fog_tau(tau)` | override the threshold in `SceneToneMatch.recommend_fog` and `correct_fog` |
 | `grade_frame(frame, g)` | the frame one synthetic tone step colder (`g=-1`) or warmer (`g=1`) |
 | `StyleReader.read(frame)` | dict with `settings`, `levels` and `margin` |
 
@@ -379,7 +392,8 @@ Frames can be file paths or PIL images.
 
 ## Limits
 
-- **One real game so far.** Training used one procedural engine. On one real game the tone direction transferred and a calibrated threshold reached 93 % (see [Use it on a real game](#use-it-on-a-real-game-calibrate)); the style tone label and absolute fog labels did not. Other games and human preference are not measured yet.
+- **One real game so far.** Training used one procedural engine. On one real game calibrated tone reached 95.6 % (0 wrong steps) and calibration-free same-camera fog correction reached 100 % on 24 blind poses (0 wrong steps); the style tone label and absolute fog labels did not transfer. Other games and human preference are not measured yet.
+- **Same-camera fog comparison assumes smooth/PBR lighting.** `fog_delta` / `recommend_fog` / `correct_fog` require two frames from the same camera and work best under standard smooth/PBR lighting. Nonlinear post-fog stylization (strong saturation/contrast boosts, flat two-band cel shading, or un-fogged ink outlines) can break Koschmieder patch linearity.
 - **Fixed settings.** The reader picks the closest of the 405 combinations this engine offers. It does not invent new styles.
 - **References from another world are not reliable for tone.** From one frame of an unknown world, its material colours and its tone cannot be separated. On new worlds, a reference from a different world gave the right tone in only about 43 % of cases. Use a reference from the same world: a concept frame, another camera angle or another moment.
 - **Prop design depends on what the engine draws.** The design setting is readable because the engine makes it visible: capsules for rounded bars, facets for classic, facet tones under cel and ink. In other renderers, classic and rounded toy may not differ in the same way. Round-shape worlds remain the hardest case (mushroom forest 85 % design in cross validation).

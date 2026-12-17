@@ -2,6 +2,8 @@
 
 python -m scene_tone_match tone FRAME
 python -m scene_tone_match recommend REFERENCE CURRENT
+python -m scene_tone_match fog-delta BEFORE AFTER
+python -m scene_tone_match recommend-fog REFERENCE CURRENT [--fog-tau 0.035]
 python -m scene_tone_match segment FRAME --out masks.png
 python -m scene_tone_match style REFERENCE
 python -m scene_tone_match calibrate FRAMES_FOLDER --out cal.json
@@ -12,7 +14,7 @@ import json
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from .model import SceneToneMatch
+from .model import SceneToneMatch, fog_delta, recommend_fog
 
 CLASS_COLORS = np.array([[201, 162, 92], [222, 92, 70], [86, 120, 190]], "u1")
 DEPTH_COLORS = np.array([[245, 245, 245], [150, 150, 150], [50, 50, 50]], "u1")
@@ -26,10 +28,20 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("tone"); t.add_argument("frame")
     r = sub.add_parser("recommend"); r.add_argument("reference"); r.add_argument("current")
+    fd = sub.add_parser("fog-delta"); fd.add_argument("before"); fd.add_argument("after")
+    rf = sub.add_parser("recommend-fog"); rf.add_argument("reference"); rf.add_argument("current")
+    rf.add_argument("--fog-tau", type=float, default=0.035)
     s = sub.add_parser("segment"); s.add_argument("frame"); s.add_argument("--out", default="masks.png")
     st = sub.add_parser("style"); st.add_argument("reference")
     c = sub.add_parser("calibrate"); c.add_argument("folder"); c.add_argument("--out")
     a = p.parse_args()
+    if a.cmd == "fog-delta":
+        d, aligned = fog_delta(a.before, a.after)
+        print(json.dumps(dict(delta=round(d, 4), aligned=aligned), indent=1))
+        return
+    if a.cmd == "recommend-fog":
+        print(json.dumps(recommend_fog(a.reference, a.current, tau=a.fog_tau), indent=1))
+        return
     m = SceneToneMatch(dino=a.dino, device=a.device)
     if a.cal:
         m.set_tau(json.loads(Path(a.cal).read_text(encoding="utf-8"))["tau"])
