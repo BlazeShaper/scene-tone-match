@@ -71,6 +71,6 @@
     "warm"
    ]
   },
-  "classifier": "theme-conditional ridge, lambda 3000, colour weight 3, mirror averaging"
+  "classifier": "v11 (H10): theme/shading/design ridge (lambda 3000, wcol 3), fog L2 softmax, tone high-chroma ridge; theme-conditional blend encoded in weights; trained on 27 worlds + 162 inverse-palette pairs; mirror averaging"
  }
 }

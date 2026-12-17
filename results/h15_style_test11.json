@@ -1,0 +1,145 @@
+{
+  "v9_21w": {
+    "hepsi": {
+      "n": 160,
+      "ort": 0.90125,
+      "tam": 0.625,
+      "tam_adet": 100,
+      "ayar": {
+        "theme": 0.91875,
+        "shade": 0.99375,
+        "design": 0.88125,
+        "fog": 0.8625,
+        "tone": 0.85
+      }
+    },
+    "Alçı kanyonu": {
+      "n": 80,
+      "ort": 0.8375,
+      "tam": 0.425,
+      "tam_adet": 34,
+      "ayar": {
+        "theme": 0.8375,
+        "shade": 1.0,
+        "design": 0.7625,
+        "fog": 0.7875,
+        "tone": 0.8
+      }
+    },
+    "Sisli tersane": {
+      "n": 80,
+      "ort": 0.965,
+      "tam": 0.825,
+      "tam_adet": 66,
+      "ayar": {
+        "theme": 1.0,
+        "shade": 0.9875,
+        "design": 1.0,
+        "fog": 0.9375,
+        "tone": 0.9
+      }
+    }
+  },
+  "v10_23w": {
+    "hepsi": {
+      "n": 160,
+      "ort": 0.9125,
+      "tam": 0.66875,
+      "tam_adet": 107,
+      "ayar": {
+        "theme": 0.925,
+        "shade": 1.0,
+        "design": 0.85625,
+        "fog": 0.89375,
+        "tone": 0.8875
+      }
+    },
+    "Alçı kanyonu": {
+      "n": 80,
+      "ort": 0.845,
+      "tam": 0.4375,
+      "tam_adet": 35,
+      "ayar": {
+        "theme": 0.85,
+        "shade": 1.0,
+        "design": 0.7125,
+        "fog": 0.8125,
+        "tone": 0.85
+      }
+    },
+    "Sisli tersane": {
+      "n": 80,
+      "ort": 0.98,
+      "tam": 0.9,
+      "tam_adet": 72,
+      "ayar": {
+        "theme": 1.0,
+        "shade": 1.0,
+        "design": 1.0,
+        "fog": 0.975,
+        "tone": 0.925
+      }
+    }
+  },
+  "v11_27w": {
+    "hepsi": {
+      "n": 160,
+      "ort": 0.9325,
+      "tam": 0.75,
+      "tam_adet": 120,
+      "ayar": {
+        "theme": 0.95,
+        "shade": 1.0,
+        "design": 0.9,
+        "fog": 0.9125,
+        "tone": 0.9
+      }
+    },
+    "Alçı kanyonu": {
+      "n": 80,
+      "ort": 0.885,
+      "tam": 0.6,
+      "tam_adet": 48,
+      "ayar": {
+        "theme": 0.9,
+        "shade": 1.0,
+        "design": 0.8,
+        "fog": 0.8625,
+        "tone": 0.8625
+      }
+    },
+    "Sisli tersane": {
+      "n": 80,
+      "ort": 0.98,
+      "tam": 0.9,
+      "tam_adet": 72,
+      "ayar": {
+        "theme": 1.0,
+        "shade": 1.0,
+        "design": 1.0,
+        "fog": 0.9625,
+        "tone": 0.9375
+      }
+    }
+  },
+  "pakete_gore_tam_adet": 20,
+  "pakete_gore_tam_puan": 12.5,
+  "pakete_gore_ayar_puan": {
+    "theme": 3.125,
+    "shade": 0.6249999999999978,
+    "design": 1.8750000000000044,
+    "fog": 4.999999999999993,
+    "tone": 5.000000000000004
+  },
+  "kontrole_gore_tam_adet": 13,
+  "kriterler": {
+    "ort_92": true,
+    "tam_75": true,
+    "design_90": true,
+    "paket_artis_2_5_puan_veya_4_kare": true,
+    "kontrol_ustu": true,
+    "ayar_kaybi_en_fazla_1_5_puan": true
+  },
+  "kabul": true,
+  "kilit_sha256": "6dfae8e9e5389ac2286204307b16b981d00278aadaac32cee1d9e918cbfb0ed7"
+}

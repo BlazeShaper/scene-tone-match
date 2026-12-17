@@ -607,19 +607,197 @@ func coast():
             lightpost(2.6,z,2.2)
     cone(-14,6,-40,1.6,12,1.,"e0d8c8",1,false,14)
     orb(-14,12.6,-40,.6,glow,2,true)
+func salt_flat():
+    box(0,-.16,-14,72,.3,80,"e2dfd5",0)
+    # Thin polygonal salt crust and pale ridges on the horizon.
+    for j in 85:
+        cone(rand(-12.,12.),-.025,rand(-36.,7.),rand(.35,1.85),rand(.04,.09),rand(.4,1.4),"edeae1",0,false,6)
+    for j in 12:
+        cone(-33+j*6.,1.,rand(-44.,-37.),7.,rand(3.,7.),2.,trim,1,false,9)
+    for j in 10:
+        var z=7.-j*4.4
+        for sd in [-1,1]:
+            var x=sd*rand(3.5,6.3)
+            var h=rand(1.1,4.8)
+            box(x,.19,z,1.48,.38,1.48,trim,1)
+            cone(x,.38+h*.5,z,.52,h,.44,stone,1,false,10)
+            if h>3.6:
+                box(x,h+.54,z,1.37,.32,1.37,trim,1)
+            else:
+                var drum=cone(x+sd*.8,.44,z+1.2,.46,1.4,.44,stone,1,false,10)
+                drum.rotation.z+=PI*.5
+            if (j+sd)%3!=0:
+                for b in 3:
+                    box(x+sd*.55,.32,z-.9-b*.94,.72,rand(.55,1.05),.92,stone,1)
+            cone(sd*rand(6.,11.),.48,z,rand(1.6,3.4),rand(1.2,2.7),.32,"f1ede0",1,false,8)
+            var px=sd*rand(1.9,3.1)
+            var ph=rand(.55,1.55)
+            box(px,ph*.5,z+.7,.22,ph,.22,wood if j%2 else stone,2)
+            box(px,ph-.16,z+.7,.29,.13,.29,trim,2)
+            cone(sd*rand(1.2,2.9),.14,z-1.4,.52,.34,.14,"f6f1e5",2,false,7)
+
+func cistern():
+    # A sunken pool framed by two quays and a narrow central walkway.
+    box(0,-.42,-9,21,.32,38,"203e4a",0)
+    box(0,-.26,-9,3.4,.52,38,"454857",0)
+    for sd in [-1,1]:
+        box(sd*7.,-.26,-9,4.,.52,38,"3c4050",0)
+        box(sd*9.,3.6,-9,.9,7.2,38,stone,1)
+        box(sd*6.8,6.6,-9,5.,.6,38,stone,1)
+    box(0,4.,-25,19,8.,1.,stone,1)
+    for j in 7:
+        var z=7.-j*4.8
+        for sd in [-1,1]:
+            var x=sd*3.4
+            cone(x,1.48,z,.49,3.58,.42,stone,1,false,12)
+            box(x,3.3,z,1.25,.38,1.25,trim,1)
+            box(x,.08,z,1.3,.78,1.3,trim,1)
+            box(sd*6.2,5.25,z,5.5,2.3,1.,stone,1)
+            if j%2==1:
+                lightpost(sd*1.58,z,2.15)
+                # Broken amber reflection across the water.
+                for k in 5:
+                    box(sd*rand(2.1,2.55),-.25,z+.55+k*.31,rand(.17,.56),.03,.09,"9b7955",0)
+            else:
+                box(sd*3.4,.01,z-2.1,3.6,.32,1.8,trim,1)
+                box(sd*3.4,.52,z-2.96,3.6,.85,.22,stone,1)
+            var cx=sd*rand(1.25,1.52)
+            box(cx,.32,z-1.3,.78,.64,.96,stone,2)
+            box(cx,.7,z-1.3,.86,.15,1.04,trim,2)
+            box(cx,.52,z-.8,.16,.25,.08,wood,2)
+        for k in 13:
+            var a=PI*(k+.5)/13.
+            var block=box(3.4*cos(a),3.35+2.6*sin(a),z,.88,.79,1.05,trim if k==6 else stone,1)
+            block.rotation.z+=atan2(2.6*cos(a),-3.4*sin(a))
+
+func marble_court():
+    box(0,-.22,-15,46,.36,58,"d3cfc5",0)
+    # A tiled walk with paired colonnades, stone rails and carved urns.
+    for j in 13:
+        var z=8.-j*3.6
+        for k in range(-2,3):
+            box(k*1.92,-.06,z,1.89,.12,3.56,"ece9e0" if (j+k)%2 else "e1ded8",0)
+        for side in [-1,1]:
+            var x=side*4.25
+            box(x,.24,z,1.58,.5,1.58,trim)
+            cone(x,.62,z,.76,.26,.64,stone)
+            cone(x,3.05,z,.56,4.6,.44,"f4f0e5",1,false,9)
+            cone(x,5.55,z,.46,.42,.84,stone)
+            box(x,5.94,z,1.68,.38,1.68,trim)
+            box(x,6.48,z,1.56,.72,3.6,stone)
+            box(x,1.02,z-1.8,.44,.21,2.7,trim)
+            for b in 4:
+                cone(x,.44,z-.85-.63*b,.17,.99,.11,stone)
+            if j%2==0:
+                var a=side*2.46
+                box(a,.57,z-1.2,1.06,1.14,1.06,stone,2)
+                box(a,1.2,z-1.2,1.29,.17,1.29,trim,2)
+                cone(a,1.52,z-1.2,.23,.49,.56,wood,2)
+                cone(a,1.98,z-1.2,.56,.45,.3,wood,2)
+                cone(a,2.25,z-1.2,.3,.16,.48,trim,2)
+    for j in 5:
+        box(0,.18+j*.34,-25.-j,7.4,.36,1.08,stone)
+    box(0,3.7,-31.,22.,7.4,2.,trim)
+
+func chalk_shore():
+    box(0,-.18,-16,16,.36,58,"e5dac1",0)
+    box(19,-.53,-16,29,.64,58,"b7c9c7",0)
+    # Cliff and talus on the left, dunes and the remains of a pier on the right.
+    for j in 14:
+        var z=8.-j*3.45
+        var h=rand(4.3,9.8)
+        var x=rand(-7.4,-5.9)
+        cone(x,h*.45,z,3.65,h*1.1,2.72,stone,1,false,7)
+        cone(x,h*.98,z,2.89,.6,2.78,trim,1,false,7)
+        cone(x+1.6,.48,z+1.,2.45,1.86,.51,"eee5cd",1,false,8)
+        cone(4.4,.05,z,2.58,rand(1.,2.5),.28,"e9ddbd",1,false,9)
+        for k in 3:
+            var r=rand(.23,.76)
+            box(rand(-3.2,-1.93),r*.36,z+k*.82,r*1.42,r,r*1.6,trim,2)
+        for k in 2:
+            var px=2.45+k*2.35
+            var ph=rand(1.8,3.3)
+            cone(px,ph*.5,z,.26,ph,.2,wood,2,false,7)
+            cone(px,ph-.3,z,.235,.18,.235,"c9b99c",2)
+        if j%3!=0:
+            box(3.6,1.32,z,3.,.32,.28,wood)
+            box(2.65,1.14,z-1.67,.21,.35,3.6,wood)
+    for j in 8:
+        cone(4.+j*4.,1.,-39,5.,rand(4.,11.),2.,stone,1,false,7)
+
+func gypsum_cut():
+    box(0,-.24,-14,55,.48,62,"e1dcd6",0)
+    # Stepped quarry benches interrupted by natural bridges.
+    for j in 11:
+        var z=7.-j*4.4
+        var offset=sin(j*.87)*.6
+        for side in [-1,1]:
+            var edge=offset+side*rand(3.1,4.25)
+            var y=0.
+            for k in range(3+j%3):
+                var h=rand(1.55,3.1)
+                var x=edge+side*(2.42+k*1.28)
+                box(x,y+h*.5,z,5.,h,4.53,stone if k%2 else trim)
+                box(x,y+h,z,5.27,.19,4.58,"f2eee9")
+                y+=h
+            for k in 4:
+                var r=rand(.42,1.33)
+                cone(edge-side*.6,r*.29,z+k-.7,r*.89,r,.44*r,"e7dcd1",2,false,5)
+        if j%3==1:
+            for k in 9:
+                var a=PI*(k+.5)/9.
+                var b=box(offset+3.62*cos(a),2.3+3.35*sin(a),z,1.61,1.68,2.85,stone)
+                b.rotation.z+=a-PI*.5
+            box(offset,6.8,z,12.,1.23,3.12,trim)
+            box(offset,7.65,z,9.,.6,2.8,stone)
+    for j in 6:
+        box(0,j*1.52,-32.-j*1.4,14.,1.6,3.,trim if j%2 else stone)
+
+func iron_dock():
+    box(0,-.91,-14,70,.5,60,"314952",0)
+    box(-3.,-.29,-14,13,.58,54,"545960",0)
+    for k in [-1,1]:
+        box(k*1.38,.036,-14,.1,.07,52,metal,0)
+    for j in 10:
+        var z=8.-j*4.65
+        box(-7.,2.74,z,5.,5.48,4.65,stone)
+        box(-4.41,1.76,z,.18,3.52,3.46,"35404a")
+        box(-4.3,4.46,z,.36,.54,3.57,trim)
+        box(-4.3,2.8,z-2.2,.46,5.6,.3,metal)
+        box(-6.5,5.65,z,6.25,.32,4.65,metal)
+        cone(3.39,.03,z,.39,2.45,.36,metal)
+        cone(3.39,1.13,z,.44,.18,.44,trim,2)
+        crate(-2.83,z,rand(1.1,1.84))
+        crate(-3.12,z-1.78,1.26)
+        if j%2:barrel(2.67,z-1.)
+        else:lightpost(2.94,z-1.25,2.7)
+        # Lattice crane and suspended hook.
+        if j%3==1:
+            box(6.,-.32,z,5.4,.52,4.,stone,0)
+            for side in [-1,1]:
+                box(5.+side*1.28,3.22,z,.63,6.66,.84,metal)
+                box(5.,3.18,z,.29,6.72,.42,trim).rotation.z+=side*.4
+            box(5.,6.81,z,4.32,1.24,2.34,stone)
+            box(2.15,7.94,z,11.42,.65,.84,trim)
+            box(2.,8.84,z,9.2,.2,.25,metal).rotation.z+=.18
+            box(-.63,5.86,z,.08,3.54,.08,metal)
+            box(-.63,3.95,z,.56,.6,.51,trim,2)
+        box(17.,1.92,z,6.,5.,4.55,stone)
+
 func build(i:int):
     if is_instance_valid(stage):stage.free()
     stage=Node3D.new()
     add_child(stage)
     mats={}
     theme=i
-    box(0,20,-48,180,110,1,"6e86a2")
-    for s in [-1,1]:box(37*s,20,-14,1,110,140,"758ba3")
+    var sky={23:"e2e3df",24:"1e2235",25:"e6e6df",26:"e1e6e6",27:"e8e3de",28:"798a92"}
+    box(0,20,-48,180,110,1,sky.get(i,"6e86a2"))
+    for s in [-1,1]:box(37*s,20,-14,1,110,140,sky.get(i,"758ba3"))
     rng.seed=86650+i*137
     wob.seed=4242+i
-    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a","4a5a3a","9a8e78","a8bccb","7a756a"][i]
-    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32","5a4632","6a5038","5a4a3a","6a4e36"][i]
-    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a","c9b8a0","c9a86a","d0e0ea","b8a888"][i]
+    stone=["6b7682","776961","8c795f","536881","6a7763","444357","4b4650","c09a69","6f6a64","8a8f96","4a3f37","5a524a","8a8f7a","d6b98a","6b5f55","5a5e63","556048","6f6a62","b5734a","4a5a3a","9a8e78","a8bccb","7a756a","d4cbb8","35394b","e5dfd5","e8e6dd","ded6cb","475563"][i]
+    wood=["6d5041","684134","442d24","2e405a","5b402c","512937","3a2a22","7a5332","5c4434","6b4a33","4f3826","4a3a2c","7a5636","9a7448","4a2e1e","5c4a3a","5a4630","6a4a30","6a4a32","5a4632","6a5038","5a4a3a","6a4e36","ac9776","94754c","c7bba7","b0997e","c1ae9b","825e44"][i]
+    trim=["aa8561","b68654","b98950","8cadbd","977753","9c7451","6e5d4a","d1a15e","b7a27c","a8b3bc","8a6a44","b0a58e","c9c2a8","e8d2a6","a8844e","c98b2e","9a8a5a","9a8460","c98a5a","c9b8a0","c9a86a","d0e0ea","b8a888","e6deca","54586c","d1cabb","f6f3eb","eee9e4","ba793a"][i]
     match i:
         0:city()
         1:village()
@@ -644,6 +822,12 @@ func build(i:int):
         20:temple()
         21:icecave()
         22:coast()
+        23:salt_flat()
+        24:cistern()
+        25:marble_court()
+        26:chalk_shore()
+        27:gypsum_cut()
+        28:iron_dock()
 func apply_jitter():
     for tag in mats.keys():
         var b=base[tag]

@@ -167,7 +167,7 @@ One world got worse: harbor design 99.4 % to 95.6 %.
 **Accepted.** All 29 classic frames under cel or ink were read correctly. The previous reader scores the same on these frames, so the gain comes from the engine fix that makes the setting visible, not from the reader; this test does not separate the two readers. Version 9 is shipped because it passed its criterion and is slightly better in cross validation. The ice cave is the weakest new world for theme and fog.
 - Confidence (out-of-fold, 21 worlds, 3280 frames): fog margin >= 0.80 gives 95 % accuracy on 86 % of frames, tone margin >= 1.35 on 80 %.
 
-## Stage 11: first real game, tone threshold calibration (0.7, this release)
+## Stage 11: first real game, tone threshold calibration (0.7)
 First check on frames that do not come from the procedural engine: a real Godot 4.6 game by the author (gothic castle at night). The game was not changed; a copy ran a capture script on 55 fixed camera poses (32 rooms, 23 outdoor views), 960 x 600, HUD hidden. Game frames are not published.
 
 **First look (version 9 reader, no changes).**
@@ -190,6 +190,44 @@ First check on frames that do not come from the procedural engine: a real Godot 
 | Other camera as reference, same tone, keep (2922, secondary) | 93.3 % | 52.2 % |
 
 **Accepted.** The calibrated threshold is only for references from the same camera: with a reference from another camera it takes a needless step for about half of the frames that already match. Shipped as `calibrate`, `set_tau`, `grade_frame` and the `calibrate` command with the `--cal` flag; the weights do not change.
+
+## Stage 12: specialist fog & tone heads (v10 candidate, not shipped)
+Error audit on the 21-world v9 cross validation (3280 frames) showed 654 of 737 errors came from fog (322, of which 140 in monochrome noir) or tone (371, of which 300 aligned with material palette R−B sign; 18.4 % error under clear fog).
+
+- **Head architecture (`H10`, 21-world LOO-CV, 0 new frames):** Freeze v9 ridge for theme, shading and prop design; replace fog with L2 multinomial softmax and tone with a high-chroma, stronger theme-conditional ridge. The learned per-theme blend is folded directly into the stored expert matrices (`Wc = W + 2r(We − W)`), so inference stays a single linear pass in unmodified `StyleReader`. On the 21 worlds, mean rose 94.88 % to 95.32 %, all five 77.53 % to 78.99 % (+1.46 pp; world-macro 79.86 %), fog 90.18 % to 91.10 %, tone 88.69 % to 89.94 %, with zero drop on theme, shading or design.
+- **Test 10 (two new worlds, 160 frames, locked once):** World 23 salt flat / limestone ruin (pale, low-contrast) and world 24 dark cistern courtyard. Trained on worlds 0 to 22 (3440 frames):
+
+| Model | Theme | Shading | Design | Fog | Tone | Mean | All five | Salt flat | Dark cistern |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v9 (0–20, shipped) | 92.5 | 99.4 | 96.9 | 91.3 | 83.1 | 92.6 | 68.1 | 60.0 | 76.3 |
+| v9 control (0–22) | 91.9 | 99.4 | 97.5 | 92.5 | 83.1 | 92.9 | 70.0 | 63.8 | 76.3 |
+| **v10 (`H10`, 0–22)** | 91.9 | 99.4 | **97.5** | 91.9 | **83.8** | **92.9** | **71.3** | **65.0** | **77.5** |
+
+**Rejected** under its pre-registered criterion (all five >= 75 %, missed on pale salt flat at 65.0 %). Passed 5 of 6 criteria (+3.13 pp over v9, +1.25 pp over the 23-world control), so it was kept as an experimental candidate and not shipped (`results/h14_style_test10.json`).
+
+## Stage 13: pale-world training diversity & inverse-palette pairs (0.8, v11, this release)
+Target: close the two remaining gaps from Stage 12 — pale, low-contrast worlds and clear-fog palette-vs-tone confusion.
+
+- **Training pool (27 worlds, 3760 frames):** Worlds 0 to 24 (adding Test 10 worlds) plus two new pale, low-contrast training worlds: world 25 marble courtyard and world 26 chalk coast / dunes (80 frames each).
+- **Controlled inverse-palette augmentation (5-fold world-grouped CV, 3760 frames):** For every (world, tone) group under clear fog and non-noir themes, 2 frames were selected with a fixed seed (162 pairs) and re-rendered with only the log palette deviation inverted (`1 / palette`). Tested against a duplicate-frame control of identical size, only within training folds (`results/h15_stage13_palet_cv.json`):
+
+| 27-world 5-fold CV arm | Mean | All five | Fog | Tone |
+|---|---:|---:|---:|---:|
+| Base27 (3760 frames) | 94.98 % | 78.11 % (2937) | 91.41 % | 88.56 % |
+| CtrlDup27 (+162 duplicates) | 94.97 % | 78.32 % (2945) | 91.49 % | 88.62 % |
+| **PalInv27 (+162 inverse-palette pairs)** | **95.05 %** | **78.51 % (2952)** | **91.49 %** | **88.94 %** |
+
+`PalInv27` beat both controls on tone and exact match, so the 162 inverse-palette pairs were included in `v11`.
+
+- **Test 11 (two new worlds, 160 frames, SHA-256 locked once):** World 27 chalk canyon / pale quarry (pale, low-contrast) and world 28 misty shipyard / iron dock. Pre-registered criteria: mean >= 92 %, all five >= 75 %, design >= 90 %, gain over v9 >= +2.5 pp, beat v10, no setting drop > 1.5 pp (`results/h15_style_test11.json`):
+
+| Model | Theme | Shading | Design | Fog | Tone | Mean | All five | Chalk canyon | Misty shipyard |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v9 (0–20, previous release) | 91.9 | 99.4 | 88.1 | 86.3 | 85.0 | 90.1 | 62.5 | 42.5 | 82.5 |
+| v10 (`H10`, 0–22) | 92.5 | 100 | 85.6 | 89.4 | 88.8 | 91.3 | 66.9 | 43.8 | 90.0 |
+| **v11 (`H10` + 27w + pal-inv)** | **95.0** | **100** | **90.0** | **91.3** | **90.0** | **93.3** | **75.0** | **60.0** | **90.0** |
+
+**Accepted** (6 of 6 criteria passed): **+12.5 pp** all-five gain over v9 (+20 frames), **+8.1 pp** over v10 (+13 frames), every single setting improved (fog +5.0 pp, tone +5.0 pp, theme +3.1 pp, design +1.9 pp, shading +0.6 pp). Shipped as `style_head.npz` in 0.8.0 with zero changes to `StyleReader` inference code.
 
 ## Next steps
 - More real games, and human preference judgements.

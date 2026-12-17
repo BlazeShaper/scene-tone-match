@@ -152,7 +152,7 @@ Why each block is there, in short:
 
 ## The synthetic worlds
 
-All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 23 worlds from simple shapes. The shipped reader was trained on worlds 0 to 20; ice cave and rocky coast were kept for the final test. Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
+All training and test frames come from a procedural Godot 4.6 project, included in [`godot_world/`](godot_world). It builds 29 worlds from simple shapes. The shipped reader (v11, 0.8) was trained on worlds 0 to 26 plus 162 inverse-palette clear-fog pairs; chalk canyon and misty shipyard were kept for the final test (Test 11). Every frame uses a random camera, a random colour palette and random settings, so the reader cannot learn a world by heart.
 
 ![worlds](examples/worlds.png)
 
@@ -186,23 +186,21 @@ The strictest measure is **all five correct on one frame**: the reader has to ge
 
 Each row compares two versions on exactly the same frames. Most of the progress came from more varied training worlds and from fixing what the reader could not possibly see.
 
-The shipped reader is version 9: facet tones kept under cel and ink shading, faceted classic design, capsule rounding, colour-ratio tone block, trained on worlds 0 to 20 (3280 frames). Its final test used two new worlds, ice cave (ice rocks, icicles, crystals) and rocky coast (rocks, sea, huts, pier, lighthouse), 160 frames, run once:
+The shipped reader is **version 11 (0.8)**: specialist fog head (L2 multinomial softmax) and high-chroma tone head folded into the same single-pass linear `style_head.npz` weights (with v9 ridge kept for theme, shading and prop design), trained on worlds 0 to 26 (3760 frames, adding pale low-contrast worlds) plus 162 inverse-palette clear-fog pairs. Its final test (Test 11) used two new worlds, chalk canyon / pale quarry (pale, low-contrast) and misty shipyard / iron dock, 160 frames, SHA-256 locked and scored once:
 
-| Setting | Previous release (v8) | **Shipped (v9)** | Ice cave | Rocky coast |
-|---|---:|---:|---:|---:|
-| Colour theme (5) | 93.1 % | **93.8 %** | 91.2 % | 96.3 % |
-| Shading (3) | 99.4 % | **99.4 %** | 98.8 % | 100 % |
-| Prop design (3) | 100 % | **100 %** | 100 % | 100 % |
-| Fog (3) | 91.9 % | **91.9 %** | 86.3 % | 97.5 % |
-| Tone (3) | 90.0 % | **89.4 %** | 86.3 % | 92.5 % |
-| Mean | 94.9 % | **94.9 %** | 92.5 % | 97.3 % |
-| All five correct | 79.4 % | **79.4 %** | 71.3 % | 87.5 % |
+| Setting | Previous release (v9) | Stage 12 candidate (v10) | **Shipped (v11)** | Chalk canyon | Misty shipyard |
+|---|---:|---:|---:|---:|---:|
+| Colour theme (5) | 91.9 % | 92.5 % | **95.0 %** | 90.0 % | 100 % |
+| Shading (3) | 99.4 % | 100 % | **100 %** | 100 % | 100 % |
+| Prop design (3) | 88.1 % | 85.6 % | **90.0 %** | 80.0 % | 100 % |
+| Fog (3) | 86.3 % | 89.4 % | **91.3 %** | 86.3 % | 96.3 % |
+| Tone (3) | 85.0 % | 88.8 % | **90.0 %** | 86.3 % | 93.8 % |
+| Mean | 90.1 % | 91.3 % | **93.3 %** | 88.5 % | 98.0 % |
+| All five correct | 62.5 % | 66.9 % | **75.0 %** | 60.0 % | 90.0 % |
 
-**The test passed all three criteria** (mean >= 90 %, all five >= 70 %, prop design >= 90 %), and all 29 classic frames under cel or ink shading were read correctly. To be clear about where the gain comes from: the previous reader scores the same on these frames. The fix is in the engine, which now makes the setting visible; this test does not separate the two readers.
+**The test passed all six pre-registered criteria** (mean >= 92 %, all five >= 75 %, design >= 90 %, +12.5 pp all-five gain over v9, +8.1 pp over v10, zero setting drops). Every single setting improved over v9, with the largest gains on fog (+5.0 pp), tone (+5.0 pp) and the pale chalk canyon (+17.5 pp all five).
 
-In cross validation over 21 worlds (each world left out in turn), the new frames gave 94.9 % mean and 77.5 % all five (with the version 8 engine frames: 94.7 % and 77.2 %). Classic frames under cel or ink went from 95.1 % to 97.0 % right on design, and the mushroom forest, where version 8 failed its test, from 75 % to 85 % on design and from 64 % to 73 % all five. One world got worse: harbor design went from 99.4 % to 95.6 %.
-
-History: version 8 failed its own test on design (85 % against a 90 % bar, mushroom forest, see RESULTS.md); version 9 is the fix for that failure.
+Previous release (v9, worlds 0–20) on Test 9 (ice cave & rocky coast, 160 frames): 94.9 % mean, 79.4 % all five. See [RESULTS.md](RESULTS.md) stages 10–13 for full history, including Stage 12's rejected Test 10 candidate and the 27-world controlled inverse-palette CV.
 
 ### How much to trust a reading
 

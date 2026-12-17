@@ -1,0 +1,145 @@
+{
+  "v9_21w": {
+    "hepsi": {
+      "n": 160,
+      "ort": 0.92625,
+      "tam": 0.68125,
+      "tam_adet": 109,
+      "ayar": {
+        "theme": 0.925,
+        "shade": 0.99375,
+        "design": 0.96875,
+        "fog": 0.9125,
+        "tone": 0.83125
+      }
+    },
+    "Tuz düzlüğü": {
+      "n": 80,
+      "ort": 0.9,
+      "tam": 0.6,
+      "tam_adet": 48,
+      "ayar": {
+        "theme": 0.8625,
+        "shade": 1.0,
+        "design": 0.9375,
+        "fog": 0.8625,
+        "tone": 0.8375
+      }
+    },
+    "Gece sarnıcı": {
+      "n": 80,
+      "ort": 0.9525,
+      "tam": 0.7625,
+      "tam_adet": 61,
+      "ayar": {
+        "theme": 0.9875,
+        "shade": 0.9875,
+        "design": 1.0,
+        "fog": 0.9625,
+        "tone": 0.825
+      }
+    }
+  },
+  "v9_23w": {
+    "hepsi": {
+      "n": 160,
+      "ort": 0.92875,
+      "tam": 0.7,
+      "tam_adet": 112,
+      "ayar": {
+        "theme": 0.91875,
+        "shade": 0.99375,
+        "design": 0.975,
+        "fog": 0.925,
+        "tone": 0.83125
+      }
+    },
+    "Tuz düzlüğü": {
+      "n": 80,
+      "ort": 0.905,
+      "tam": 0.6375,
+      "tam_adet": 51,
+      "ayar": {
+        "theme": 0.85,
+        "shade": 1.0,
+        "design": 0.95,
+        "fog": 0.8875,
+        "tone": 0.8375
+      }
+    },
+    "Gece sarnıcı": {
+      "n": 80,
+      "ort": 0.9525,
+      "tam": 0.7625,
+      "tam_adet": 61,
+      "ayar": {
+        "theme": 0.9875,
+        "shade": 0.9875,
+        "design": 1.0,
+        "fog": 0.9625,
+        "tone": 0.825
+      }
+    }
+  },
+  "v10_23w": {
+    "hepsi": {
+      "n": 160,
+      "ort": 0.92875,
+      "tam": 0.7125,
+      "tam_adet": 114,
+      "ayar": {
+        "theme": 0.91875,
+        "shade": 0.99375,
+        "design": 0.975,
+        "fog": 0.91875,
+        "tone": 0.8375
+      }
+    },
+    "Tuz düzlüğü": {
+      "n": 80,
+      "ort": 0.9025,
+      "tam": 0.65,
+      "tam_adet": 52,
+      "ayar": {
+        "theme": 0.85,
+        "shade": 1.0,
+        "design": 0.95,
+        "fog": 0.8625,
+        "tone": 0.85
+      }
+    },
+    "Gece sarnıcı": {
+      "n": 80,
+      "ort": 0.955,
+      "tam": 0.775,
+      "tam_adet": 62,
+      "ayar": {
+        "theme": 0.9875,
+        "shade": 0.9875,
+        "design": 1.0,
+        "fog": 0.975,
+        "tone": 0.825
+      }
+    }
+  },
+  "pakete_gore_tam_adet": 5,
+  "pakete_gore_tam_puan": 3.125,
+  "pakete_gore_ayar_puan": {
+    "theme": -0.6250000000000089,
+    "shade": 0.0,
+    "design": 0.6249999999999978,
+    "fog": 0.6249999999999978,
+    "tone": 0.6249999999999978
+  },
+  "kontrole_gore_tam_adet": 2,
+  "kriterler": {
+    "ort_92": true,
+    "tam_75": false,
+    "design_90": true,
+    "paket_artis_1_5_puan_veya_3_kare": true,
+    "kontrol_ustu": true,
+    "ayar_kaybi_en_fazla_1_5_puan": true
+  },
+  "kabul": false,
+  "kilit_sha256": "028b2e7f54a7010536e19cb2ba8e3641a76cb40b1a42afcbfd6b8ebc416323d9"
+}
