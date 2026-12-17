@@ -205,7 +205,7 @@ Error audit on the 21-world v9 cross validation (3280 frames) showed 654 of 737 
 
 **Rejected** under its pre-registered criterion (all five >= 75 %, missed on pale salt flat at 65.0 %). Passed 5 of 6 criteria (+3.13 pp over v9, +1.25 pp over the 23-world control), so it was kept as an experimental candidate and not shipped (`results/h14_style_test10.json`).
 
-## Stage 13: pale-world training diversity & inverse-palette pairs (0.8, v11, this release)
+## Stage 13: pale-world training diversity & inverse-palette pairs (0.8, v11)
 Target: close the two remaining gaps from Stage 12 — pale, low-contrast worlds and clear-fog palette-vs-tone confusion.
 
 - **Training pool (27 worlds, 3760 frames):** Worlds 0 to 24 (adding Test 10 worlds) plus two new pale, low-contrast training worlds: world 25 marble courtyard and world 26 chalk coast / dunes (80 frames each).
@@ -228,6 +228,24 @@ Target: close the two remaining gaps from Stage 12 — pale, low-contrast worlds
 | **v11 (`H10` + 27w + pal-inv)** | **95.0** | **100** | **90.0** | **91.3** | **90.0** | **93.3** | **75.0** | **60.0** | **90.0** |
 
 **Accepted** (6 of 6 criteria passed): **+12.5 pp** all-five gain over v9 (+20 frames), **+8.1 pp** over v10 (+13 frames), every single setting improved (fog +5.0 pp, tone +5.0 pp, theme +3.1 pp, design +1.9 pp, shading +0.6 pp). Shipped as `style_head.npz` in 0.8.0 with zero changes to `StyleReader` inference code.
+
+## Stage 14: outdoor night tone fix & real-game fog regression check (0.9, this release)
+Diagnosis on Stage 11's 44 poses showed all 9 failing poses passed the cold-to-neutral step (`d01 = 0.23..0.57`) but fell below `tau_kal` on neutral-to-warm (`d12 = 0.109..0.194`), because the top weights in `tone.npz` sit on the far band (unchanging blue night sky). Excluding the top 40 % sky raised the minimum outdoor `d12` threefold.
+
+- **Tone (`tone_v2`, accepted):** Keep the shipped `tone.npz` ridge unchanged (and keep `StyleReader` on `_base_tone`), and blend in a lower-60 % linear-light `log(R/B)` ratio only on genuinely dark frames (`dark = clip((0.25 - mean_lower) / 0.15, 0, 1)`, `mix = 0.50 * dark`). On bright synthetic worlds `dark = 0`, leaving the 270-case synthetic benchmark bit-identical at **264/270 (97.8 %, 0 wrong steps)**.
+- **Blind real-game test (30 brand-new held-out Malikane poses: 15 outdoor + 15 indoor, 0 overlap with Stage 11's 55 poses; 90 in-game tone frames + 90 in-game fog frames, SHA-256 locked once; `results/h16_stage14_real_game_30poses.json`):**
+
+| 30 new blind poses, in-game tone | Previous `0.8` (`tau=0.198`) | **`0.9` (`tone_v2`, `tau=0.266`)** |
+|---|---:|---:|
+| `correct` overall (270) | 252 (93.3 %) | **258 (95.6 %)** |
+| Outdoor night (135) | 117 (86.7 %) | **123 (91.1 %, +4.4 pp)** |
+| Indoor rooms (135) | 135 (100 %) | **135 (100 %)** |
+| Wrong-direction steps | 0 of 222 | **0 of 228** |
+| `recommend` right step (180) | 168 (93.3 %) | **172 (95.6 %)** |
+
+**Tone accepted (4 of 4 criteria passed):** overall >= 94 %, outdoor >= 90 % and >= +4.0 pp over 0.8, indoor >= 95 %, synthetic >= 97 % with 0 wrong steps. Shipped in 0.9.0.
+
+- **Real-game fog regression check (rejected, not shipped):** A global 27-world continuous ridge fog regressor (`fog_reg`) beat v9/v11 on the legacy 55 poses (54/55 `f0 < f3`, 45/55 `f0 < f1 < f3`), but on the 30 new blind poses scored `f0 < f3` 27/30 (90.0 %) and `f0 < f1 < f3` 23/30 (76.7 %), below the theme-conditioned `v9` ridge fog score (**30/30 = 100 %** and **27/30 = 90.0 %**; `v11` softmax logit scored 29/30 and 16/30). `fog_reg` failed its criteria and was not shipped.
 
 ## Next steps
 - More real games, and human preference judgements.

@@ -28,7 +28,10 @@
   "ridge_lambda": 100,
   "tau": 0.55,
   "margin": 0.0,
-  "max_steps": 2
+  "max_steps": 2,
+  "dark_mix": 0.5,
+  "dark_thresh": 0.25,
+  "dark_span": 0.15
  },
  "classes": [
   "ground",

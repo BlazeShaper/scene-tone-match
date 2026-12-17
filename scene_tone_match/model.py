@@ -156,14 +156,37 @@ class SceneToneMatch:
         frac = [float((v & (band == b)).mean()) for b in range(3)]
         return np.concatenate([*per, per[2] - per[0], per[1] - per[0], frac]).astype("f4")
 
+    def _base_tone(self, a: np.ndarray, band: np.ndarray) -> float:
+        x = np.concatenate([self._global(a), self._bands(a, band)]).astype("f8")
+        w = self.tone_w
+        return float(((x - w["mu"]) / w["sd"]) @ w["w"] + w["b"])
+
+    @staticmethod
+    def _dark_lower_ratio(a: np.ndarray) -> tuple[float, float]:
+        lower = a[240:, :, ::2]
+        valid = (lower.min(2) > .025) & (lower.max(2) < .95)
+        rb = lower[valid].astype("f8")
+        if len(rb):
+            lin = np.where(rb <= .04045, rb / 12.92, ((rb + .055) / 1.055) ** 2.4)
+            ratio = float(np.median(np.log(lin[:, 0] / lin[:, 1])) / .742)
+        else:
+            ratio = 0.0
+        return ratio, float(np.mean(a[240:]))
+
     def tone(self, image, depth: np.ndarray | None = None) -> float:
         """Tone value: about -1 cold blue, 0 neutral, +1 warm amber."""
         im = load_frame(image)
         band = (self.segment(im)["depth"] if depth is None else depth).reshape(1440)
         a = np.asarray(im, "f4") / 255.
-        x = np.concatenate([self._global(a), self._bands(a, band)]).astype("f8")
-        w = self.tone_w
-        return float(((x - w["mu"]) / w["sd"]) @ w["w"] + w["b"])
+        base = self._base_tone(a, band)
+        tc = self.cfg["tone"]
+        mix_max = float(tc.get("dark_mix", 0.0))
+        if mix_max <= 0.0:
+            return base
+        ratio, a_mean = self._dark_lower_ratio(a)
+        dark = float(np.clip((float(tc.get("dark_thresh", 0.25)) - a_mean) / float(tc.get("dark_span", 0.15)), 0.0, 1.0))
+        mix = mix_max * dark
+        return float((1.0 - mix) * base + mix * ratio)
 
     # ---------- calibration for a new game
     def calibrate(self, frames) -> dict:

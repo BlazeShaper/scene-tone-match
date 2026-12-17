@@ -324,6 +324,8 @@ One real Godot 4.6 game (gothic castle at night: candle-lit rooms and moonlit gr
 
 **Accepted.** The last row is why the calibrated threshold is only for same-camera references. Outdoor night shots are weaker because the sky and glowing materials do not change with the lights.
 
+In **0.9**, a dark-gated lower-frame linear `log(R/B)` blend (`dark_mix = 0.50` below lower-frame mean `0.25`) was added to `SceneToneMatch.tone()` so unchanging night skies no longer shrink warm steps. Tested once on **30 brand-new held-out cameras** of the same game (15 outdoor, 15 indoor, 0 overlap with the 55 poses above; `results/h16_stage14_real_game_30poses.json`), calibrated `correct` rose from **93.3 %** (outdoor **86.7 %**) to **95.6 %** (outdoor **91.1 %**, +4.4 pp; indoor **100 %**; **0** wrong-direction steps), while leaving the 270-case synthetic tone benchmark unchanged at **97.8 % (0 wrong steps)**.
+
 What else carries over to this game (55 poses, no ground truth except fog order):
 
 | Reading | On the real game |

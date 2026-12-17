@@ -79,7 +79,7 @@ class StyleReader:
             a.reshape(-1, 3).mean(0), a.reshape(-1, 3).std(0), np.percentile(lum, [5, 25, 50, 75, 95]),
             np.histogram(lum, 12, (0, 1))[0] / lum.size, np.histogram(s, 8, (0, 1))[0] / s.size, hh, gh,
             [s.mean(), (lum < .06).mean(), (g > .2).mean(), lum[:200].mean() - lum[400:].mean(), lum[:200].std(), lum[400:].std()],
-            m._global(a), m._bands(a, depth), [m.tone(im, depth)]])
+            m._global(a), m._bands(a, depth), [m._base_tone(a, depth)]])
         base = np.concatenate(d + [col]).astype("f4")
         if not self.ext:
             return base
