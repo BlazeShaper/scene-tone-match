@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scene-tone-match"
-version = "0.14.0"
+version = "0.15.0"
 description = "Four-layer local 3D scene quality auditor: exposure, contrast, fog, tone, 3D geometry defects, framing composition, material/texture defects, and art style"
 readme = "README.md"
 license = { text = "MIT" }

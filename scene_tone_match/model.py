@@ -392,6 +392,7 @@ def light_health(image) -> dict:
     shadows = float((lum < 0.02).mean())
     highlights = float((lum > 0.98).mean())
     low, mid, high = np.percentile(lin, [5, 50, 95])
+    black_floor = float(np.percentile(lum, 5))
     std = float(lum.std())
     flags = [name for name, active in (
         ("crushed_shadows", shadows >= 0.25),
@@ -403,6 +404,7 @@ def light_health(image) -> dict:
     return dict(
         median_luma=round(median, 4),
         median_ev=round(math.log2((float(mid) + 1e-4) / 0.18), 4),
+        black_floor=round(black_floor, 4),
         shadow_crush=round(shadows, 4),
         highlight_clip=round(highlights, 4),
         dynamic_range_ev=round(math.log2((float(high) + 1e-4) / (float(low) + 1e-4)), 4),
@@ -658,47 +660,59 @@ def _largest_tile_component(mask2d: np.ndarray, tile: int = 24) -> tuple[int, li
     return best_n, best_box
 
 
-def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int]:
-    """Detect localized single-prop `missing_magenta` (AgX-aware) or `checkerboard_uv` on a 25x40 tile grid."""
+def _checker_autocorr_mask(y: np.ndarray, thr: float = 0.35) -> np.ndarray:
+    """2D checkerboard phase autocorrelation: both axes invert and both diagonals repeat at the same lag."""
+    tiles = np.asarray(y, dtype="f4").reshape(25, 24, 40, 24).transpose(0, 2, 1, 3)
+    lo, hi = np.percentile(tiles, (15, 85), axis=(2, 3), keepdims=True)
+    sp = hi - lo
+    near = ((tiles <= lo + 0.25 * sp) | (tiles >= hi - 0.25 * sp)).mean((2, 3))
+    t_bi = (sp[:, :, 0, 0] > 0.20) & (near > 0.72)
+    sd = tiles.std((2, 3))
+    candidates = t_bi & (sd >= 0.06)
+    t = tiles[candidates]
+    mask = np.zeros((25, 40), dtype=bool)
+    if not len(t):
+        return mask
+
+    def corr(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        a = a - a.mean((1, 2), keepdims=True)
+        b = b - b.mean((1, 2), keepdims=True)
+        norm = np.sqrt((a * a).sum((1, 2)) * (b * b).sum((1, 2)))
+        return (a * b).sum((1, 2)) / np.maximum(norm, 1e-12)
+
+    hit = np.zeros(len(t), dtype=bool)
+    for s in (2, 3, 4, 5, 6, 8, 10):
+        rx = corr(t[:, :, :-s], t[:, :, s:])
+        ry = corr(t[:, :-s, :], t[:, s:, :])
+        rd1 = corr(t[:, :-s, :-s], t[:, s:, s:])
+        rd2 = corr(t[:, :-s, s:], t[:, s:, :-s])
+        hit |= np.minimum.reduce((-rx, -ry, rd1, rd2)) >= thr
+    mask[candidates] = hit
+    return mask
+
+
+def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int, int, list[int] | None]:
+    """Detect localized single-prop `missing_magenta` (AgX-aware) or 2D `checkerboard_uv` on a 25x40 tile grid."""
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     y = 0.299 * r + 0.587 * g + 0.114 * b
-    mag_px = (r > 0.65) & (b > 0.55) & ((r - g) > 0.18) & ((b - g) > 0.09)
-    t_mag = mag_px.reshape(25, 24, 40, 24).mean((1, 3))
-
-    t24 = y.reshape(25, 24, 40, 24).transpose(0, 2, 1, 3).reshape(-1, 576)
-    lo, hi = np.percentile(t24, (15, 85), axis=1, keepdims=True)
-    sp = hi - lo
-    near = ((t24 <= lo + 0.25 * sp) | (t24 >= hi - 0.25 * sp)).mean(1)
-    t_bi = ((sp[:, 0] > 0.25) & (near > 0.80)).reshape(25, 40)
-
-    def rev_2d(step: int, thresh: float) -> np.ndarray:
-        dx = y[:, step:] - y[:, :-step]
-        dy = y[step:] - y[:-step]
-        rx = np.zeros_like(y, dtype="f4")
-        rx[:, step:-step] = (dx[:, step:] * dx[:, :-step] < -thresh)
-        ry = np.zeros_like(y, dtype="f4")
-        ry[step:-step, :] = (dy[step:] * dy[:-step] < -thresh)
-        tx = rx.reshape(25, 24, 40, 24).mean((1, 3))
-        ty = ry.reshape(25, 24, 40, 24).mean((1, 3))
-        return np.minimum(tx, ty)
-
-    r2d = np.maximum(np.maximum(rev_2d(2, 0.010), rev_2d(4, 0.015)), rev_2d(8, 0.020))
-    chk_mask = t_bi & (r2d >= 0.14)
+    chk_mask = _checker_autocorr_mask(y)
     n_chk, box_chk = _largest_tile_component(chk_mask)
-    mag_mask = (t_mag >= 0.65) & (~chk_mask)
-    n_mag, box_mag = _largest_tile_component(mag_mask)
+    mag_px = (r > 0.78) & (b > 0.60) & ((r - g) > 0.20) & ((b - g) > 0.09)
+    t_mag = mag_px.reshape(25, 24, 40, 24).mean((1, 3))
+    n_mag, box_mag = _largest_tile_component((t_mag >= 0.65) & (~chk_mask))
     if n_mag >= 6:
-        return "missing_magenta", box_mag, n_mag
-    if n_chk >= 6:
-        return "checkerboard_uv", box_chk, n_chk
-    return None, None, 0
+        return "missing_magenta", box_mag, n_mag, n_chk, box_chk
+    if n_chk >= 5:
+        return "checkerboard_uv", box_chk, n_chk, n_chk, box_chk
+    return None, None, 0, n_chk, box_chk
 
 
 def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     """Reference-free material/texture defect audit on CPU (~15 ms, 1.7 KB trained head).
 
     Classifies full-scene and single-prop `clean`, `missing_magenta` (ACES & AgX aware),
-    `checkerboard_uv`, and `untextured_clay`, with `0..100` `quality_score` and pixel `bbox`.
+    `checkerboard_uv` (2D autocorrelation verified against masonry/railings), and
+    `untextured_clay`, with `0..100` `quality_score` and pixel `bbox`.
     """
     pil = load_frame(image)
     im = np.asarray(pil, "f4") / 255.0
@@ -707,11 +721,14 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     logits = ((x - head["mu"]) / head["sd"]) @ head["W"] + head["b"]
     exp = np.exp(logits - logits.max())
     probs = exp / exp.sum()
-    idx = int(np.argmax(probs))
-    pred = head["classes"][idx]
-    clean_idx = head["classes"].index("clean") if "clean" in head["classes"] else 0
+    classes = head["classes"]
+    order = np.argsort(-logits, kind="stable")
+    pred = classes[int(order[0])]
+    clean_idx = classes.index("clean") if "clean" in classes else 0
     q_score = round(float(100.0 * probs[clean_idx]), 2)
-    loc_cls, bbox, _ = _localize_texture_defect(im)
+    loc_cls, bbox, _, n_chk, box_chk = _localize_texture_defect(im)
+    if pred == "checkerboard_uv" and n_chk < 2:
+        pred = classes[int(order[1])]
     if loc_cls is not None and pred in ("clean", "untextured_clay"):
         return dict(
             status="defect",
@@ -719,15 +736,15 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
             localized=True,
             bbox=bbox,
             quality_score=round(min(q_score, 15.0), 2),
-            probabilities={c: round(float(p), 4) for c, p in zip(head["classes"], probs)},
+            probabilities={c: round(float(p), 4) for c, p in zip(classes, probs)},
         )
     return dict(
         status="ok" if pred == "clean" else "defect",
         predicted=pred,
         localized=False,
-        bbox=bbox if pred == loc_cls else None,
+        bbox=box_chk if pred == "checkerboard_uv" else (bbox if pred == loc_cls else None),
         quality_score=q_score,
-        probabilities={c: round(float(p), 4) for c, p in zip(head["classes"], probs)},
+        probabilities={c: round(float(p), 4) for c, p in zip(classes, probs)},
     )
 
 
@@ -1041,8 +1058,106 @@ class SceneToneMatch:
         return composition_audit(im, self.segment(im) if seg is None else seg)
 
     def texture_audit(self, image) -> dict:
-        """Reference-free material/texture defect audit on CPU (~12 ms, 1.7 KB head)."""
+        """Reference-free material/texture defect audit on CPU (~15 ms, 1.7 KB head)."""
         return texture_audit(image, weights=self.weights_dir)
+
+    def _l12(self, im: Image.Image) -> np.ndarray:
+        f = self._dino(im)[:, 768:]
+        return f / np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-12)
+
+    @staticmethod
+    def _dominant_labels(seg: dict, block) -> dict:
+        c_lbls = ("ground", "prop", "structure")
+        d_lbls = ("near", "mid", "far")
+        return {
+            "class": c_lbls[int(np.bincount(seg["classes"][block].ravel()).argmax())],
+            "depth": d_lbls[int(np.bincount(seg["depth"][block].ravel()).argmax())],
+        }
+
+    def visual_match(self, reference, current) -> dict:
+        """Cross-domain 3D geometry & layout fidelity between a reference concept/render and a frame (0 KB extra weights).
+
+        Returns a `0..100` `match_score`, `3x3` regional scores, and the 2 `weakest_regions`
+        with exact pixel `bbox` and dominant surface/depth differences (`ref_dominant` vs `cur_dominant`).
+        """
+        ref, cur = load_frame(reference), load_frame(current)
+        f_ref, f_cur = self._l12(ref), self._l12(cur)
+        seg_ref, seg_cur = self.segment(ref), self.segment(cur)
+        sim = (f_ref * f_cur).sum(1).reshape(30, 48)
+        cls_eq = seg_ref["classes"] == seg_cur["classes"]
+        dep_eq = seg_ref["depth"] == seg_cur["depth"]
+
+        def measure(block) -> dict:
+            sp = float(sim[block].mean())
+            cm = float(cls_eq[block].mean())
+            dm = float(dep_eq[block].mean())
+            score = min(100.0, 100.0 * (0.55 * max(0.0, sp) + 0.25 * cm + 0.20 * dm))
+            return dict(score=round(score, 2), sp=round(sp, 4), cls_m=round(cm, 4), dep_m=round(dm, 4))
+
+        regions = []
+        for i, row in enumerate(("top", "mid", "bot")):
+            for j, col in enumerate(("left", "center", "right")):
+                block = np.s_[i * 10:(i + 1) * 10, j * 16:(j + 1) * 16]
+                regions.append(dict(
+                    name=f"{row}-{col}",
+                    **measure(block),
+                    bbox=[320 * j, 200 * i, 320 * (j + 1), 200 * (i + 1)],
+                    ref_dominant=self._dominant_labels(seg_ref, block),
+                    cur_dominant=self._dominant_labels(seg_cur, block),
+                ))
+        overall = measure(np.s_[:, :])
+        return dict(
+            match_score=overall["score"],
+            spatial_similarity=overall["sp"],
+            layout_class_match=overall["cls_m"],
+            layout_depth_match=overall["dep_m"],
+            regions=regions,
+            weakest_regions=sorted(regions, key=lambda r: r["score"])[:2],
+        )
+
+    def camera_diversity(self, frames, names: list[str] | None = None, threshold: float | None = None) -> dict:
+        """Check viewpoint diversity across multiple showcase cameras (0 KB extra weights).
+
+        Flags near-duplicate camera angles (`redundancy = 0.5 * dino_l12 + 0.5 * luma48x30 >= threshold`).
+        """
+        thr = float(self.cfg.get("camera_diversity", {}).get("threshold", 0.72) if threshold is None else threshold)
+        items = list(frames)
+        if names is None:
+            names = [Path(f).name if isinstance(f, (str, Path)) else f"frame_{i}" for i, f in enumerate(items)]
+        loaded = [load_frame(f) for f in items]
+        feats = [self._l12(im) for im in loaded]
+        lumas = []
+        for im in loaded:
+            x = np.asarray(im.convert("L").resize((48, 30), Image.Resampling.BILINEAR), dtype="f8").ravel()
+            u = x - x.mean()
+            lumas.append((x, u, float(np.linalg.norm(u))))
+        pairs = []
+        for i in range(len(loaded)):
+            for j in range(i + 1, len(loaded)):
+                s12 = float((feats[i] * feats[j]).sum(1).mean())
+                xi, ui, ni = lumas[i]
+                xj, uj, nj = lumas[j]
+                denom = ni * nj
+                sl = float(ui @ uj / denom) if denom else float(np.array_equal(xi, xj))
+                red = 0.5 * s12 + 0.5 * sl
+                pairs.append(dict(
+                    a=names[i], b=names[j],
+                    s12=round(s12, 4), luma_corr=round(sl, 4),
+                    redundancy=round(red, 4), redundant=bool(red >= thr),
+                ))
+        pairs.sort(key=lambda r: -r["redundancy"])
+        redundant_pairs = [p for p in pairs if p["redundant"]]
+        max_red = pairs[0]["redundancy"] if pairs else 0.0
+        div_score = round(100.0 * max(0.0, 1.0 - max_red), 2)
+        return dict(
+            cameras=len(loaded),
+            threshold=thr,
+            max_redundancy=max_red,
+            diversity_score=div_score,
+            redundant_pairs=redundant_pairs,
+            pairs=pairs,
+            status="warning" if redundant_pairs else "ok",
+        )
 
     def audit(self, frame, reference=None) -> dict:
         """Full 4-layer scene audit (lighting health + composition + texture; + defects/exposure/contrast/fog/tone with reference)."""

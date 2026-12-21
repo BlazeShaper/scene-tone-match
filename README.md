@@ -29,10 +29,10 @@ We ran two real A/B benchmarks comparing a multimodal workflow against `scene-to
 
 | Layer | Capability | Output | Hardware / Speed | Calibration? |
 |---|---|---|---|---|
-| **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health, calibration-free pairwise tone (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`, `light_health`, `correct_*`) | EV / contrast / fog / R-B tone deltas, steps (`-1/0/+1`), single-frame `median_ev` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); single-frame `tone()` GPU `<0.3 s` | **No** for all paired CPU checks (`exp/cnt/fog/tone`) & `light_health` |
-| **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`; immune to exp/cnt/fog/tone | CPU **~8 ms** (`0 KB` weights) | **No** |
-| **3. Framing & Composition** | Reference-free framing & depth layering (`composition_audit`) | `score` (`0..100`), `flags` (`blocked_camera`, `sky_heavy`, `floor_heavy`, `flat_depth`), depth/class shares | GPU `<0.3 s` / CPU (`0 KB` extra weights over `segment`) | **No** (no reference needed) |
-| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (ACES + AgX), UV checkerboards, untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU **~15 ms** (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
+| **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health (`black_floor`), calibration-free pairwise tone (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`, `light_health`, `correct_*`) | EV / contrast / fog / R-B tone deltas, steps (`-1/0/+1`), single-frame `median_ev`, `black_floor` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); single-frame `tone()` GPU `<0.3 s` | **No** for all paired CPU checks (`exp/cnt/fog/tone`) & `light_health` |
+| **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects`), plus cross-domain 3x3 reference layout match (`visual_match`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`; cross-domain `match_score` (`0..100`) & 3x3 `weakest_regions` diff | CPU **~8 ms** (`detect_defects`); GPU `<0.3 s` (`visual_match`, `0 KB` extra weights) | **No** |
+| **3. Framing & Camera Diversity** | Reference-free framing & depth layering (`composition_audit`) + multi-camera viewpoint redundancy (`camera_diversity`) | `score` (`0..100`), `flags` (`blocked_camera`, `sky_heavy`, `floor_heavy`, `flat_depth`), `diversity_score` & `redundant_pairs` | GPU `<0.3 s` / CPU (`0 KB` extra weights over `segment`) | **No** (no reference needed) |
+| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (ACES + AgX), 2D autocorrelation UV checkerboards (masonry/railing safe), untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU **~15 ms** (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
 | **Bonus: Art Style & Layout** | 5 engine-ready style settings (`StyleReader`) & 30x48 layout/depth masks (`segment`) | `theme / shading / design / fog / tone` + confidence margins + `godot_job` | GPU `<0.4 s` / CPU | **No** |
 
 ---
@@ -63,8 +63,10 @@ scene-tone-match recommend-contrast reference.png current.png
 scene-tone-match recommend-fog reference.png current.png
 scene-tone-match recommend-tone reference.png current.png
 
-# Reference-free framing & composition audit (uses segment)
+# Reference-free framing, cross-domain geometry match & camera diversity
 scene-tone-match composition frame.png
+scene-tone-match visual-match concept_reference.png render_hero.png
+scene-tone-match camera-diversity showcase_shots/
 
 # Scan an entire folder of build screenshots against references
 scene-tone-match scan ref_shots/ build_shots/ --cpu-only
@@ -109,9 +111,20 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 41-stage history — including every rejected experiment and 9 third-party Godot 4 cross-world tests — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 42-stage history — including every rejected experiment and 9 third-party Godot 4 cross-world tests — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
 
-### 0. Calibration-free pairwise tone across tonemappers & third-party worlds (0.14, Stage 41)
+### 0. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
+2D checkerboard phase autocorrelation (`min(-r_x, -r_y, r_d1, r_d2) >= 0.35`, zero false alarms on cobblestones/stone masonry/railings), cross-domain 3x3 layout match (`visual_match`), and multi-camera viewpoint redundancy (`camera_diversity`) — **`0 B` added weights**. Passed **6/6** criteria across 310 brand-new blind PNGs (`results/h24_stage42_geometry_material_camera_blind.json`):
+
+| Stage 42 locked blind test (310 PNGs) | Real PBR game (20 new poses, 160 PNGs) | Synthetic hard-masonry (`w24/25/26`, 150 PNGs) |
+|---|---:|---:|
+| Clean material accuracy (`0` false checker / `0` false magenta) | **20/20 (100.0 %)** | **30/30 (100.0 %)** |
+| Single-prop defects (`single_magenta` + `single_checker` + `bbox`) | **40/40 (100.0 %)** | **60/60 (100.0 %)** |
+| `visual_match` ranking (`tone_warm > cam_sky` & `cam_distinct`) | **20/20 (100.0 %, +47.0 pts)** | — |
+| `visual_match` 3x3 missing-prop localization (top-2 `weakest_regions`) | **20/20 (100.0 %)** | — |
+| `camera_diversity` (`cam_jitter` redundant / `cam_distinct` clean) | **49/50 (98.0 %)** / **50/50 (100.0 %)** *(combined)* | *(included in 50/50 combined)* |
+
+### 1. Calibration-free pairwise tone across tonemappers & third-party worlds (0.14, Stage 41)
 Linear R-minus-B patch EV shift with Koschmieder `sl_ml * fd <= 0` tinted-fog immunity (`tone_delta`, `recommend_tone`, `correct_tone`; `0 KB` weights, ~5 ms CPU, zero calibration). Passed **6/6** criteria across 486 brand-new blind PNGs (`results/h23_stage41_pairwise_tone_blind.json`), plus zero-leakage evaluation on the 4 unseen third-party Godot 4 worlds (384 PNGs):
 
 | Locked blind test set | Tone ordering (`t0<t1<t2`) | `correct_tone` / `recommend_tone` | Cross-axis immunity (`exp / cnt / fog`) | Misaligned guard |
@@ -120,7 +133,7 @@ Linear R-minus-B patch EV shift with Koschmieder `sl_ml * fd <= 0` tinted-fog im
 | **Multi-tonemap synthetic** (`w21` Linear, `w22` ACES, `w23` AgX; 270 PNGs) | **30/30 (100.0 %)** | **270/270 (100 %, 0 wrong)** / **180/180 (100 %)** | **150/150 (100.0 %)** | **29/30 (96.7 %)** |
 | **Unseen 4 third-party Godot 4 worlds** (384 PNGs) | **16/16 (100.0 %)** *(vs 4/16 = 25.0 % uncalibrated single-frame `tone()`)* | — | **48/48 (100.0 %)** | — |
 
-### 1. Cross-world unseen third-party Godot 4 benchmark (0.13, Stage 39)
+### 2. Cross-world unseen third-party Godot 4 benchmark (0.13, Stage 39)
 Locked zero-leakage A/B test on **4 completely unseen third-party Godot 4 worlds** (`graphics_settings` [PolyHaven PBR], `material_testers` [AgX], `tonemap_color_correction` [Filmic], `decals`; 384 PNGs; `results/h22_stage39_unseen4_third_party_blind.json`):
 
 | Unseen 4 third-party worlds (384 PNGs) | `0.12.0` | **`0.13.0`** | Gain |
@@ -132,7 +145,7 @@ Locked zero-leakage A/B test on **4 completely unseen third-party Godot 4 worlds
 | Single-prop UV checkerboard (`+ bbox`) | 0.0 % (0/16) | **93.8 % (15/16)** | **+93.8 pp** |
 | Open-world floor framing (`comp_floor`) | 75.0 % (12/16) | **81.2 % (13/16)** | **+6.2 pp** |
 
-### 2. 3D scene & geometry defect detection (0.12, Stage 36)
+### 3. 3D scene & geometry defect detection (0.12, Stage 36)
 `12 x 12` luma patch correlation + connected-component clustering + P90 dark-crater detector with global exposure/contrast/fog gates (`detect_defects`, `0 KB` weights, ~8 ms CPU). Passed **6/6** criteria across 336 brand-new blind PNGs (`results/h19_stage36_scene_defects_blind.json`):
 
 | Blind test set (336 PNGs) | Geometry (`missing`/`moved`) | Local light (`dead_light`) | Camera shift | Broken frame | Negative immunity (`exp/cnt/fog/tone`) | Identity |
@@ -140,7 +153,7 @@ Locked zero-leakage A/B test on **4 completely unseen third-party Godot 4 worlds
 | **Real PBR game** (24 new poses, 192 PNGs) | **47/48 (97.9 %)** | **23/24 (95.8 %)** | **24/24 (100 %)** | **24/24 (100 %)** | **48/48 (100 %, 0 false)** | **24/24 (100 %)** |
 | **Synthetic 3 worlds** (`w15/16/17`, 144 PNGs) | **36/36 (100 %)** | — | **18/18 (100 %)** | — | **72/72 (100 %, 0 false)** | **18/18 (100 %)** |
 
-### 3. Reference-free composition & framing audit (0.12, Stage 30)
+### 4. Reference-free composition & framing audit (0.12, Stage 30)
 Depth-band / surface-class framing & edge balance on top of `segment()` (`composition_audit`, `0 KB` added weights, ~11 ms CPU). Passed **5/5** criteria across 152 brand-new blind PNGs (`results/h20_stage30_composition_blind.json`):
 
 | Blind test set (152 PNGs) | Good framing (`ok`) | Bad framing flagged (`warning`) | `blocked / sky / floor` recall | Score gap (`good - bad`) | Paired ranking |
@@ -148,7 +161,7 @@ Depth-band / surface-class framing & edge balance on top of `segment()` (`compos
 | **Real PBR game** (20 new poses, 80 PNGs) | **20/20 (100 %)** | **57/60 (95.0 %)** | **90 % / 95 % / 90 %** | **+56.1 pts** | **95.0 %** |
 | **Synthetic 3 worlds** (`w6/7/8`, 72 PNGs) | **18/18 (100 %)** | **50/54 (92.6 %)** | **100 % / 77.8 % / 100 %** | **+67.9 pts** | **92.6 %** |
 
-### 4. Domain-invariant material & texture defect audit (0.12, Stage 34)
+### 5. Domain-invariant material & texture defect audit (0.12, Stage 34)
 `1.7 KB` L2 multinomial head (`weights/texture_head.npz`) over 12 lighting-invariant texture & chromaticity features, trained **only** on 12 synthetic worlds (`w0..w11`, zero real-game training). Passed **5/5** criteria across 184 brand-new blind PNGs (`results/h21_stage34_texture_audit_blind.json`):
 
 | Blind test set (184 PNGs) | 4-class accuracy | Binary defect accuracy | `clean / magenta / checker / clay` recall | Quality gap (`clean - defect`) |
@@ -156,12 +169,12 @@ Depth-band / surface-class framing & edge balance on top of `segment()` (`compos
 | **Synthetic 3 unseen worlds** (`w26/27/28`, 120 PNGs) | **118/120 (98.3 %)** | **98.3 %** | **93.3 % / 100 % / 100 % / 100 %** | **+87.8 pts** |
 | **Real PBR game zero-shot** (16 new poses, 64 PNGs) | **61/64 (95.3 %)** | **63/64 (98.4 %)** | **100 % / 100 % / 100 % / 81.3 %** | **+85.6 pts** |
 
-### 5. Exposure, contrast & lighting health (0.11, Stage 24)
+### 6. Exposure, contrast & lighting health (0.11, Stage 24)
 Passed **6/6** criteria across 558 blind PNGs (`results/h18_stage24_exposure_contrast_blind.json`):
 - **Real PBR game (24 new poses):** `correct_exposure` **216/216 (100 %, 0 wrong)**, `correct_contrast` **214/216 (99.1 %, 0 wrong)**, 6-arm cross-immunity **864/864 (100 %)**, misaligned guard **24/24 (100 %)**, `light_health` **24/24 (100 %)**.
 - **Synthetic 3 worlds (`archive`, `canyon`, `mushrooms`):** **100 %** on every exposure, contrast, cross-immunity, guard, and `light_health` metric (0 wrong steps).
 
-### 6. Calibration-free fog & single-frame tone / style (0.10 Stage 21 & 0.9 Stage 14)
+### 7. Calibration-free fog & single-frame tone / style (0.10 Stage 21 & 0.9 Stage 14)
 - **Koschmieder `fog_delta` (Stage 21, 5/5 PASS):** `correct_fog` **100 % (0 wrong)** on both 24 unseen real-game poses (216/216) and 3 synthetic worlds (270/270), **100 %** tone-change immunity (`results/h17_stage21_koschmieder_fog_blind.json`).
 - **Fog-aware `tone` (Stage 14, 4/4 PASS):** **97.8 % (264/270, 0 wrong)** synthetic, **95.6 % (0 wrong of 228)** on 30 unseen real-game poses (indoor **100 %**, outdoor night **91.1 %**; `results/h16_stage14_real_game_30poses.json`).
 - **Single-frame `StyleReader` v11 (Stage 13, 6/6 PASS):** **93.3 %** mean across 5 settings (**75.0 %** all-five exact; `results/h15_style_test11.json`).
@@ -190,10 +203,12 @@ exp_advice = recommend_exposure("reference.png", "current.png")
 fog_advice = recommend_fog("reference.png", "current.png")
 tone_advice = recommend_tone("reference.png", "current.png")
 
-# 2. Full 4-layer audit (adds framing composition + calibrated tone)
+# 2. Full 4-layer audit (adds framing, cross-domain geometry match & camera diversity)
 m = SceneToneMatch()
 full_report = m.audit("current.png", reference="reference.png")
 comp = m.composition_audit("current.png")
+vm = m.visual_match("concept_reference.png", "current.png")
+div = m.camera_diversity(["cam0.png", "cam1.png", "cam2.png", "cam3.png"])
 
 # 3. Tone calibration, closed-loop fix & art style reading
 cal = m.calibrate(normal_game_frames)          # 10-15 ordinary shots
@@ -221,10 +236,10 @@ Frames can be file paths or PIL images (resized internally to `960 x 600`; 16:10
 
 | Path | Content |
 |---|---|
-| [`scene_tone_match/`](scene_tone_match/) | Inference package, CLI (`audit`, `scan`, `detect-defects`, `texture-audit`, `composition`, `light-health`, `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, `fog-delta`, `recommend-fog`, `tone-delta`, `recommend-tone`, `tone`, `recommend`, `calibrate`, `style`, `segment`), and trained weights (`texture_head.npz` 1.7 KB, `tone.npz`, `head.safetensors`, `style_head.npz`) |
+| [`scene_tone_match/`](scene_tone_match/) | Inference package, CLI (`audit`, `scan`, `detect-defects`, `texture-audit`, `composition`, `visual-match`, `camera-diversity`, `light-health`, `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, `fog-delta`, `recommend-fog`, `tone-delta`, `recommend-tone`, `tone`, `recommend`, `calibrate`, `style`, `segment`), and trained weights (`texture_head.npz` 1.7 KB, `tone.npz`, `head.safetensors`, `style_head.npz`) |
 | [`godot_world/`](godot_world/) | Procedural Godot 4.6 project generating all 29 worlds, masks, tones, and art styles |
-| [`RESULTS.md`](RESULTS.md) | Complete 41-stage experimental log (accepted and rejected runs, plus 9 third-party worlds) |
-| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h23`) |
+| [`RESULTS.md`](RESULTS.md) | Complete 42-stage experimental log (accepted and rejected runs, plus 9 third-party worlds) |
+| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h24`) |
 | [`research/`](research/) | Original training and evaluation scripts |
 | [`examples/`](examples/) | Bundled sample frames and visual comparisons |
 

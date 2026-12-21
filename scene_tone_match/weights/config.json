@@ -98,12 +98,23 @@
   "file": "texture_head.npz",
   "features": 12,
   "localized_tile": 24,
+  "checker_autocorr_thr": 0.35,
+  "magenta_agx_r": 0.78,
   "classes": [
    "clean",
    "missing_magenta",
    "checkerboard_uv",
    "untextured_clay"
   ]
+ },
+ "visual_match": {
+  "method": "dinov2_l12_and_segment_3x3",
+  "extra_weight_bytes": 0
+ },
+ "camera_diversity": {
+  "method": "dinov2_l12_and_luma48x30",
+  "threshold": 0.72,
+  "extra_weight_bytes": 0
  },
  "classes": [
   "ground",

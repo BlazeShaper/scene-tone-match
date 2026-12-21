@@ -1,0 +1,189 @@
+{
+  "stage": "stage42",
+  "version": "0.15.0",
+  "description": "Locked dual blind test of 2D checkerboard autocorrelation + refined AgX magenta texture_audit v2, cross-domain 3x3 visual_match, and multi-camera camera_diversity (0 B added weights) across 20 brand-new real PBR game poses (160 PNGs) and 3 unseen high-frequency masonry synthetic worlds (w24/25/26, 150 PNGs), plus unseen4 third-party holdout (384 PNGs).",
+  "lock_sha256": "259dabcb4ae6e2f002bdd342fa36260b5547be7a6a33de1a1cba8222141965fe",
+  "result_sha256": "03d8b038c179c369c2fb436a1f568cf70d464ea038ee4adff0f02948ddd2f6e4",
+  "passed": 6,
+  "accepted": true,
+  "gates": {
+    "texture_clean_fp": true,
+    "texture_single_defects": true,
+    "visual_match_ranking": true,
+    "visual_match_prop_loc": true,
+    "camera_diversity": true,
+    "integrity": true
+  },
+  "png_verified": 310,
+  "weights_bytes": 0,
+  "texture": {
+    "malikane": {
+      "cameras": 20,
+      "clean": 20,
+      "defects": 40
+    },
+    "synthetic": {
+      "cameras": 30,
+      "clean": 30,
+      "defects": 60
+    }
+  },
+  "clean_fp": {
+    "checkerboard_uv": 0,
+    "missing_magenta": 0
+  },
+  "visual_match": {
+    "warm_above_sky": 20,
+    "warm_above_distinct": 20,
+    "mean_warm_sky_gap": 46.96,
+    "prop_loc_top2": 20,
+    "total_poses": 20
+  },
+  "camera_diversity": {
+    "jitter_caught": 49,
+    "distinct_clean": 50,
+    "total_per_arm": 50
+  },
+  "unseen4_third_party_015": {
+    "exp_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "exp_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "cnt_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "cnt_cross_keep": {
+      "ok": 43,
+      "n": 48,
+      "pct": 89.58
+    },
+    "fog_dir": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "fog_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "tone_no_crash": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tone_order": {
+      "ok": 4,
+      "n": 16,
+      "pct": 25.0
+    },
+    "light_health_ok": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_missing": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "def_moved": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_dead_light": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_cam_shift": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_broken": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_neg_exp": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_cnt": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_fog": {
+      "ok": 9,
+      "n": 16,
+      "pct": 56.25
+    },
+    "def_neg_tone": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "comp_good": {
+      "ok": 12,
+      "n": 16,
+      "pct": 75.0
+    },
+    "comp_sky": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "comp_floor": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "comp_blocked": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clean": {
+      "ok": 11,
+      "n": 16,
+      "pct": 68.75
+    },
+    "tex_magenta": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_checker": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "tex_clay": {
+      "ok": 10,
+      "n": 16,
+      "pct": 62.5
+    },
+    "single_magenta": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "single_checker": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    }
+  }
+}

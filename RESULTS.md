@@ -366,7 +366,7 @@ Target: break single-game overfitting by testing `0.12.0` across **9 independent
 
 Zero regression across Stages 21, 24, 30 (Malikane `bad` improved `57/60 -> 59/60`), 34, and 36 (`0/336` diffs). Shipped in 0.13.0.
 
-## Stages 40–41: calibration-free pairwise tone across Linear / ACES / AgX & third-party worlds (0.14, this release)
+## Stages 40–41: calibration-free pairwise tone across Linear / ACES / AgX & third-party worlds (0.14)
 Target: eliminate the per-game calibration and DINOv2 dependency for same-camera tone auditing (`tone_delta`, `recommend_tone`, `correct_tone`; `0 KB` weights, ~5 ms CPU), while remaining immune to global exposure, contrast, and tinted-fog shifts across arbitrary tonemappers and third-party 3D worlds.
 
 - **Stage 40 (rejected, `5/6`, 486 brand-new blind PNGs):** Measured linear `r["ml"] - b["ml"]` on aligned `12 x 12` patches with `abs(fd) >= 0.05 and abs(rb) < abs(fd)` fog gating across 24 brand-new real-game poses (216 PNGs) and 3 unseen multi-tonemap synthetic worlds (`w18` Linear, `w19` ACES, `w20` AgX; 270 PNGs). Achieved **100.0 %** on every tone ordering (`24/24`, `30/30`), closed-loop correction (`216/216`, `270/270`, 0 wrong), and exposure/contrast immunity (`168/168`), but missed `malikane_cross` (`62/72 = 86.1 %`) because cool tinted fog in warm indoor rooms shifted `|rb| > |fd|` on `10/24` fog pairs (`f0 -> f3`).
@@ -383,6 +383,25 @@ Target: eliminate the per-game calibration and DINOv2 dependency for same-camera
 
 - Also tested a heavy-fog contrast-ratio tweak (`detect_defects` v7) that improved Stage 37 `def_neg_fog` (`23/24`), but showed zero gain on the locked `unseen4` holdout (`9/16` unchanged) and cost 1 frame on `def_dead_light` (`16/16 -> 15/16`); cleanly reverted before release.
 - Zero regression across Stages 21 (`48/48`), 24 (`exp 48/48`, `cnt 48/48`), 36 (`0/336` diffs), 38 (`32/32`), and all 28 locked `unseen4` metrics. Shipped in 0.14.0 as `tone_delta`, `recommend_tone`, `correct_tone`, CLI `tone-delta` & `recommend-tone`, and integrated into `audit_frame` and `scan --cpu-only`.
+
+## Stage 42: 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, this release)
+Target: close three real-world gaps exposed during end-to-end 3D look-dev A/B benchmarking (cobblestone/masonry/railing false `checkerboard_uv` alarms, missing cross-domain 2D-reference-to-3D-render layout feedback, redundant showcase cameras, and milky foreground fog floor) with `0 B` added weights.
+
+- **Changes (`0 B` added weights):**
+  1. **`texture_audit` v2:** Replaced 1D reversal tile gating with 2D checkerboard phase autocorrelation (`min(-r_x, -r_y, r_d1, r_d2) >= 0.35`, `sd >= 0.06`, `n >= 5` connected 24x24 tiles) plus a physical verification gate (`n >= 2`) whenever the global head predicts `checkerboard_uv`, and tightened AgX localized magenta (`r > 0.78, b > 0.60, r-g > 0.20, b-g > 0.09`).
+  2. **`visual_match(reference, current)`:** Cross-domain DINOv2 layer-12 patch cosine (`0.55`) + `segment()` surface class (`0.25`) and depth (`0.20`) agreement on a `3 x 3` grid, returning `match_score` (`0..100`) and top-2 `weakest_regions` with pixel `bbox` and dominant class/depth diffs.
+  3. **`camera_diversity(frames)` & `light_health` `black_floor`:** Flags near-duplicate showcase angles (`redundancy = 0.5*s12 + 0.5*luma48x30 >= 0.72`) and exposes 5th-percentile `black_floor` in `light_health`.
+- **Stage 42 locked dual blind test (6 of 6 criteria PASSED; `results/h24_stage42_geometry_material_camera_blind.json`):** Scored once on **310 brand-new blind PNGs** (20 brand-new real-game poses `s42_*` disjoint from all 677 prior poses, 160 PNGs + 3 unseen hard-masonry synthetic worlds `w24/25/26`, 150 PNGs):
+
+| Stage 42 locked blind test (310 PNGs) | Real PBR game (20 new poses, 160 PNGs) | Synthetic hard-masonry (`w24/25/26`, 150 PNGs) |
+|---|---:|---:|
+| Clean material accuracy (`0` false checker / `0` false magenta) | **100.0 % (20/20)** | **100.0 % (30/30)** |
+| Single-prop defects (`single_magenta` + `single_checker` + `bbox`) | **100.0 % (40/40)** | **100.0 % (60/60)** |
+| `visual_match` ranking (`tone_warm > cam_sky` & `cam_distinct`) | **100.0 % (20/20, +47.0 pts)** | — |
+| `visual_match` 3x3 missing-prop localization (top-2 `weakest_regions`) | **100.0 % (20/20)** | — |
+| `camera_diversity` (`cam_jitter` caught / `cam_distinct` clean) | **98.0 % (49/50)** / **100.0 % (50/50)** *(combined)* | *(included in 50/50 combined)* |
+
+- On the untouched locked 4 unseen third-party worlds (`unseen4`, 384 PNGs), `tex_clean` improved `10/16 (62.5 %) -> 11/16 (68.8 %)` while maintaining `def_dead_light 16/16 (100 %)`, `tex_magenta 16/16 (100 %)`, `tex_checker 15/16 (93.8 %)`, `single_magenta 14/16 (87.5 %)`, and `single_checker 14/16 (87.5 %)`. Zero regression on Stages 34 (`61/64`, `117/120`), 36 (`0/336` diffs), and 42 (`0` replay diffs). Shipped in 0.15.0.
 
 ## Next steps
 - More real games, and human preference judgements.

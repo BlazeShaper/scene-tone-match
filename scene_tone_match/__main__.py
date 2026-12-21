@@ -14,6 +14,8 @@ python -m scene_tone_match light-health FRAME
 python -m scene_tone_match detect-defects REFERENCE CURRENT
 python -m scene_tone_match texture-audit FRAME
 python -m scene_tone_match composition FRAME
+python -m scene_tone_match visual-match REFERENCE CURRENT
+python -m scene_tone_match camera-diversity FOLDER [--threshold 0.72]
 python -m scene_tone_match audit FRAME [--reference REF] [--cpu-only]
 python -m scene_tone_match scan REF_FOLDER CUR_FOLDER [--cal cal.json] [--cpu-only | --fog-only] [--out report.json]
 python -m scene_tone_match segment FRAME --out masks.png
@@ -70,6 +72,9 @@ def main():
     dd = sub.add_parser("detect-defects"); dd.add_argument("reference"); dd.add_argument("current")
     ta = sub.add_parser("texture-audit"); ta.add_argument("frame")
     co = sub.add_parser("composition"); co.add_argument("frame")
+    vm = sub.add_parser("visual-match"); vm.add_argument("reference"); vm.add_argument("current")
+    cv = sub.add_parser("camera-diversity"); cv.add_argument("folder")
+    cv.add_argument("--threshold", type=float, default=0.72)
     au = sub.add_parser("audit"); au.add_argument("frame")
     au.add_argument("--reference", help="optional same-camera reference frame")
     au.add_argument("--cpu-only", action="store_true", help="CPU-only audit (skip composition)")
@@ -181,6 +186,11 @@ def main():
         print(json.dumps(dict(tone=round(m.tone(a.frame), 3))))
     elif a.cmd == "composition":
         print(json.dumps(m.composition_audit(a.frame), indent=1))
+    elif a.cmd == "visual-match":
+        print(json.dumps(m.visual_match(a.reference, a.current), indent=1))
+    elif a.cmd == "camera-diversity":
+        fs = sorted(f for f in Path(a.folder).iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg"))
+        print(json.dumps(m.camera_diversity(fs, threshold=a.threshold), indent=1))
     elif a.cmd == "audit":
         m.set_fog_tau(a.fog_tau)
         m.set_exposure_tau(a.exp_tau)
