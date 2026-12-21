@@ -1,0 +1,5620 @@
+{
+  "lock_sha256": "cdfc18b463a451975277ca5cad5724f19b12273a2578eaa219238df54bcb7a0a",
+  "passed": 6,
+  "accept_defect": true,
+  "criteria": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "metrics": {
+    "malikane_geometry": {
+      "ok": 47,
+      "n": 48,
+      "pct": 97.9167
+    },
+    "malikane_light": {
+      "ok": 23,
+      "n": 24,
+      "pct": 95.8333
+    },
+    "malikane_camera": {
+      "ok": 24,
+      "n": 24,
+      "pct": 100.0
+    },
+    "malikane_broken": {
+      "ok": 24,
+      "n": 24,
+      "pct": 100.0
+    },
+    "malikane_negative": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "synthetic_geometry": {
+      "ok": 36,
+      "n": 36,
+      "pct": 100.0
+    },
+    "synthetic_camera": {
+      "ok": 18,
+      "n": 18,
+      "pct": 100.0
+    },
+    "synthetic_negative": {
+      "ok": 72,
+      "n": 72,
+      "pct": 100.0
+    },
+    "identity": {
+      "ok": 42,
+      "n": 42,
+      "pct": 100.0
+    }
+  },
+  "cases": [
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        312,
+        540,
+        468
+      ],
+      "affected_pct": 2.8,
+      "regions": [
+        {
+          "size": 112,
+          "bbox": [
+            420,
+            312,
+            540,
+            468
+          ],
+          "mean_r": 0.06912052631378174
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        180,
+        540,
+        468
+      ],
+      "affected_pct": 5.15,
+      "regions": [
+        {
+          "size": 206,
+          "bbox": [
+            420,
+            180,
+            540,
+            468
+          ],
+          "mean_r": -0.011094428598880768
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        36,
+        960,
+        600
+      ],
+      "affected_pct": 37.5,
+      "regions": [
+        {
+          "size": 1500,
+          "bbox": [
+            0,
+            36,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_garden_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        336,
+        552,
+        504
+      ],
+      "affected_pct": 2.8,
+      "regions": [
+        {
+          "size": 112,
+          "bbox": [
+            408,
+            336,
+            552,
+            504
+          ],
+          "mean_r": 0.03674260526895523
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        504
+      ],
+      "affected_pct": 5.375,
+      "regions": [
+        {
+          "size": 215,
+          "bbox": [
+            408,
+            216,
+            552,
+            504
+          ],
+          "mean_r": 0.05277378484606743
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        156,
+        336,
+        672,
+        600
+      ],
+      "affected_pct": 9.375,
+      "regions": [
+        {
+          "size": 264,
+          "bbox": [
+            156,
+            480,
+            672,
+            600
+          ]
+        },
+        {
+          "size": 111,
+          "bbox": [
+            408,
+            336,
+            552,
+            468
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_inner_court_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        300,
+        552,
+        456
+      ],
+      "affected_pct": 3.2,
+      "regions": [
+        {
+          "size": 128,
+          "bbox": [
+            408,
+            300,
+            552,
+            456
+          ],
+          "mean_r": -0.04513012617826462
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        168,
+        552,
+        456
+      ],
+      "affected_pct": 5.75,
+      "regions": [
+        {
+          "size": 230,
+          "bbox": [
+            408,
+            168,
+            552,
+            456
+          ],
+          "mean_r": -0.026607530191540718
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        300,
+        960,
+        600
+      ],
+      "affected_pct": 33.95,
+      "regions": [
+        {
+          "size": 1358,
+          "bbox": [
+            0,
+            300,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_potager_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        288,
+        540,
+        444
+      ],
+      "affected_pct": 3.075,
+      "regions": [
+        {
+          "size": 123,
+          "bbox": [
+            420,
+            288,
+            540,
+            444
+          ],
+          "mean_r": -0.010821698233485222
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        156,
+        552,
+        444
+      ],
+      "affected_pct": 5.075,
+      "regions": [
+        {
+          "size": 203,
+          "bbox": [
+            408,
+            156,
+            552,
+            444
+          ],
+          "mean_r": 0.007878252305090427
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        288,
+        540,
+        336
+      ],
+      "affected_pct": 0.525,
+      "regions": [
+        {
+          "size": 21,
+          "bbox": [
+            420,
+            288,
+            540,
+            336
+          ],
+          "mean_r": 0.02136731706559658
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wheat_field_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        348,
+        552,
+        516
+      ],
+      "affected_pct": 3.35,
+      "regions": [
+        {
+          "size": 134,
+          "bbox": [
+            408,
+            348,
+            552,
+            516
+          ],
+          "mean_r": 0.03606352210044861
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        516
+      ],
+      "affected_pct": 6.0,
+      "regions": [
+        {
+          "size": 240,
+          "bbox": [
+            408,
+            216,
+            552,
+            516
+          ],
+          "mean_r": 0.027850568294525146
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        348,
+        960,
+        600
+      ],
+      "affected_pct": 26.225,
+      "regions": [
+        {
+          "size": 1049,
+          "bbox": [
+            0,
+            348,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_stable_yard_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        324,
+        552,
+        480
+      ],
+      "affected_pct": 3.2,
+      "regions": [
+        {
+          "size": 128,
+          "bbox": [
+            408,
+            324,
+            552,
+            480
+          ],
+          "mean_r": -0.06084715574979782
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        192,
+        552,
+        480
+      ],
+      "affected_pct": 5.325,
+      "regions": [
+        {
+          "size": 213,
+          "bbox": [
+            408,
+            192,
+            552,
+            480
+          ],
+          "mean_r": -0.028816957026720047
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        240,
+        960,
+        600
+      ],
+      "affected_pct": 23.925,
+      "regions": [
+        {
+          "size": 957,
+          "bbox": [
+            0,
+            240,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_orchard_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_glass_garden_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_glass_garden_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        336,
+        552,
+        504
+      ],
+      "affected_pct": 3.425,
+      "regions": [
+        {
+          "size": 137,
+          "bbox": [
+            408,
+            336,
+            552,
+            504
+          ],
+          "mean_r": 0.0185195691883564
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_glass_garden_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        504
+      ],
+      "affected_pct": 5.4,
+      "regions": [
+        {
+          "size": 216,
+          "bbox": [
+            408,
+            216,
+            552,
+            504
+          ],
+          "mean_r": 0.026053188368678093
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_glass_garden_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        60,
+        312,
+        960,
+        600
+      ],
+      "affected_pct": 23.525,
+      "regions": [
+        {
+          "size": 941,
+          "bbox": [
+            60,
+            312,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_glass_garden_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_glass_garden_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_graveyard_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_graveyard_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        312,
+        552,
+        468
+      ],
+      "affected_pct": 3.125,
+      "regions": [
+        {
+          "size": 125,
+          "bbox": [
+            420,
+            312,
+            552,
+            468
+          ],
+          "mean_r": 0.057828307151794434
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_graveyard_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        192,
+        552,
+        468
+      ],
+      "affected_pct": 5.35,
+      "regions": [
+        {
+          "size": 214,
+          "bbox": [
+            420,
+            192,
+            552,
+            468
+          ],
+          "mean_r": 0.02768195979297161
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_graveyard_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        276,
+        960,
+        600
+      ],
+      "affected_pct": 28.325,
+      "regions": [
+        {
+          "size": 1133,
+          "bbox": [
+            0,
+            276,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_graveyard_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_graveyard_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_mill_pond_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_mill_pond_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        312,
+        552,
+        480
+      ],
+      "affected_pct": 3.05,
+      "regions": [
+        {
+          "size": 122,
+          "bbox": [
+            408,
+            312,
+            552,
+            480
+          ],
+          "mean_r": 0.011609446257352829
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_mill_pond_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        192,
+        552,
+        480
+      ],
+      "affected_pct": 5.375,
+      "regions": [
+        {
+          "size": 215,
+          "bbox": [
+            408,
+            192,
+            552,
+            480
+          ],
+          "mean_r": -0.013519138097763062
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_mill_pond_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        288,
+        468,
+        360,
+        576
+      ],
+      "affected_pct": 0.55,
+      "regions": [
+        {
+          "size": 22,
+          "bbox": [
+            288,
+            468,
+            360,
+            576
+          ],
+          "mean_r": 0.48601242899894714
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_mill_pond_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_mill_pond_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_raven_wood_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_raven_wood_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        312,
+        552,
+        480
+      ],
+      "affected_pct": 3.05,
+      "regions": [
+        {
+          "size": 122,
+          "bbox": [
+            408,
+            312,
+            552,
+            480
+          ],
+          "mean_r": 0.01990519091486931
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_raven_wood_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        192,
+        540,
+        480
+      ],
+      "affected_pct": 5.225,
+      "regions": [
+        {
+          "size": 109,
+          "bbox": [
+            420,
+            192,
+            540,
+            336
+          ],
+          "mean_r": 0.08549559116363525
+        },
+        {
+          "size": 100,
+          "bbox": [
+            408,
+            336,
+            540,
+            480
+          ],
+          "mean_r": -0.023832760751247406
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_raven_wood_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        48,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 24.975,
+      "regions": [
+        {
+          "size": 812,
+          "bbox": [
+            312,
+            288,
+            960,
+            600
+          ]
+        },
+        {
+          "size": 111,
+          "bbox": [
+            48,
+            0,
+            144,
+            444
+          ]
+        },
+        {
+          "size": 76,
+          "bbox": [
+            144,
+            144,
+            240,
+            396
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_raven_wood_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_raven_wood_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_vineyard_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_vineyard_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        300,
+        540,
+        456
+      ],
+      "affected_pct": 3.175,
+      "regions": [
+        {
+          "size": 127,
+          "bbox": [
+            420,
+            300,
+            540,
+            456
+          ],
+          "mean_r": -0.028781678527593613
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_vineyard_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        168,
+        540,
+        456
+      ],
+      "affected_pct": 5.45,
+      "regions": [
+        {
+          "size": 218,
+          "bbox": [
+            420,
+            168,
+            540,
+            456
+          ],
+          "mean_r": -0.02685757726430893
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_vineyard_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        192,
+        960,
+        600
+      ],
+      "affected_pct": 36.325,
+      "regions": [
+        {
+          "size": 1453,
+          "bbox": [
+            0,
+            192,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_vineyard_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_vineyard_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_sheep_fold_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_sheep_fold_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        300,
+        552,
+        456
+      ],
+      "affected_pct": 3.2,
+      "regions": [
+        {
+          "size": 128,
+          "bbox": [
+            408,
+            300,
+            552,
+            456
+          ],
+          "mean_r": -0.012488081119954586
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_sheep_fold_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        168,
+        552,
+        456
+      ],
+      "affected_pct": 5.7,
+      "regions": [
+        {
+          "size": 228,
+          "bbox": [
+            408,
+            168,
+            552,
+            456
+          ],
+          "mean_r": -0.027896763756871223
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_sheep_fold_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        648,
+        456,
+        948,
+        576
+      ],
+      "affected_pct": 1.125,
+      "regions": [
+        {
+          "size": 23,
+          "bbox": [
+            648,
+            480,
+            756,
+            576
+          ],
+          "mean_r": 0.1591133177280426
+        },
+        {
+          "size": 22,
+          "bbox": [
+            876,
+            456,
+            948,
+            552
+          ],
+          "mean_r": -0.009236144833266735
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_sheep_fold_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_sheep_fold_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        324,
+        552,
+        492
+      ],
+      "affected_pct": 2.975,
+      "regions": [
+        {
+          "size": 119,
+          "bbox": [
+            408,
+            324,
+            552,
+            492
+          ],
+          "mean_r": 0.00542114581912756
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        204,
+        552,
+        492
+      ],
+      "affected_pct": 5.5,
+      "regions": [
+        {
+          "size": 220,
+          "bbox": [
+            408,
+            204,
+            552,
+            492
+          ],
+          "mean_r": 0.06504084169864655
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        192,
+        108,
+        960,
+        600
+      ],
+      "affected_pct": 34.7,
+      "regions": [
+        {
+          "size": 1074,
+          "bbox": [
+            216,
+            132,
+            960,
+            600
+          ]
+        },
+        {
+          "size": 158,
+          "bbox": [
+            312,
+            108,
+            672,
+            240
+          ]
+        },
+        {
+          "size": 156,
+          "bbox": [
+            192,
+            132,
+            288,
+            504
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_grand_hall_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        312,
+        552,
+        468
+      ],
+      "affected_pct": 3.175,
+      "regions": [
+        {
+          "size": 127,
+          "bbox": [
+            408,
+            312,
+            552,
+            468
+          ],
+          "mean_r": -0.010848482139408588
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        192,
+        552,
+        468
+      ],
+      "affected_pct": 5.275,
+      "regions": [
+        {
+          "size": 107,
+          "bbox": [
+            408,
+            336,
+            552,
+            468
+          ],
+          "mean_r": -0.021421711891889572
+        },
+        {
+          "size": 104,
+          "bbox": [
+            420,
+            192,
+            540,
+            324
+          ],
+          "mean_r": -0.00023360092018265277
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 52.025,
+      "regions": [
+        {
+          "size": 2081,
+          "bbox": [
+            0,
+            0,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_kitchen_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        300,
+        540,
+        456
+      ],
+      "affected_pct": 2.9,
+      "regions": [
+        {
+          "size": 116,
+          "bbox": [
+            408,
+            300,
+            540,
+            456
+          ],
+          "mean_r": -0.07771901786327362
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        204,
+        540,
+        444
+      ],
+      "affected_pct": 4.65,
+      "regions": [
+        {
+          "size": 186,
+          "bbox": [
+            408,
+            204,
+            540,
+            444
+          ],
+          "mean_r": -0.06861948221921921
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        216,
+        300,
+        552,
+        420
+      ],
+      "affected_pct": 1.15,
+      "regions": [
+        {
+          "size": 25,
+          "bbox": [
+            420,
+            300,
+            552,
+            420
+          ],
+          "mean_r": -0.40897127985954285
+        },
+        {
+          "size": 21,
+          "bbox": [
+            216,
+            336,
+            396,
+            384
+          ],
+          "mean_r": -0.22984936833381653
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_wine_cellar_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        288,
+        540,
+        444
+      ],
+      "affected_pct": 3.0,
+      "regions": [
+        {
+          "size": 120,
+          "bbox": [
+            420,
+            288,
+            540,
+            444
+          ],
+          "mean_r": -0.043955039232969284
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        168,
+        540,
+        444
+      ],
+      "affected_pct": 5.2,
+      "regions": [
+        {
+          "size": 208,
+          "bbox": [
+            420,
+            168,
+            540,
+            444
+          ],
+          "mean_r": 0.027464989572763443
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        288,
+        960,
+        600
+      ],
+      "affected_pct": 32.225,
+      "regions": [
+        {
+          "size": 1289,
+          "bbox": [
+            0,
+            288,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_salon_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        432,
+        276,
+        540,
+        432
+      ],
+      "affected_pct": 1.65,
+      "regions": [
+        {
+          "size": 66,
+          "bbox": [
+            432,
+            276,
+            540,
+            432
+          ],
+          "mean_r": 0.003104714211076498
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        156,
+        540,
+        432
+      ],
+      "affected_pct": 4.05,
+      "regions": [
+        {
+          "size": 162,
+          "bbox": [
+            408,
+            156,
+            540,
+            432
+          ],
+          "mean_r": 0.017833644524216652
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        432,
+        276,
+        756,
+        492
+      ],
+      "affected_pct": 1.225,
+      "regions": [
+        {
+          "size": 28,
+          "bbox": [
+            660,
+            384,
+            756,
+            492
+          ],
+          "mean_r": -0.04419606551527977
+        },
+        {
+          "size": 21,
+          "bbox": [
+            432,
+            276,
+            540,
+            324
+          ],
+          "mean_r": -0.3704790771007538
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_banquet_hall_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "missing",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        240,
+        540,
+        348
+      ],
+      "affected_pct": 1.625,
+      "regions": [
+        {
+          "size": 65,
+          "bbox": [
+            420,
+            240,
+            540,
+            348
+          ],
+          "mean_r": -0.0049336934462189674
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        348,
+        888,
+        600
+      ],
+      "affected_pct": 11.125,
+      "regions": [
+        {
+          "size": 255,
+          "bbox": [
+            0,
+            348,
+            264,
+            600
+          ]
+        },
+        {
+          "size": 190,
+          "bbox": [
+            552,
+            444,
+            888,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_portrait_gallery_giris",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_music_room_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_music_room_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        348,
+        552,
+        516
+      ],
+      "affected_pct": 3.625,
+      "regions": [
+        {
+          "size": 145,
+          "bbox": [
+            408,
+            348,
+            552,
+            516
+          ],
+          "mean_r": 0.0033808641601353884
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_music_room_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        228,
+        552,
+        516
+      ],
+      "affected_pct": 6.075,
+      "regions": [
+        {
+          "size": 243,
+          "bbox": [
+            408,
+            228,
+            552,
+            516
+          ],
+          "mean_r": 0.02210274524986744
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_music_room_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        348,
+        960,
+        600
+      ],
+      "affected_pct": 25.725,
+      "regions": [
+        {
+          "size": 1029,
+          "bbox": [
+            0,
+            348,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_music_room_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_music_room_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_knights_hall_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_knights_hall_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        360,
+        552,
+        528
+      ],
+      "affected_pct": 3.8,
+      "regions": [
+        {
+          "size": 152,
+          "bbox": [
+            408,
+            360,
+            552,
+            528
+          ],
+          "mean_r": 0.01246922742575407
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_knights_hall_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        240,
+        552,
+        528
+      ],
+      "affected_pct": 6.275,
+      "regions": [
+        {
+          "size": 251,
+          "bbox": [
+            408,
+            240,
+            552,
+            528
+          ],
+          "mean_r": 0.05059003084897995
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_knights_hall_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 39.775,
+      "regions": [
+        {
+          "size": 884,
+          "bbox": [
+            0,
+            324,
+            912,
+            600
+          ]
+        },
+        {
+          "size": 707,
+          "bbox": [
+            588,
+            0,
+            960,
+            528
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_knights_hall_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_knights_hall_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_watch_room_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_watch_room_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        228,
+        552,
+        372
+      ],
+      "affected_pct": 2.8,
+      "regions": [
+        {
+          "size": 112,
+          "bbox": [
+            408,
+            228,
+            552,
+            372
+          ],
+          "mean_r": -0.06507880985736847
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_watch_room_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        84,
+        552,
+        372
+      ],
+      "affected_pct": 6.15,
+      "regions": [
+        {
+          "size": 246,
+          "bbox": [
+            408,
+            84,
+            552,
+            372
+          ],
+          "mean_r": -0.0012985129142180085
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_watch_room_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        12,
+        960,
+        600
+      ],
+      "affected_pct": 56.55,
+      "regions": [
+        {
+          "size": 2262,
+          "bbox": [
+            0,
+            12,
+            960,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_watch_room_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_watch_room_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_library_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_library_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        312,
+        552,
+        480
+      ],
+      "affected_pct": 3.175,
+      "regions": [
+        {
+          "size": 127,
+          "bbox": [
+            408,
+            312,
+            552,
+            480
+          ],
+          "mean_r": 0.07202400267124176
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_library_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        192,
+        552,
+        480
+      ],
+      "affected_pct": 5.5,
+      "regions": [
+        {
+          "size": 115,
+          "bbox": [
+            420,
+            192,
+            552,
+            336
+          ],
+          "mean_r": -0.012005072087049484
+        },
+        {
+          "size": 105,
+          "bbox": [
+            408,
+            348,
+            552,
+            480
+          ],
+          "mean_r": 0.046611662954092026
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_library_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        0,
+        852,
+        600
+      ],
+      "affected_pct": 49.7,
+      "regions": [
+        {
+          "size": 1988,
+          "bbox": [
+            0,
+            0,
+            852,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_library_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_library_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_guest_room_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_guest_room_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        324,
+        552,
+        480
+      ],
+      "affected_pct": 3.225,
+      "regions": [
+        {
+          "size": 129,
+          "bbox": [
+            408,
+            324,
+            552,
+            480
+          ],
+          "mean_r": 0.03350329026579857
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_guest_room_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        192,
+        552,
+        480
+      ],
+      "affected_pct": 5.725,
+      "regions": [
+        {
+          "size": 119,
+          "bbox": [
+            420,
+            192,
+            540,
+            336
+          ],
+          "mean_r": 0.017181869596242905
+        },
+        {
+          "size": 110,
+          "bbox": [
+            408,
+            348,
+            552,
+            480
+          ],
+          "mean_r": 0.015941597521305084
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_guest_room_giris",
+      "case": "dead_light",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_guest_room_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_guest_room_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_archive_room_giris",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_archive_room_giris",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        312,
+        552,
+        372
+      ],
+      "affected_pct": 1.05,
+      "regions": [
+        {
+          "size": 42,
+          "bbox": [
+            420,
+            312,
+            552,
+            372
+          ],
+          "mean_r": 0.1030258908867836
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_archive_room_giris",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        420,
+        192,
+        552,
+        372
+      ],
+      "affected_pct": 3.525,
+      "regions": [
+        {
+          "size": 141,
+          "bbox": [
+            420,
+            192,
+            552,
+            372
+          ],
+          "mean_r": 0.004206417128443718
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_archive_room_giris",
+      "case": "dead_light",
+      "status": "defect",
+      "defect_type": "local_light_defect",
+      "bbox": [
+        0,
+        204,
+        960,
+        600
+      ],
+      "affected_pct": 25.05,
+      "regions": [
+        {
+          "size": 320,
+          "bbox": [
+            288,
+            384,
+            612,
+            600
+          ]
+        },
+        {
+          "size": 245,
+          "bbox": [
+            696,
+            420,
+            960,
+            600
+          ]
+        },
+        {
+          "size": 238,
+          "bbox": [
+            0,
+            456,
+            288,
+            600
+          ]
+        },
+        {
+          "size": 199,
+          "bbox": [
+            300,
+            204,
+            600,
+            384
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_archive_room_giris",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "malikane",
+      "camera": "s36_sato_archive_room_giris",
+      "case": "broken",
+      "status": "defect",
+      "defect_type": "broken_frame",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        564,
+        408
+      ],
+      "affected_pct": 4.775,
+      "regions": [
+        {
+          "size": 191,
+          "bbox": [
+            396,
+            204,
+            564,
+            408
+          ],
+          "mean_r": 0.02362395077943802
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        36,
+        564,
+        408
+      ],
+      "affected_pct": 8.4,
+      "regions": [
+        {
+          "size": 336,
+          "bbox": [
+            396,
+            36,
+            564,
+            408
+          ],
+          "mean_r": -0.0686870589852333
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36000_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        384
+      ],
+      "affected_pct": 3.75,
+      "regions": [
+        {
+          "size": 150,
+          "bbox": [
+            408,
+            216,
+            552,
+            384
+          ],
+          "mean_r": -0.012848741374909878
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        72,
+        564,
+        384
+      ],
+      "affected_pct": 6.875,
+      "regions": [
+        {
+          "size": 275,
+          "bbox": [
+            408,
+            72,
+            564,
+            384
+          ],
+          "mean_r": -0.05571732670068741
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36001_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        192,
+        576,
+        396
+      ],
+      "affected_pct": 5.175,
+      "regions": [
+        {
+          "size": 207,
+          "bbox": [
+            384,
+            192,
+            576,
+            396
+          ],
+          "mean_r": -0.0020902776159346104
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        36,
+        576,
+        396
+      ],
+      "affected_pct": 8.625,
+      "regions": [
+        {
+          "size": 345,
+          "bbox": [
+            384,
+            36,
+            576,
+            396
+          ],
+          "mean_r": 0.006158418022096157
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36002_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        564,
+        384
+      ],
+      "affected_pct": 4.25,
+      "regions": [
+        {
+          "size": 170,
+          "bbox": [
+            396,
+            204,
+            564,
+            384
+          ],
+          "mean_r": -0.07131148874759674
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        72,
+        564,
+        384
+      ],
+      "affected_pct": 7.0,
+      "regions": [
+        {
+          "size": 280,
+          "bbox": [
+            396,
+            72,
+            564,
+            384
+          ],
+          "mean_r": -0.0990307405591011
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36003_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        576,
+        408
+      ],
+      "affected_pct": 4.775,
+      "regions": [
+        {
+          "size": 191,
+          "bbox": [
+            396,
+            204,
+            576,
+            408
+          ],
+          "mean_r": 0.010781455785036087
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        24,
+        576,
+        408
+      ],
+      "affected_pct": 9.575,
+      "regions": [
+        {
+          "size": 383,
+          "bbox": [
+            384,
+            24,
+            576,
+            408
+          ],
+          "mean_r": -0.025524040684103966
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36004_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        384
+      ],
+      "affected_pct": 3.525,
+      "regions": [
+        {
+          "size": 141,
+          "bbox": [
+            408,
+            216,
+            552,
+            384
+          ],
+          "mean_r": -0.03456060215830803
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        84,
+        552,
+        384
+      ],
+      "affected_pct": 6.15,
+      "regions": [
+        {
+          "size": 246,
+          "bbox": [
+            408,
+            84,
+            552,
+            384
+          ],
+          "mean_r": -0.06907791644334793
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w15_p36005_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        564,
+        396
+      ],
+      "affected_pct": 4.65,
+      "regions": [
+        {
+          "size": 186,
+          "bbox": [
+            396,
+            204,
+            564,
+            396
+          ],
+          "mean_r": 0.03894379362463951
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        48,
+        564,
+        396
+      ],
+      "affected_pct": 7.75,
+      "regions": [
+        {
+          "size": 310,
+          "bbox": [
+            396,
+            48,
+            564,
+            396
+          ],
+          "mean_r": -0.046511292457580566
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36100_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        204,
+        552,
+        384
+      ],
+      "affected_pct": 3.475,
+      "regions": [
+        {
+          "size": 139,
+          "bbox": [
+            408,
+            204,
+            552,
+            384
+          ],
+          "mean_r": 0.04788835719227791
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        84,
+        552,
+        384
+      ],
+      "affected_pct": 6.025,
+      "regions": [
+        {
+          "size": 241,
+          "bbox": [
+            408,
+            84,
+            552,
+            384
+          ],
+          "mean_r": 0.028026534244418144
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36101_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        192,
+        576,
+        420
+      ],
+      "affected_pct": 5.65,
+      "regions": [
+        {
+          "size": 226,
+          "bbox": [
+            384,
+            192,
+            576,
+            420
+          ],
+          "mean_r": 0.030150147154927254
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        0,
+        576,
+        420
+      ],
+      "affected_pct": 9.05,
+      "regions": [
+        {
+          "size": 325,
+          "bbox": [
+            384,
+            48,
+            576,
+            420
+          ],
+          "mean_r": -0.029908079653978348
+        },
+        {
+          "size": 37,
+          "bbox": [
+            384,
+            0,
+            576,
+            48
+          ],
+          "mean_r": 0.022711118683218956
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36102_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        228,
+        552,
+        384
+      ],
+      "affected_pct": 3.05,
+      "regions": [
+        {
+          "size": 122,
+          "bbox": [
+            408,
+            228,
+            552,
+            384
+          ],
+          "mean_r": 0.05041950196027756
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        96,
+        552,
+        384
+      ],
+      "affected_pct": 5.575,
+      "regions": [
+        {
+          "size": 223,
+          "bbox": [
+            408,
+            96,
+            552,
+            384
+          ],
+          "mean_r": -0.07526989281177521
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36103_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        216,
+        564,
+        396
+      ],
+      "affected_pct": 4.05,
+      "regions": [
+        {
+          "size": 162,
+          "bbox": [
+            396,
+            216,
+            564,
+            396
+          ],
+          "mean_r": -0.01768704131245613
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        72,
+        564,
+        396
+      ],
+      "affected_pct": 7.475,
+      "regions": [
+        {
+          "size": 299,
+          "bbox": [
+            396,
+            72,
+            564,
+            396
+          ],
+          "mean_r": -0.07232950627803802
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36104_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        384
+      ],
+      "affected_pct": 3.325,
+      "regions": [
+        {
+          "size": 133,
+          "bbox": [
+            408,
+            216,
+            552,
+            384
+          ],
+          "mean_r": 0.06242740526795387
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        84,
+        552,
+        384
+      ],
+      "affected_pct": 6.2,
+      "regions": [
+        {
+          "size": 248,
+          "bbox": [
+            408,
+            84,
+            552,
+            384
+          ],
+          "mean_r": -0.024624129757285118
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w16_p36105_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        564,
+        396
+      ],
+      "affected_pct": 3.9,
+      "regions": [
+        {
+          "size": 156,
+          "bbox": [
+            396,
+            204,
+            564,
+            396
+          ],
+          "mean_r": 0.008904383517801762
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        48,
+        564,
+        396
+      ],
+      "affected_pct": 7.3,
+      "regions": [
+        {
+          "size": 292,
+          "bbox": [
+            396,
+            48,
+            564,
+            396
+          ],
+          "mean_r": -0.027425553649663925
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36200_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        576,
+        408
+      ],
+      "affected_pct": 4.425,
+      "regions": [
+        {
+          "size": 177,
+          "bbox": [
+            396,
+            204,
+            576,
+            408
+          ],
+          "mean_r": -0.0026414988096803427
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        36,
+        576,
+        408
+      ],
+      "affected_pct": 7.675,
+      "regions": [
+        {
+          "size": 219,
+          "bbox": [
+            384,
+            156,
+            576,
+            408
+          ],
+          "mean_r": -0.042008787393569946
+        },
+        {
+          "size": 88,
+          "bbox": [
+            384,
+            36,
+            576,
+            144
+          ],
+          "mean_r": -0.1315230131149292
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36201_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        396,
+        204,
+        576,
+        408
+      ],
+      "affected_pct": 4.75,
+      "regions": [
+        {
+          "size": 190,
+          "bbox": [
+            396,
+            204,
+            576,
+            408
+          ],
+          "mean_r": 0.05779927968978882
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        36,
+        576,
+        408
+      ],
+      "affected_pct": 8.5,
+      "regions": [
+        {
+          "size": 253,
+          "bbox": [
+            384,
+            156,
+            576,
+            408
+          ],
+          "mean_r": 0.02955874614417553
+        },
+        {
+          "size": 87,
+          "bbox": [
+            384,
+            36,
+            576,
+            144
+          ],
+          "mean_r": -0.2040564864873886
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36202_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        228,
+        540,
+        384
+      ],
+      "affected_pct": 2.6,
+      "regions": [
+        {
+          "size": 104,
+          "bbox": [
+            408,
+            228,
+            540,
+            384
+          ],
+          "mean_r": 0.04794222116470337
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        108,
+        552,
+        384
+      ],
+      "affected_pct": 4.65,
+      "regions": [
+        {
+          "size": 186,
+          "bbox": [
+            408,
+            108,
+            552,
+            384
+          ],
+          "mean_r": -0.08503158390522003
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36203_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        204,
+        576,
+        420
+      ],
+      "affected_pct": 5.375,
+      "regions": [
+        {
+          "size": 215,
+          "bbox": [
+            384,
+            204,
+            576,
+            420
+          ],
+          "mean_r": 0.006414543371647596
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        384,
+        24,
+        576,
+        420
+      ],
+      "affected_pct": 9.45,
+      "regions": [
+        {
+          "size": 378,
+          "bbox": [
+            384,
+            24,
+            576,
+            420
+          ],
+          "mean_r": -0.06698773801326752
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36204_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "ref",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "missing",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        216,
+        552,
+        384
+      ],
+      "affected_pct": 3.825,
+      "regions": [
+        {
+          "size": 153,
+          "bbox": [
+            408,
+            216,
+            552,
+            384
+          ],
+          "mean_r": 0.06034264713525772
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "moved",
+      "status": "defect",
+      "defect_type": "geometry_defect",
+      "bbox": [
+        408,
+        84,
+        552,
+        384
+      ],
+      "affected_pct": 6.625,
+      "regions": [
+        {
+          "size": 265,
+          "bbox": [
+            408,
+            84,
+            552,
+            384
+          ],
+          "mean_r": -0.025690047070384026
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "cam_shift",
+      "status": "defect",
+      "defect_type": "camera_shift",
+      "bbox": [
+        0,
+        0,
+        960,
+        600
+      ],
+      "affected_pct": 100.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "neg_exp",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "neg_cnt",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "neg_sis",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    },
+    {
+      "dataset": "synthetic",
+      "camera": "w17_p36205_img",
+      "case": "neg_ton",
+      "status": "ok",
+      "defect_type": "clean",
+      "bbox": null,
+      "affected_pct": 0.0,
+      "regions": []
+    }
+  ]
+}

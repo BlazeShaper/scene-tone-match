@@ -1,0 +1,2127 @@
+{
+  "lock_sha256": "d3a4532263db43c7c1c12bf33a1c946771bafddb82b16de4147078b6106b5144",
+  "classes": [
+    "clean",
+    "missing_magenta",
+    "checkerboard_uv",
+    "untextured_clay"
+  ],
+  "synthetic": {
+    "count": 120,
+    "all_acc": 0.9833333333333333,
+    "per_class": {
+      "clean": 0.9333333333333333,
+      "missing_magenta": 1.0,
+      "checkerboard_uv": 1.0,
+      "untextured_clay": 1.0
+    },
+    "binary_acc": 0.9833333333333333,
+    "confusion": [
+      [
+        28,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        30
+      ]
+    ],
+    "quality_clean": 89.08700168132782,
+    "quality_defect": 1.3114899419208594,
+    "quality_gap": 87.77551173940697,
+    "frames": [
+      {
+        "path": "clean/w26_p36600_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 32.45737850666046,
+        "probabilities": [
+          0.3245737850666046,
+          0.002798989415168762,
+          0.01396228652447462,
+          0.6586649417877197
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36600_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00010569116284386837,
+        "probabilities": [
+          1.0569116284386837e-06,
+          0.9999570846557617,
+          5.002061698178295e-07,
+          4.133777474635281e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36600_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.040235655615106225,
+        "probabilities": [
+          0.00040235655615106225,
+          0.00025275940424762666,
+          0.9550779461860657,
+          0.044266968965530396
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36600_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.6237135976552963,
+        "probabilities": [
+          0.016237135976552963,
+          0.0015915505355224013,
+          0.0012239981442689896,
+          0.9809473156929016
+        ]
+      },
+      {
+        "path": "clean/w26_p36601_img.png",
+        "predicted": "clean",
+        "quality_score": 99.76529479026794,
+        "probabilities": [
+          0.9976529479026794,
+          1.5247034752974287e-05,
+          0.002150112297385931,
+          0.00018174177967011929
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36601_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00015514476672251476,
+        "probabilities": [
+          1.5514476672251476e-06,
+          0.9999815225601196,
+          3.7073291423439514e-06,
+          1.3228594070824329e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36601_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.8420303149468964e-05,
+        "probabilities": [
+          1.8420303149468964e-07,
+          2.82012213581595e-09,
+          0.9999997615814209,
+          1.901013035876531e-08
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36601_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.34270079433918,
+        "probabilities": [
+          0.0134270079433918,
+          0.0008747917599976063,
+          0.0030335604678839445,
+          0.9826646447181702
+        ]
+      },
+      {
+        "path": "clean/w26_p36602_img.png",
+        "predicted": "clean",
+        "quality_score": 99.48781728744507,
+        "probabilities": [
+          0.9948781728744507,
+          0.0001231090718647465,
+          0.0027530451770871878,
+          0.0022456548176705837
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36602_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0003085926664425642,
+        "probabilities": [
+          3.0859266644256422e-06,
+          0.9999905824661255,
+          3.8066405068093445e-06,
+          2.4974992811621632e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36602_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.7029039511839983e-06,
+        "probabilities": [
+          1.7029039511839983e-08,
+          1.881692718308514e-11,
+          1.0,
+          2.533903534045201e-13
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36602_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.6642550006508827,
+        "probabilities": [
+          0.016642550006508827,
+          0.0011084091383963823,
+          0.0025927629321813583,
+          0.9796563386917114
+        ]
+      },
+      {
+        "path": "clean/w26_p36603_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 40.058085322380066,
+        "probabilities": [
+          0.40058085322380066,
+          0.002843710361048579,
+          0.01359429769217968,
+          0.5829811692237854
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36603_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.015138916205614805,
+        "probabilities": [
+          0.00015138916205614805,
+          0.9944919347763062,
+          2.5151190129690804e-05,
+          0.005331501830369234
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36603_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.04125499108340591,
+        "probabilities": [
+          0.0004125499108340591,
+          0.00016085751121863723,
+          0.9770646095275879,
+          0.022361956536769867
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36603_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.7891502007842064,
+        "probabilities": [
+          0.017891502007842064,
+          0.0015068028587847948,
+          0.0014849480940029025,
+          0.9791167378425598
+        ]
+      },
+      {
+        "path": "clean/w26_p36604_img.png",
+        "predicted": "clean",
+        "quality_score": 99.46708083152771,
+        "probabilities": [
+          0.9946708083152771,
+          1.2096288628526963e-05,
+          0.005229797679930925,
+          8.724374492885545e-05
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36604_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.83256048558178e-05,
+        "probabilities": [
+          1.83256048558178e-07,
+          0.9999991655349731,
+          1.9321134914207505e-07,
+          3.0457002253569954e-07
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36604_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.000469813812742359,
+        "probabilities": [
+          4.69813812742359e-06,
+          7.336187479722867e-08,
+          0.9999949932098389,
+          2.557286506998935e-07
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36604_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 14.794708788394928,
+        "probabilities": [
+          0.14794708788394928,
+          0.0022879724856466055,
+          0.03351839259266853,
+          0.816246509552002
+        ]
+      },
+      {
+        "path": "clean/w26_p36605_img.png",
+        "predicted": "clean",
+        "quality_score": 99.50442314147949,
+        "probabilities": [
+          0.9950442314147949,
+          0.00020173302618786693,
+          0.002441058401018381,
+          0.002312897238880396
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36605_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 8.751729296818667e-05,
+        "probabilities": [
+          8.751729296818667e-07,
+          0.999982476234436,
+          9.77554805103864e-07,
+          1.568735206092242e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36605_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 9.38411748307999e-07,
+        "probabilities": [
+          9.38411748307999e-09,
+          1.9316921673340204e-10,
+          1.0,
+          5.947443648679496e-10
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36605_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.6325082629919052,
+        "probabilities": [
+          0.016325082629919052,
+          0.0011749790282920003,
+          0.0024197350721806288,
+          0.9800801873207092
+        ]
+      },
+      {
+        "path": "clean/w26_p36606_img.png",
+        "predicted": "clean",
+        "quality_score": 52.072787284851074,
+        "probabilities": [
+          0.5207278728485107,
+          0.004322740249335766,
+          0.018167145550251007,
+          0.4567822515964508
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36606_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.009197748295264319,
+        "probabilities": [
+          9.197748295264319e-05,
+          0.9953307509422302,
+          1.8161981643061154e-05,
+          0.004559168126434088
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36606_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.13309380738064647,
+        "probabilities": [
+          0.0013309380738064647,
+          0.00044738021097145975,
+          0.962455153465271,
+          0.03576648607850075
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36606_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.6972929239273071,
+        "probabilities": [
+          0.01697292923927307,
+          0.0013121780939400196,
+          0.0015423506265506148,
+          0.9801725745201111
+        ]
+      },
+      {
+        "path": "clean/w26_p36607_img.png",
+        "predicted": "clean",
+        "quality_score": 99.79217648506165,
+        "probabilities": [
+          0.9979217648506165,
+          1.084488849301124e-05,
+          0.002004898153245449,
+          6.261411908781156e-05
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36607_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.6684337822425732e-05,
+        "probabilities": [
+          1.6684337822425732e-07,
+          0.999996542930603,
+          1.169991946881055e-06,
+          2.1988416847307235e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36607_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.6500770527727582e-06,
+        "probabilities": [
+          1.6500770527727582e-08,
+          9.054572558397922e-08,
+          0.9999983310699463,
+          1.5397581591969356e-06
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36607_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.4129065908491611,
+        "probabilities": [
+          0.014129065908491611,
+          0.0009154963190667331,
+          0.0031340967398136854,
+          0.9818213582038879
+        ]
+      },
+      {
+        "path": "clean/w26_p36608_img.png",
+        "predicted": "clean",
+        "quality_score": 99.60970282554626,
+        "probabilities": [
+          0.9960970282554626,
+          8.30370481708087e-05,
+          0.0026905403938144445,
+          0.0011294432915747166
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36608_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 8.881563644536072e-05,
+        "probabilities": [
+          8.881563644536072e-07,
+          0.999985933303833,
+          9.68351969277137e-07,
+          1.2233360394020565e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36608_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.1128260979376137e-06,
+        "probabilities": [
+          1.1128260979376137e-08,
+          9.721985438915226e-10,
+          1.0,
+          3.879907062298571e-09
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36608_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.5904106199741364,
+        "probabilities": [
+          0.015904106199741364,
+          0.0012093489058315754,
+          0.0021504508331418037,
+          0.9807360172271729
+        ]
+      },
+      {
+        "path": "clean/w26_p36609_img.png",
+        "predicted": "clean",
+        "quality_score": 54.59732413291931,
+        "probabilities": [
+          0.5459732413291931,
+          0.003983678296208382,
+          0.02783080004155636,
+          0.4222123324871063
+        ]
+      },
+      {
+        "path": "missing_magenta/w26_p36609_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.0428213514387608,
+        "probabilities": [
+          0.010428213514387608,
+          0.9434341788291931,
+          0.0008774291491135955,
+          0.0452602282166481
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w26_p36609_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.6714285351336002,
+        "probabilities": [
+          0.006714285351336002,
+          0.0005937868845649064,
+          0.9589643478393555,
+          0.03372754156589508
+        ]
+      },
+      {
+        "path": "untextured_clay/w26_p36609_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 7.95571357011795,
+        "probabilities": [
+          0.0795571357011795,
+          0.0027036054525524378,
+          0.010833177715539932,
+          0.9069060683250427
+        ]
+      },
+      {
+        "path": "clean/w27_p36700_img.png",
+        "predicted": "clean",
+        "quality_score": 97.66697883605957,
+        "probabilities": [
+          0.9766697883605957,
+          0.000360550096957013,
+          0.008204462938010693,
+          0.014765137806534767
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36700_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.17961058765649796,
+        "probabilities": [
+          0.0017961058765649796,
+          0.9728867411613464,
+          0.000596799363847822,
+          0.02472030557692051
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36700_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0006819278951297747,
+        "probabilities": [
+          6.819278951297747e-06,
+          5.4599946092137586e-11,
+          0.9999932050704956,
+          5.1268507661461626e-08
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36700_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.3517923653125763,
+        "probabilities": [
+          0.013517923653125763,
+          0.000903272011782974,
+          0.002907342743128538,
+          0.9826714396476746
+        ]
+      },
+      {
+        "path": "clean/w27_p36701_img.png",
+        "predicted": "clean",
+        "quality_score": 96.96553945541382,
+        "probabilities": [
+          0.9696553945541382,
+          0.0003863348683807999,
+          0.006688471883535385,
+          0.02326979488134384
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36701_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.007859158358769491,
+        "probabilities": [
+          7.859158358769491e-05,
+          0.9980586171150208,
+          8.721956692170352e-05,
+          0.00177547219209373
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36701_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.0839031006071309e-05,
+        "probabilities": [
+          1.0839031006071309e-07,
+          9.45251130701763e-08,
+          0.9999904632568359,
+          9.334718015452381e-06
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36701_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.5405267477035522,
+        "probabilities": [
+          0.015405267477035522,
+          0.0009862295119091868,
+          0.0025622034445405006,
+          0.9810463190078735
+        ]
+      },
+      {
+        "path": "clean/w27_p36702_img.png",
+        "predicted": "clean",
+        "quality_score": 97.64962792396545,
+        "probabilities": [
+          0.9764962792396545,
+          0.0008389404974877834,
+          0.007472440134733915,
+          0.015192276798188686
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36702_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00015950782881191117,
+        "probabilities": [
+          1.5950782881191117e-06,
+          0.9999878406524658,
+          1.337063622486312e-06,
+          9.264417712984141e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36702_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.00031680810934631154,
+        "probabilities": [
+          3.1680810934631154e-06,
+          1.5251557670126203e-06,
+          0.9999251365661621,
+          7.025361264823005e-05
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36702_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 2.0613139495253563,
+        "probabilities": [
+          0.020613139495253563,
+          0.0014745461521670222,
+          0.002041187370195985,
+          0.9758711457252502
+        ]
+      },
+      {
+        "path": "clean/w27_p36703_img.png",
+        "predicted": "clean",
+        "quality_score": 99.38533306121826,
+        "probabilities": [
+          0.9938533306121826,
+          7.456718594767153e-05,
+          0.005064182449132204,
+          0.001007960527203977
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36703_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00012292057363083586,
+        "probabilities": [
+          1.2292057363083586e-06,
+          0.9999856948852539,
+          3.1314571060647722e-06,
+          1.0051327990368009e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36703_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.926312620526005e-05,
+        "probabilities": [
+          1.926312620526005e-07,
+          3.763859979244444e-08,
+          0.9999982118606567,
+          1.501608608123206e-06
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36703_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.337685715407133,
+        "probabilities": [
+          0.013376857154071331,
+          0.0008924459107220173,
+          0.0031694481149315834,
+          0.9825612902641296
+        ]
+      },
+      {
+        "path": "clean/w27_p36704_img.png",
+        "predicted": "clean",
+        "quality_score": 97.29182124137878,
+        "probabilities": [
+          0.9729182124137878,
+          0.0005360504146665335,
+          0.011698885820806026,
+          0.01484677940607071
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36704_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00013462819197229692,
+        "probabilities": [
+          1.3462819197229692e-06,
+          0.9999959468841553,
+          1.0933342764474219e-06,
+          1.7250831660930999e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36704_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.008140524005284533,
+        "probabilities": [
+          8.140524005284533e-05,
+          8.716495358385146e-06,
+          0.9996510744094849,
+          0.0002588462666608393
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36704_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 10.159142315387726,
+        "probabilities": [
+          0.10159142315387726,
+          0.002521656919270754,
+          0.01626393385231495,
+          0.8796229958534241
+        ]
+      },
+      {
+        "path": "clean/w27_p36705_img.png",
+        "predicted": "clean",
+        "quality_score": 81.0661792755127,
+        "probabilities": [
+          0.810661792755127,
+          0.002253761747851968,
+          0.025933850556612015,
+          0.16115058958530426
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36705_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0011969623301411048,
+        "probabilities": [
+          1.1969623301411048e-05,
+          0.9997854828834534,
+          7.670983904972672e-06,
+          0.00019504055671859533
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36705_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 6.705575401610986e-05,
+        "probabilities": [
+          6.705575401610986e-07,
+          2.0975096504116664e-07,
+          0.9999954700469971,
+          3.7110207813384477e-06
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36705_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 2.210794761776924,
+        "probabilities": [
+          0.02210794761776924,
+          0.0014930925099179149,
+          0.003004128346219659,
+          0.9733948707580566
+        ]
+      },
+      {
+        "path": "clean/w27_p36706_img.png",
+        "predicted": "clean",
+        "quality_score": 99.45278763771057,
+        "probabilities": [
+          0.9945278763771057,
+          0.00010278035188093781,
+          0.00399445416405797,
+          0.0013748540077358484
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36706_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0011646849998214748,
+        "probabilities": [
+          1.1646849998214748e-05,
+          0.9998138546943665,
+          1.8434717276250012e-05,
+          0.00015607482055202127
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36706_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 6.108930392656475e-05,
+        "probabilities": [
+          6.108930392656475e-07,
+          2.1441786657305784e-07,
+          0.9999666213989258,
+          3.258071592426859e-05
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36706_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.4274346642196178,
+        "probabilities": [
+          0.014274346642196178,
+          0.000919595651794225,
+          0.0029970689211040735,
+          0.9818089604377747
+        ]
+      },
+      {
+        "path": "clean/w27_p36707_img.png",
+        "predicted": "clean",
+        "quality_score": 98.80066514015198,
+        "probabilities": [
+          0.9880066514015198,
+          0.0003533584240358323,
+          0.006259171292185783,
+          0.005380907095968723
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36707_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0001952848833752796,
+        "probabilities": [
+          1.952848833752796e-06,
+          0.9999808073043823,
+          6.624439265578985e-06,
+          1.0665504305507056e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36707_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 7.697735213696433e-05,
+        "probabilities": [
+          7.697735213696433e-07,
+          2.003254166993429e-07,
+          0.9999961853027344,
+          2.916823859777651e-06
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36707_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.5023554675281048,
+        "probabilities": [
+          0.015023554675281048,
+          0.0009484757320024073,
+          0.002857140265405178,
+          0.9811707735061646
+        ]
+      },
+      {
+        "path": "clean/w27_p36708_img.png",
+        "predicted": "clean",
+        "quality_score": 86.56708002090454,
+        "probabilities": [
+          0.8656708002090454,
+          0.0016482932260259986,
+          0.01558302529156208,
+          0.11709793657064438
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36708_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0005239704478299245,
+        "probabilities": [
+          5.239704478299245e-06,
+          0.9999055862426758,
+          3.6512531096377643e-06,
+          8.552244980819523e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36708_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.00011570083415790577,
+        "probabilities": [
+          1.1570083415790577e-06,
+          8.94108111992864e-08,
+          0.9999943971633911,
+          4.424337475938955e-06
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36708_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 2.218281663954258,
+        "probabilities": [
+          0.02218281663954258,
+          0.0014483901904895902,
+          0.0026046917773783207,
+          0.9737641215324402
+        ]
+      },
+      {
+        "path": "clean/w27_p36709_img.png",
+        "predicted": "clean",
+        "quality_score": 99.611496925354,
+        "probabilities": [
+          0.99611496925354,
+          0.00021760303934570402,
+          0.003430041251704097,
+          0.00023737380979582667
+        ]
+      },
+      {
+        "path": "missing_magenta/w27_p36709_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0003540235866239527,
+        "probabilities": [
+          3.5402358662395272e-06,
+          0.9999923706054688,
+          3.160477945129969e-06,
+          8.453559416921053e-07
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w27_p36709_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0008012991202122066,
+        "probabilities": [
+          8.012991202122066e-06,
+          4.08353980674292e-06,
+          0.9999629259109497,
+          2.5070839910767972e-05
+        ]
+      },
+      {
+        "path": "untextured_clay/w27_p36709_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 8.25757309794426,
+        "probabilities": [
+          0.0825757309794426,
+          0.015057691372931004,
+          0.017951369285583496,
+          0.8844151496887207
+        ]
+      },
+      {
+        "path": "clean/w28_p36800_img.png",
+        "predicted": "clean",
+        "quality_score": 99.26536083221436,
+        "probabilities": [
+          0.9926536083221436,
+          0.0013426777441054583,
+          0.0007245548767969012,
+          0.005279036704450846
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36800_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.9674665452384943e-05,
+        "probabilities": [
+          1.9674665452384943e-07,
+          0.9999982118606567,
+          2.620956820464926e-07,
+          1.3488345302903326e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36800_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 7.833910586896309e-06,
+        "probabilities": [
+          7.833910586896309e-08,
+          3.1264582589507484e-10,
+          0.9999998807907104,
+          6.38994412938132e-10
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36800_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.5406242571771145,
+        "probabilities": [
+          0.015406242571771145,
+          0.0012474266113713384,
+          0.0026791379787027836,
+          0.980667233467102
+        ]
+      },
+      {
+        "path": "clean/w28_p36801_img.png",
+        "predicted": "clean",
+        "quality_score": 75.60738921165466,
+        "probabilities": [
+          0.7560738921165466,
+          0.005413179751485586,
+          0.00895817019045353,
+          0.22955472767353058
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36801_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.546651054173708,
+        "probabilities": [
+          0.00546651054173708,
+          0.9779781103134155,
+          0.0006454476970247924,
+          0.01590995490550995
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36801_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0036911762435920537,
+        "probabilities": [
+          3.6911762435920537e-05,
+          1.551363675389439e-05,
+          0.9989757537841797,
+          0.0009718876099213958
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36801_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.7286328598856926,
+        "probabilities": [
+          0.017286328598856926,
+          0.001042376272380352,
+          0.0026910826563835144,
+          0.9789801836013794
+        ]
+      },
+      {
+        "path": "clean/w28_p36802_img.png",
+        "predicted": "clean",
+        "quality_score": 99.9959945678711,
+        "probabilities": [
+          0.9999599456787109,
+          7.93671642895788e-06,
+          2.8833550459239632e-05,
+          3.2158984595298534e-06
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36802_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.007150015881052241,
+        "probabilities": [
+          7.150015881052241e-05,
+          0.9988608360290527,
+          0.0001098455541068688,
+          0.0009578126482665539
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36802_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.00010497511766516254,
+        "probabilities": [
+          1.0497511766516254e-06,
+          1.0517486187522351e-11,
+          0.999998927116394,
+          9.460922496817847e-12
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36802_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.2404737994074821,
+        "probabilities": [
+          0.012404737994074821,
+          0.0009402444702573121,
+          0.00419092271476984,
+          0.9824641346931458
+        ]
+      },
+      {
+        "path": "clean/w28_p36803_img.png",
+        "predicted": "clean",
+        "quality_score": 99.48105812072754,
+        "probabilities": [
+          0.9948105812072754,
+          0.0008512474014423788,
+          0.0008669384405948222,
+          0.0034713242202997208
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36803_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0029972523407195695,
+        "probabilities": [
+          2.9972523407195695e-05,
+          0.9998076558113098,
+          1.624502328922972e-05,
+          0.00014624746108893305
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36803_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 6.454387024845687e-08,
+        "probabilities": [
+          6.454387024845687e-10,
+          1.1690015622178862e-09,
+          1.0,
+          2.247943609035019e-09
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36803_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.5440570190548897,
+        "probabilities": [
+          0.015440570190548897,
+          0.001243268372491002,
+          0.002815981861203909,
+          0.9805001020431519
+        ]
+      },
+      {
+        "path": "clean/w28_p36804_img.png",
+        "predicted": "clean",
+        "quality_score": 71.09816074371338,
+        "probabilities": [
+          0.7109816074371338,
+          0.004217575769871473,
+          0.006556999403983355,
+          0.2782437801361084
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36804_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.5654759705066681,
+        "probabilities": [
+          0.005654759705066681,
+          0.9871425628662109,
+          0.0005287621752358973,
+          0.006673972588032484
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36804_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.07947753183543682,
+        "probabilities": [
+          0.0007947753183543682,
+          0.00015373554197140038,
+          0.9900293946266174,
+          0.009022055193781853
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36804_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 5.8540429919958115,
+        "probabilities": [
+          0.058540429919958115,
+          0.0016070021083578467,
+          0.005825268570333719,
+          0.9340272545814514
+        ]
+      },
+      {
+        "path": "clean/w28_p36805_img.png",
+        "predicted": "clean",
+        "quality_score": 99.99721050262451,
+        "probabilities": [
+          0.9999721050262451,
+          5.266701009531971e-06,
+          2.0986213712603785e-05,
+          1.7241277419088874e-06
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36805_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 2.3789853287325968e-05,
+        "probabilities": [
+          2.3789853287325968e-07,
+          0.9999955892562866,
+          1.594734726495517e-06,
+          2.62965932051884e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36805_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.5607810155415791e-06,
+        "probabilities": [
+          1.560781015541579e-08,
+          9.966155678498012e-10,
+          1.0,
+          8.627264236338306e-09
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36805_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.5299221500754356,
+        "probabilities": [
+          0.015299221500754356,
+          0.0009929388761520386,
+          0.0043647559359669685,
+          0.979343056678772
+        ]
+      },
+      {
+        "path": "clean/w28_p36806_img.png",
+        "predicted": "clean",
+        "quality_score": 99.65879917144775,
+        "probabilities": [
+          0.9965879917144775,
+          0.0004586678696796298,
+          0.00044289222569204867,
+          0.0025103751104325056
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36806_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00035247453524789307,
+        "probabilities": [
+          3.5247453524789307e-06,
+          0.9999703168869019,
+          2.7121595849166624e-06,
+          2.3370190319838002e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36806_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.8312928062869105e-06,
+        "probabilities": [
+          1.8312928062869105e-08,
+          5.546536008260716e-10,
+          1.0,
+          8.092300163298205e-09
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36806_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.6286788508296013,
+        "probabilities": [
+          0.016286788508296013,
+          0.0012623515212908387,
+          0.002562411595135927,
+          0.979888379573822
+        ]
+      },
+      {
+        "path": "clean/w28_p36807_img.png",
+        "predicted": "clean",
+        "quality_score": 96.39176726341248,
+        "probabilities": [
+          0.9639176726341248,
+          0.002081024693325162,
+          0.0026944242417812347,
+          0.03130694106221199
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36807_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.02341220824746415,
+        "probabilities": [
+          0.0002341220824746415,
+          0.9993649125099182,
+          4.4157557567814365e-05,
+          0.00035677567939274013
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36807_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.005506360321305692,
+        "probabilities": [
+          5.506360321305692e-05,
+          2.1154013666091487e-05,
+          0.9995561242103577,
+          0.0003675920015666634
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36807_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.9378678873181343,
+        "probabilities": [
+          0.019378678873181343,
+          0.0014181535225361586,
+          0.003018951043486595,
+          0.9761842489242554
+        ]
+      },
+      {
+        "path": "clean/w28_p36808_img.png",
+        "predicted": "clean",
+        "quality_score": 99.99911785125732,
+        "probabilities": [
+          0.9999911785125732,
+          1.4957366829548846e-06,
+          6.966514320083661e-06,
+          3.884393606767844e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36808_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0014633547834819183,
+        "probabilities": [
+          1.4633547834819183e-05,
+          0.9996812343597412,
+          3.90184395655524e-05,
+          0.00026511569740250707
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36808_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.0130415256659475e-08,
+        "probabilities": [
+          1.0130415256659475e-10,
+          1.8448091665401734e-10,
+          1.0,
+          4.834043565438151e-08
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36808_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 1.3309294357895851,
+        "probabilities": [
+          0.013309294357895851,
+          0.0010088954586535692,
+          0.004419335629791021,
+          0.9812625050544739
+        ]
+      },
+      {
+        "path": "clean/w28_p36809_img.png",
+        "predicted": "clean",
+        "quality_score": 99.84561204910278,
+        "probabilities": [
+          0.9984561204910278,
+          0.00030194237479008734,
+          0.0004014178703073412,
+          0.0008403830579482019
+        ]
+      },
+      {
+        "path": "missing_magenta/w28_p36809_img.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.013071794819552451,
+        "probabilities": [
+          0.00013071794819552451,
+          0.9998255372047424,
+          9.210071766574401e-06,
+          3.4565036912681535e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/w28_p36809_img.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0032378022297052667,
+        "probabilities": [
+          3.2378022297052667e-05,
+          2.1412276964838384e-06,
+          0.9999344348907471,
+          3.101471156696789e-05
+        ]
+      },
+      {
+        "path": "untextured_clay/w28_p36809_img.png",
+        "predicted": "untextured_clay",
+        "quality_score": 28.71989905834198,
+        "probabilities": [
+          0.2871989905834198,
+          0.0047265104949474335,
+          0.019864115864038467,
+          0.6882104277610779
+        ]
+      }
+    ]
+  },
+  "malikane": {
+    "count": 64,
+    "all_acc": 0.953125,
+    "per_class": {
+      "clean": 1.0,
+      "missing_magenta": 1.0,
+      "checkerboard_uv": 1.0,
+      "untextured_clay": 0.8125
+    },
+    "binary_acc": 0.984375,
+    "confusion": [
+      [
+        16,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        16,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        16,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        13
+      ]
+    ],
+    "quality_clean": 96.08143977820873,
+    "quality_defect": 10.435203932530513,
+    "quality_gap": 85.64623584567822,
+    "frames": [
+      {
+        "path": "clean/s34_sato_garden_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.2284893989563,
+        "probabilities": [
+          0.992284893989563,
+          0.001632308354601264,
+          0.005526342894881964,
+          0.0005563893937505782
+        ]
+      },
+      {
+        "path": "clean/s34_sato_inner_court_giris.png",
+        "predicted": "clean",
+        "quality_score": 98.21515083312988,
+        "probabilities": [
+          0.9821515083312988,
+          0.006370072718709707,
+          0.0014336917083710432,
+          0.010044731199741364
+        ]
+      },
+      {
+        "path": "clean/s34_sato_potager_giris.png",
+        "predicted": "clean",
+        "quality_score": 97.45894074440002,
+        "probabilities": [
+          0.9745894074440002,
+          0.004032689146697521,
+          0.003841390134766698,
+          0.017536437138915062
+        ]
+      },
+      {
+        "path": "clean/s34_sato_wheat_field_giris.png",
+        "predicted": "clean",
+        "quality_score": 95.23255228996277,
+        "probabilities": [
+          0.9523255228996277,
+          0.01612628437578678,
+          0.0007444010116159916,
+          0.030803821980953217
+        ]
+      },
+      {
+        "path": "clean/s34_sato_stable_yard_giris.png",
+        "predicted": "clean",
+        "quality_score": 82.46089816093445,
+        "probabilities": [
+          0.8246089816093445,
+          0.03596634790301323,
+          0.003388570621609688,
+          0.13603609800338745
+        ]
+      },
+      {
+        "path": "clean/s34_sato_orchard_giris.png",
+        "predicted": "clean",
+        "quality_score": 95.41189670562744,
+        "probabilities": [
+          0.9541189670562744,
+          0.03759639337658882,
+          0.001478994032368064,
+          0.006805728189647198
+        ]
+      },
+      {
+        "path": "clean/s34_sato_glass_garden_giris.png",
+        "predicted": "clean",
+        "quality_score": 88.1729245185852,
+        "probabilities": [
+          0.881729245185852,
+          0.03209249675273895,
+          0.003088826546445489,
+          0.08308938890695572
+        ]
+      },
+      {
+        "path": "clean/s34_sato_graveyard_giris.png",
+        "predicted": "clean",
+        "quality_score": 88.66715431213379,
+        "probabilities": [
+          0.8866715431213379,
+          0.054982252418994904,
+          0.0011547976173460484,
+          0.05719146132469177
+        ]
+      },
+      {
+        "path": "clean/s34_sato_grand_hall_giris.png",
+        "predicted": "clean",
+        "quality_score": 98.78383874893188,
+        "probabilities": [
+          0.9878383874893188,
+          0.003401092253625393,
+          0.005912701599299908,
+          0.0028478328604251146
+        ]
+      },
+      {
+        "path": "clean/s34_sato_kitchen_giris.png",
+        "predicted": "clean",
+        "quality_score": 95.3680694103241,
+        "probabilities": [
+          0.953680694103241,
+          0.002837119158357382,
+          0.02050042524933815,
+          0.022981785237789154
+        ]
+      },
+      {
+        "path": "clean/s34_sato_wine_cellar_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.43252205848694,
+        "probabilities": [
+          0.9943252205848694,
+          0.0028596047777682543,
+          0.0008118510595522821,
+          0.002003350295126438
+        ]
+      },
+      {
+        "path": "clean/s34_sato_salon_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.50154423713684,
+        "probabilities": [
+          0.9950154423713684,
+          0.0019019489409402013,
+          0.0017200448783114552,
+          0.001362585579045117
+        ]
+      },
+      {
+        "path": "clean/s34_sato_banquet_hall_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.83161687850952,
+        "probabilities": [
+          0.9983161687850952,
+          0.0006832996150478721,
+          0.0008058272069320083,
+          0.00019467425590846688
+        ]
+      },
+      {
+        "path": "clean/s34_sato_portrait_gallery_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.722421169281,
+        "probabilities": [
+          0.9972242116928101,
+          0.0019803147297352552,
+          0.0006498307338915765,
+          0.00014580281276721507
+        ]
+      },
+      {
+        "path": "clean/s34_sato_music_room_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.91742968559265,
+        "probabilities": [
+          0.9991742968559265,
+          0.0002787205157801509,
+          0.00044738990254700184,
+          9.95844675344415e-05
+        ]
+      },
+      {
+        "path": "clean/s34_sato_knights_hall_giris.png",
+        "predicted": "clean",
+        "quality_score": 99.89758729934692,
+        "probabilities": [
+          0.9989758729934692,
+          0.0002923038264270872,
+          0.0006511558894999325,
+          8.060310938162729e-05
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_garden_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.635568906976914e-05,
+        "probabilities": [
+          1.6355689069769141e-07,
+          0.9999994039535522,
+          5.040251949139929e-07,
+          1.9562346409429665e-08
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_inner_court_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 2.6778090500556573e-05,
+        "probabilities": [
+          2.6778090500556573e-07,
+          0.9999990463256836,
+          6.984006972743373e-07,
+          9.603073891639724e-09
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_potager_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 6.478152840827534e-05,
+        "probabilities": [
+          6.478152840827534e-07,
+          0.9999983310699463,
+          9.557959401718108e-07,
+          1.2031863150241406e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_wheat_field_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00042661390580178704,
+        "probabilities": [
+          4.26613905801787e-06,
+          0.9999904632568359,
+          4.40134272139403e-06,
+          8.934708830565796e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_stable_yard_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0008705703294253908,
+        "probabilities": [
+          8.705703294253908e-06,
+          0.9999827146530151,
+          6.393931016646093e-06,
+          2.0992129066144116e-06
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_orchard_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00040613035707792733,
+        "probabilities": [
+          4.061303570779273e-06,
+          0.9999873638153076,
+          8.566744327254128e-06,
+          3.692189309845162e-08
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_glass_garden_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.0006088020654715365,
+        "probabilities": [
+          6.088020654715365e-06,
+          0.9999858140945435,
+          7.644504876225255e-06,
+          4.6176492674021574e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_graveyard_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 0.00048340643843403086,
+        "probabilities": [
+          4.834064384340309e-06,
+          0.9999879598617554,
+          6.944561391719617e-06,
+          2.5840344619609823e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_grand_hall_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 4.438651046712039e-05,
+        "probabilities": [
+          4.438651046712039e-07,
+          0.999997615814209,
+          8.868344707479991e-07,
+          1.0468276059327764e-06
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_kitchen_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.0120016469272741e-05,
+        "probabilities": [
+          1.0120016469272741e-07,
+          0.9999994039535522,
+          2.669968637292186e-07,
+          1.8927786982203543e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_wine_cellar_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.4908388834555808e-05,
+        "probabilities": [
+          1.4908388834555808e-07,
+          0.9999991655349731,
+          4.175264223249542e-07,
+          2.931128051386622e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_salon_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 6.068058411301536e-06,
+        "probabilities": [
+          6.068058411301536e-08,
+          0.9999994039535522,
+          1.9817619545392517e-07,
+          1.9363160674856772e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_banquet_hall_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 7.861088846539133e-06,
+        "probabilities": [
+          7.861088846539133e-08,
+          0.9999995231628418,
+          2.4432668510598887e-07,
+          1.2146337269314245e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_portrait_gallery_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 1.3573806256772514e-05,
+        "probabilities": [
+          1.3573806256772514e-07,
+          0.9999992847442627,
+          3.3560655765541014e-07,
+          2.756630408384808e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_music_room_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 7.288284820106128e-06,
+        "probabilities": [
+          7.288284820106128e-08,
+          0.9999994039535522,
+          2.174141542354846e-07,
+          1.8604310980663286e-07
+        ]
+      },
+      {
+        "path": "missing_magenta/s34_sato_knights_hall_giris.png",
+        "predicted": "missing_magenta",
+        "quality_score": 5.4295888674005255e-06,
+        "probabilities": [
+          5.4295888674005255e-08,
+          0.9999996423721313,
+          1.5806303110821318e-07,
+          1.8729303974396316e-07
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_garden_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 6.065052973736051e-10,
+        "probabilities": [
+          6.0650529737360515e-12,
+          3.4018681968617237e-12,
+          1.0,
+          4.4341738037399195e-16
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_inner_court_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.6245967245087645e-10,
+        "probabilities": [
+          1.6245967245087645e-12,
+          1.9775308913181147e-14,
+          1.0,
+          1.8418966409037514e-19
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_potager_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0013868073438061401,
+        "probabilities": [
+          1.3868073438061401e-05,
+          2.845181370503269e-06,
+          0.9999823570251465,
+          9.938007679011207e-07
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_wheat_field_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0006985442723816959,
+        "probabilities": [
+          6.985442723816959e-06,
+          1.1355828064552043e-05,
+          0.9999788999557495,
+          2.7825494726130273e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_stable_yard_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0014169866517477203,
+        "probabilities": [
+          1.4169866517477203e-05,
+          0.00017696604481898248,
+          0.9997573494911194,
+          5.143860471434891e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_orchard_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0018421938875690103,
+        "probabilities": [
+          1.8421938875690103e-05,
+          1.3057966498308815e-05,
+          0.9999673366546631,
+          1.2418863661878277e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_glass_garden_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.006358524115057662,
+        "probabilities": [
+          6.358524115057662e-05,
+          0.00016826405772008002,
+          0.9997174143791199,
+          5.0811173423426226e-05
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_graveyard_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 0.0025224522687494755,
+        "probabilities": [
+          2.5224522687494755e-05,
+          4.929052374791354e-05,
+          0.9999182224273682,
+          7.273909886862384e-06
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_grand_hall_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 2.752465443067731e-09,
+        "probabilities": [
+          2.752465443067731e-11,
+          2.914722533697931e-15,
+          1.0,
+          7.997660375954304e-19
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_kitchen_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.4517752234752268e-10,
+        "probabilities": [
+          1.4517752234752268e-12,
+          8.559724482763275e-15,
+          1.0,
+          2.2941934422280064e-19
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_wine_cellar_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 3.1345698606188854e-10,
+        "probabilities": [
+          3.1345698606188854e-12,
+          3.8925727739854907e-14,
+          1.0,
+          3.028273274175754e-18
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_salon_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 2.2925688040673076e-11,
+        "probabilities": [
+          2.2925688040673076e-13,
+          4.464199904110223e-15,
+          1.0,
+          2.1499315924351098e-19
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_banquet_hall_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 3.3300309124767447e-10,
+        "probabilities": [
+          3.3300309124767447e-12,
+          6.453684971412937e-14,
+          1.0,
+          8.185076238304092e-18
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_portrait_gallery_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 8.290324156334794e-10,
+        "probabilities": [
+          8.290324156334794e-12,
+          3.2528455840355464e-13,
+          1.0,
+          5.276808466241153e-17
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_music_room_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.3987807223267423e-11,
+        "probabilities": [
+          1.3987807223267423e-13,
+          2.802528107043005e-14,
+          1.0,
+          1.5268469909827902e-18
+        ]
+      },
+      {
+        "path": "checkerboard_uv/s34_sato_knights_hall_giris.png",
+        "predicted": "checkerboard_uv",
+        "quality_score": 1.3906398255159047e-08,
+        "probabilities": [
+          1.3906398255159047e-10,
+          3.393785090195084e-13,
+          1.0,
+          2.7999269641531936e-17
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_garden_giris.png",
+        "predicted": "clean",
+        "quality_score": 58.31989049911499,
+        "probabilities": [
+          0.5831989049911499,
+          0.040680427104234695,
+          0.007393161300569773,
+          0.368727445602417
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_inner_court_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 15.900930762290955,
+        "probabilities": [
+          0.15900930762290955,
+          0.033415816724300385,
+          0.004003247246146202,
+          0.8035716414451599
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_potager_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 44.82610523700714,
+        "probabilities": [
+          0.4482610523700714,
+          0.02630373276770115,
+          0.020626677200198174,
+          0.5048084855079651
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_wheat_field_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 41.50705933570862,
+        "probabilities": [
+          0.4150705933570862,
+          0.05095985159277916,
+          0.025832965970039368,
+          0.5081365704536438
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_stable_yard_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 23.092161118984222,
+        "probabilities": [
+          0.23092161118984222,
+          0.05955434590578079,
+          0.008097694255411625,
+          0.7014263272285461
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_orchard_giris.png",
+        "predicted": "clean",
+        "quality_score": 46.388351917266846,
+        "probabilities": [
+          0.46388351917266846,
+          0.12652896344661713,
+          0.027929231524467468,
+          0.3816583454608917
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_glass_garden_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 35.439252853393555,
+        "probabilities": [
+          0.35439252853393555,
+          0.06468979269266129,
+          0.009586172178387642,
+          0.5713315010070801
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_graveyard_giris.png",
+        "predicted": "clean",
+        "quality_score": 45.40392756462097,
+        "probabilities": [
+          0.4540392756462097,
+          0.12247073650360107,
+          0.014317676424980164,
+          0.4091723561286926
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_grand_hall_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 15.088766813278198,
+        "probabilities": [
+          0.15088766813278198,
+          0.006574955303221941,
+          0.02163294143974781,
+          0.8209044337272644
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_kitchen_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 31.995666027069092,
+        "probabilities": [
+          0.3199566602706909,
+          0.012873541563749313,
+          0.014973561279475689,
+          0.6521962285041809
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_wine_cellar_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 24.308916926383972,
+        "probabilities": [
+          0.24308916926383972,
+          0.008867909200489521,
+          0.008770561777055264,
+          0.7392723560333252
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_salon_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 11.915814131498337,
+        "probabilities": [
+          0.11915814131498337,
+          0.01008312962949276,
+          0.005281869787722826,
+          0.8654769062995911
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_banquet_hall_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 22.063404321670532,
+        "probabilities": [
+          0.22063404321670532,
+          0.013127274811267853,
+          0.011035514064133167,
+          0.7552031874656677
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_portrait_gallery_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 29.6543687582016,
+        "probabilities": [
+          0.296543687582016,
+          0.010609819553792477,
+          0.01028445828706026,
+          0.682561993598938
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_music_room_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 36.514779925346375,
+        "probabilities": [
+          0.36514779925346375,
+          0.011996584013104439,
+          0.013246916234493256,
+          0.6096086502075195
+        ]
+      },
+      {
+        "path": "untextured_clay/s34_sato_knights_hall_giris.png",
+        "predicted": "untextured_clay",
+        "quality_score": 18.45315396785736,
+        "probabilities": [
+          0.1845315396785736,
+          0.020232966169714928,
+          0.006170338485389948,
+          0.7890651226043701
+        ]
+      }
+    ]
+  },
+  "head_bytes": 1696,
+  "criteria": {
+    "synthetic": true,
+    "malikane": true,
+    "clean": true,
+    "quality": true,
+    "compact": true
+  },
+  "passed": 5,
+  "accept_tex": true
+}

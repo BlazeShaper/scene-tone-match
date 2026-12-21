@@ -1,0 +1,2916 @@
+{
+  "lock_sha256": "e6a2286c05d2bed5c7c13f08e93484846e22533e37d25584a49cd370ef5ee577",
+  "passed": 5,
+  "accept_comp": true,
+  "criteria": {
+    "malikane": true,
+    "error_types": true,
+    "synthetic": true,
+    "ranking": true,
+    "integrity": true
+  },
+  "malikane": {
+    "good_ok": {
+      "ok": 20,
+      "n": 20,
+      "pct": 100.0
+    },
+    "bad_warning": {
+      "ok": 57,
+      "n": 60,
+      "pct": 95.0
+    },
+    "hits": {
+      "blocked": {
+        "ok": 18,
+        "n": 20,
+        "pct": 90.0
+      },
+      "sky": {
+        "ok": 19,
+        "n": 20,
+        "pct": 95.0
+      },
+      "floor": {
+        "ok": 18,
+        "n": 20,
+        "pct": 90.0
+      }
+    },
+    "mean_good": 100.0,
+    "mean_bad": 43.916666666666664,
+    "gap": 56.083333333333336,
+    "paired": {
+      "ok": 57,
+      "n": 60,
+      "pct": 95.0
+    },
+    "cases": {
+      "s30_sato_garden_giris": {
+        "good": {
+          "near_share": 0.3597222222222222,
+          "mid_share": 0.4270833333333333,
+          "far_share": 0.21319444444444444,
+          "ground_share": 0.39375,
+          "prop_share": 0.017361111111111112,
+          "structure_share": 0.5888888888888889,
+          "depth_entropy": 0.9654392664488716,
+          "edge_density": 0.01698147878050804,
+          "top_edge_share": 0.604297947181135,
+          "left_edge_share": 0.6149531593378912,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.6319444444444444,
+          "mid_share": 0.25763888888888886,
+          "far_share": 0.11041666666666666,
+          "ground_share": 0.008333333333333333,
+          "prop_share": 0.005555555555555556,
+          "structure_share": 0.9861111111111112,
+          "depth_entropy": 0.803508852003803,
+          "edge_density": 0.012559378519654274,
+          "top_edge_share": 0.2609863754840427,
+          "left_edge_share": 0.83806889014376,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.5611111111111111,
+          "mid_share": 0.36736111111111114,
+          "far_share": 0.07152777777777777,
+          "ground_share": 0.7576388888888889,
+          "prop_share": 0.13819444444444445,
+          "structure_share": 0.10416666666666667,
+          "depth_entropy": 0.8017169508963738,
+          "edge_density": 0.005029959138482809,
+          "top_edge_share": 0.6519738249105638,
+          "left_edge_share": 0.4718309230109671,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.034722222222222224,
+          "prop_share": 0.0,
+          "structure_share": 0.9652777777777778,
+          "depth_entropy": 0.0,
+          "edge_density": 5.4483392887050286e-05,
+          "top_edge_share": 0.47712535252510135,
+          "left_edge_share": 0.30419190902064325,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_inner_court_giris": {
+        "good": {
+          "near_share": 0.21805555555555556,
+          "mid_share": 0.5034722222222222,
+          "far_share": 0.27847222222222223,
+          "ground_share": 0.3236111111111111,
+          "prop_share": 0.034722222222222224,
+          "structure_share": 0.6416666666666667,
+          "depth_entropy": 0.9408278825923657,
+          "edge_density": 0.009455581195652485,
+          "top_edge_share": 0.5260802221061632,
+          "left_edge_share": 0.5881766037834661,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.6069444444444444,
+          "mid_share": 0.2826388888888889,
+          "far_share": 0.11041666666666666,
+          "ground_share": 0.15833333333333333,
+          "prop_share": 0.03125,
+          "structure_share": 0.8104166666666667,
+          "depth_entropy": 0.8224003209989194,
+          "edge_density": 0.006945258937776089,
+          "top_edge_share": 0.2723913857266526,
+          "left_edge_share": 0.55888432765499,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "floor": {
+          "near_share": 0.18958333333333333,
+          "mid_share": 0.5111111111111111,
+          "far_share": 0.29930555555555555,
+          "ground_share": 0.7791666666666667,
+          "prop_share": 0.029861111111111113,
+          "structure_share": 0.1909722222222222,
+          "depth_entropy": 0.9278561047074821,
+          "edge_density": 0.006018465850502253,
+          "top_edge_share": 0.529573201348225,
+          "left_edge_share": 0.6033590148033118,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "blocked": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.05763888888888889,
+          "prop_share": 0.0,
+          "structure_share": 0.9423611111111111,
+          "depth_entropy": 0.0,
+          "edge_density": 2.9612045182147995e-05,
+          "top_edge_share": 0.3168916641269598,
+          "left_edge_share": 0.21987278654529993,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_potager_giris": {
+        "good": {
+          "near_share": 0.4701388888888889,
+          "mid_share": 0.24166666666666667,
+          "far_share": 0.2881944444444444,
+          "ground_share": 0.3597222222222222,
+          "prop_share": 0.08125,
+          "structure_share": 0.5590277777777778,
+          "depth_entropy": 0.9617487698241762,
+          "edge_density": 0.009905700571835041,
+          "top_edge_share": 0.3118000143765652,
+          "left_edge_share": 0.4855251154439324,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8777777777777778,
+          "mid_share": 0.0020833333333333333,
+          "far_share": 0.12013888888888889,
+          "ground_share": 0.0020833333333333333,
+          "prop_share": 0.001388888888888889,
+          "structure_share": 0.9965277777777778,
+          "depth_entropy": 0.34760024193289973,
+          "edge_density": 0.0025350917130708694,
+          "top_edge_share": 0.14882241675100763,
+          "left_edge_share": 0.47685135916446325,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.1909722222222222,
+          "mid_share": 0.7875,
+          "far_share": 0.021527777777777778,
+          "ground_share": 0.9847222222222223,
+          "prop_share": 0.0,
+          "structure_share": 0.015277777777777777,
+          "depth_entropy": 0.5342545960779568,
+          "edge_density": 0.015711653977632523,
+          "top_edge_share": 0.4776574921779947,
+          "left_edge_share": 0.5027886792329186,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.7951388888888888,
+          "mid_share": 0.0,
+          "far_share": 0.2048611111111111,
+          "ground_share": 0.004166666666666667,
+          "prop_share": 0.027777777777777776,
+          "structure_share": 0.9680555555555556,
+          "depth_entropy": 0.4615531407879782,
+          "edge_density": 0.0007791006937623024,
+          "top_edge_share": 0.533670682672057,
+          "left_edge_share": 0.013839280613682753,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 45.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_wheat_field_giris": {
+        "good": {
+          "near_share": 0.5506944444444445,
+          "mid_share": 0.14930555555555555,
+          "far_share": 0.3,
+          "ground_share": 0.375,
+          "prop_share": 0.0798611111111111,
+          "structure_share": 0.5451388888888888,
+          "depth_entropy": 0.8862688606481073,
+          "edge_density": 0.007895837537944317,
+          "top_edge_share": 0.18125115346680984,
+          "left_edge_share": 0.5419200715789976,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.9993055555555556,
+          "mid_share": 0.0,
+          "far_share": 0.0006944444444444445,
+          "ground_share": 0.06597222222222222,
+          "prop_share": 0.002777777777777778,
+          "structure_share": 0.93125,
+          "depth_entropy": 0.005228850963006018,
+          "edge_density": 0.0007431188714690506,
+          "top_edge_share": 0.46617147320448016,
+          "left_edge_share": 0.5227910881027086,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.33541666666666664,
+          "mid_share": 0.6631944444444444,
+          "far_share": 0.001388888888888889,
+          "ground_share": 0.94375,
+          "prop_share": 0.016666666666666666,
+          "structure_share": 0.03958333333333333,
+          "depth_entropy": 0.5897496947145822,
+          "edge_density": 0.015810035169124603,
+          "top_edge_share": 0.3222430059476546,
+          "left_edge_share": 0.48540900949616284,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.022222222222222223,
+          "mid_share": 0.19166666666666668,
+          "far_share": 0.7861111111111111,
+          "ground_share": 0.0,
+          "prop_share": 0.0,
+          "structure_share": 1.0,
+          "depth_entropy": 0.5374130728645795,
+          "edge_density": 0.003293268382549286,
+          "top_edge_share": 0.49397213825844405,
+          "left_edge_share": 0.5993256578809932,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_stable_yard_giris": {
+        "good": {
+          "near_share": 0.5625,
+          "mid_share": 0.3298611111111111,
+          "far_share": 0.1076388888888889,
+          "ground_share": 0.32708333333333334,
+          "prop_share": 0.06944444444444445,
+          "structure_share": 0.6034722222222222,
+          "depth_entropy": 0.8459855152525917,
+          "edge_density": 0.007395157590508461,
+          "top_edge_share": 0.0865225587631082,
+          "left_edge_share": 0.5282957324319534,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.03125,
+          "prop_share": 0.0006944444444444445,
+          "structure_share": 0.9680555555555556,
+          "depth_entropy": 0.0,
+          "edge_density": 0.000543300760909915,
+          "top_edge_share": 0.3632181863403014,
+          "left_edge_share": 0.5522772581000158,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.40694444444444444,
+          "mid_share": 0.5930555555555556,
+          "far_share": 0.0,
+          "ground_share": 0.9569444444444445,
+          "prop_share": 0.005555555555555556,
+          "structure_share": 0.0375,
+          "depth_entropy": 0.6150733287891772,
+          "edge_density": 0.016989506781101227,
+          "top_edge_share": 0.4456180178481855,
+          "left_edge_share": 0.5451779440377496,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8458333333333333,
+          "mid_share": 0.005555555555555556,
+          "far_share": 0.1486111111111111,
+          "ground_share": 0.05625,
+          "prop_share": 0.07291666666666667,
+          "structure_share": 0.8708333333333333,
+          "depth_entropy": 0.4130535204504627,
+          "edge_density": 0.0018556748982518911,
+          "top_edge_share": 0.3498223767359716,
+          "left_edge_share": 0.26433939804276885,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_orchard_giris": {
+        "good": {
+          "near_share": 0.4666666666666667,
+          "mid_share": 0.3333333333333333,
+          "far_share": 0.2,
+          "ground_share": 0.30694444444444446,
+          "prop_share": 0.15625,
+          "structure_share": 0.5368055555555555,
+          "depth_entropy": 0.9500685975366209,
+          "edge_density": 0.008404388092458248,
+          "top_edge_share": 0.21793539985954888,
+          "left_edge_share": 0.5621402894013334,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.9909722222222223,
+          "mid_share": 0.003472222222222222,
+          "far_share": 0.005555555555555556,
+          "ground_share": 0.024305555555555556,
+          "prop_share": 0.07916666666666666,
+          "structure_share": 0.8965277777777778,
+          "depth_entropy": 0.05233850222272545,
+          "edge_density": 0.0015862910076975822,
+          "top_edge_share": 0.08821838101401634,
+          "left_edge_share": 0.26500637603149346,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.16527777777777777,
+          "mid_share": 0.7625,
+          "far_share": 0.07222222222222222,
+          "ground_share": 0.9520833333333333,
+          "prop_share": 0.0,
+          "structure_share": 0.04791666666666667,
+          "depth_entropy": 0.6317748717665872,
+          "edge_density": 0.015543019399046898,
+          "top_edge_share": 0.431299539706876,
+          "left_edge_share": 0.5319575494073999,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8625,
+          "mid_share": 0.0,
+          "far_share": 0.1375,
+          "ground_share": 0.06944444444444445,
+          "prop_share": 0.03194444444444444,
+          "structure_share": 0.8986111111111111,
+          "depth_entropy": 0.36445903489245407,
+          "edge_density": 0.0012035755207762122,
+          "top_edge_share": 0.6273379687336325,
+          "left_edge_share": 0.09192729031970966,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_glass_garden_giris": {
+        "good": {
+          "near_share": 0.5736111111111111,
+          "mid_share": 0.21875,
+          "far_share": 0.2076388888888889,
+          "ground_share": 0.2916666666666667,
+          "prop_share": 0.09791666666666667,
+          "structure_share": 0.6104166666666667,
+          "depth_entropy": 0.8899190162319358,
+          "edge_density": 0.009248214773833752,
+          "top_edge_share": 0.23654831626816175,
+          "left_edge_share": 0.5433266896654932,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8972222222222223,
+          "mid_share": 0.0020833333333333333,
+          "far_share": 0.10069444444444445,
+          "ground_share": 0.014583333333333334,
+          "prop_share": 0.003472222222222222,
+          "structure_share": 0.9819444444444444,
+          "depth_entropy": 0.3106901471438646,
+          "edge_density": 0.0020210270304232836,
+          "top_edge_share": 0.17518265798627713,
+          "left_edge_share": 0.5596805273051777,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.24097222222222223,
+          "mid_share": 0.7527777777777778,
+          "far_share": 0.00625,
+          "ground_share": 0.9347222222222222,
+          "prop_share": 0.0,
+          "structure_share": 0.06527777777777778,
+          "depth_entropy": 0.5356018760842105,
+          "edge_density": 0.015943847596645355,
+          "top_edge_share": 0.49997155485063477,
+          "left_edge_share": 0.5393269335464409,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9027777777777778,
+          "mid_share": 0.0006944444444444445,
+          "far_share": 0.09652777777777778,
+          "ground_share": 0.08402777777777778,
+          "prop_share": 0.013194444444444444,
+          "structure_share": 0.9027777777777778,
+          "depth_entropy": 0.2940618858885678,
+          "edge_density": 0.0004484058008529246,
+          "top_edge_share": 0.5276183522777566,
+          "left_edge_share": 0.42486042211297026,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_graveyard_giris": {
+        "good": {
+          "near_share": 0.5597222222222222,
+          "mid_share": 0.2590277777777778,
+          "far_share": 0.18125,
+          "ground_share": 0.3416666666666667,
+          "prop_share": 0.10902777777777778,
+          "structure_share": 0.5493055555555556,
+          "depth_entropy": 0.8959191484248513,
+          "edge_density": 0.007391316816210747,
+          "top_edge_share": 0.20459721885750012,
+          "left_edge_share": 0.43469519742184765,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.99375,
+          "mid_share": 0.0,
+          "far_share": 0.00625,
+          "ground_share": 0.05138888888888889,
+          "prop_share": 0.004166666666666667,
+          "structure_share": 0.9444444444444444,
+          "depth_entropy": 0.03454381920621004,
+          "edge_density": 0.0011594878742471337,
+          "top_edge_share": 0.2571472405214506,
+          "left_edge_share": 0.2627433674782223,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.5666666666666667,
+          "mid_share": 0.4,
+          "far_share": 0.03333333333333333,
+          "ground_share": 0.6958333333333333,
+          "prop_share": 0.22569444444444445,
+          "structure_share": 0.07847222222222222,
+          "depth_entropy": 0.7297817149734313,
+          "edge_density": 0.007008670829236507,
+          "top_edge_share": 0.6138202170595727,
+          "left_edge_share": 0.4723702217195865,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.03958333333333333,
+          "mid_share": 0.06944444444444445,
+          "far_share": 0.8909722222222223,
+          "ground_share": 0.0,
+          "prop_share": 0.0,
+          "structure_share": 1.0,
+          "depth_entropy": 0.37857590814743614,
+          "edge_density": 0.002474576234817505,
+          "top_edge_share": 0.5005494789677841,
+          "left_edge_share": 0.4476470549916884,
+          "flags": [
+            "sky_heavy",
+            "flat_depth"
+          ],
+          "score": 45.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_mill_pond_giris": {
+        "good": {
+          "near_share": 0.2625,
+          "mid_share": 0.3451388888888889,
+          "far_share": 0.3923611111111111,
+          "ground_share": 0.3729166666666667,
+          "prop_share": 0.05763888888888889,
+          "structure_share": 0.5694444444444444,
+          "depth_entropy": 0.9879179665575907,
+          "edge_density": 0.00849873386323452,
+          "top_edge_share": 0.20616479115143402,
+          "left_edge_share": 0.42958730095945225,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.86875,
+          "mid_share": 0.001388888888888889,
+          "far_share": 0.12986111111111112,
+          "ground_share": 0.029861111111111113,
+          "prop_share": 0.03194444444444444,
+          "structure_share": 0.9381944444444444,
+          "depth_entropy": 0.36086891976919944,
+          "edge_density": 0.0014121903805062175,
+          "top_edge_share": 0.18955440418162567,
+          "left_edge_share": 0.38114537295717393,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.46805555555555556,
+          "mid_share": 0.5013888888888889,
+          "far_share": 0.030555555555555555,
+          "ground_share": 0.5840277777777778,
+          "prop_share": 0.3423611111111111,
+          "structure_share": 0.07361111111111111,
+          "depth_entropy": 0.735530245984508,
+          "edge_density": 0.008321737870573997,
+          "top_edge_share": 0.6693807433242007,
+          "left_edge_share": 0.4870351821132561,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8270833333333333,
+          "mid_share": 0.0,
+          "far_share": 0.17291666666666666,
+          "ground_share": 0.008333333333333333,
+          "prop_share": 0.018055555555555554,
+          "structure_share": 0.9736111111111111,
+          "depth_entropy": 0.4191478237911121,
+          "edge_density": 0.001847402541898191,
+          "top_edge_share": 0.5086815180942198,
+          "left_edge_share": 0.13644749154382216,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_raven_wood_giris": {
+        "good": {
+          "near_share": 0.11319444444444444,
+          "mid_share": 0.5576388888888889,
+          "far_share": 0.32916666666666666,
+          "ground_share": 0.38263888888888886,
+          "prop_share": 0.03888888888888889,
+          "structure_share": 0.5784722222222223,
+          "depth_entropy": 0.8538621042401903,
+          "edge_density": 0.008471902459859848,
+          "top_edge_share": 0.39238915922621354,
+          "left_edge_share": 0.5952206369036488,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.5340277777777778,
+          "mid_share": 0.20347222222222222,
+          "far_share": 0.2625,
+          "ground_share": 0.01597222222222222,
+          "prop_share": 0.013194444444444444,
+          "structure_share": 0.9708333333333333,
+          "depth_entropy": 0.9194036601444453,
+          "edge_density": 0.005532052833586931,
+          "top_edge_share": 0.4224310149966631,
+          "left_edge_share": 0.4262293945243007,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.41180555555555554,
+          "mid_share": 0.5319444444444444,
+          "far_share": 0.05625,
+          "ground_share": 0.7118055555555556,
+          "prop_share": 0.2326388888888889,
+          "structure_share": 0.05555555555555555,
+          "depth_entropy": 0.7855475038600703,
+          "edge_density": 0.008033541962504387,
+          "top_edge_share": 0.5830357278514896,
+          "left_edge_share": 0.4378895321932063,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9805555555555555,
+          "mid_share": 0.0,
+          "far_share": 0.019444444444444445,
+          "ground_share": 0.019444444444444445,
+          "prop_share": 0.002777777777777778,
+          "structure_share": 0.9777777777777777,
+          "depth_entropy": 0.08726376533075696,
+          "edge_density": 7.719080167589709e-05,
+          "top_edge_share": 0.7098585283310785,
+          "left_edge_share": 0.2060207648835618,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_grand_hall_giris": {
+        "good": {
+          "near_share": 0.29444444444444445,
+          "mid_share": 0.5729166666666666,
+          "far_share": 0.1326388888888889,
+          "ground_share": 0.25972222222222224,
+          "prop_share": 0.11597222222222223,
+          "structure_share": 0.6243055555555556,
+          "depth_entropy": 0.8620668268067194,
+          "edge_density": 0.017123155295848846,
+          "top_edge_share": 0.49392127329536056,
+          "left_edge_share": 0.6177146470841037,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.3972222222222222,
+          "mid_share": 0.5451388888888888,
+          "far_share": 0.05763888888888889,
+          "ground_share": 0.019444444444444445,
+          "prop_share": 0.011111111111111112,
+          "structure_share": 0.9694444444444444,
+          "depth_entropy": 0.7845887249761533,
+          "edge_density": 0.00978707056492567,
+          "top_edge_share": 0.2621784643406026,
+          "left_edge_share": 0.6490905215254476,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.7166666666666667,
+          "mid_share": 0.28125,
+          "far_share": 0.0020833333333333333,
+          "ground_share": 0.8875,
+          "prop_share": 0.027083333333333334,
+          "structure_share": 0.08541666666666667,
+          "depth_entropy": 0.5537753318046601,
+          "edge_density": 0.007303051650524139,
+          "top_edge_share": 0.7182268663005574,
+          "left_edge_share": 0.5904006718476789,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.011805555555555555,
+          "prop_share": 0.0,
+          "structure_share": 0.9881944444444445,
+          "depth_entropy": 0.0,
+          "edge_density": 2.9592567443614826e-05,
+          "top_edge_share": 0.45942525902208703,
+          "left_edge_share": 0.34790930166451,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_kitchen_giris": {
+        "good": {
+          "near_share": 0.3326388888888889,
+          "mid_share": 0.44722222222222224,
+          "far_share": 0.22013888888888888,
+          "ground_share": 0.33402777777777776,
+          "prop_share": 0.07569444444444444,
+          "structure_share": 0.5902777777777778,
+          "depth_entropy": 0.9641198624336059,
+          "edge_density": 0.01262045931071043,
+          "top_edge_share": 0.42618510582502817,
+          "left_edge_share": 0.43733108539203797,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.55625,
+          "mid_share": 0.35555555555555557,
+          "far_share": 0.08819444444444445,
+          "ground_share": 0.07430555555555556,
+          "prop_share": 0.0,
+          "structure_share": 0.9256944444444445,
+          "depth_entropy": 0.8265762939873793,
+          "edge_density": 0.007521688472479582,
+          "top_edge_share": 0.48894724355780256,
+          "left_edge_share": 0.3568695624725152,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.8638888888888889,
+          "mid_share": 0.12986111111111112,
+          "far_share": 0.00625,
+          "ground_share": 0.9972222222222222,
+          "prop_share": 0.002777777777777778,
+          "structure_share": 0.0,
+          "depth_entropy": 0.3852137367692113,
+          "edge_density": 0.013240909203886986,
+          "top_edge_share": 0.5543280460480483,
+          "left_edge_share": 0.4287503748486979,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8104166666666667,
+          "mid_share": 0.0,
+          "far_share": 0.18958333333333333,
+          "ground_share": 0.0006944444444444445,
+          "prop_share": 0.0006944444444444445,
+          "structure_share": 0.9986111111111111,
+          "depth_entropy": 0.44202876156555804,
+          "edge_density": 0.0014011440798640251,
+          "top_edge_share": 0.4806714571545029,
+          "left_edge_share": 0.5059348004536016,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_wine_cellar_giris": {
+        "good": {
+          "near_share": 0.19444444444444445,
+          "mid_share": 0.6416666666666667,
+          "far_share": 0.1638888888888889,
+          "ground_share": 0.2986111111111111,
+          "prop_share": 0.1284722222222222,
+          "structure_share": 0.5729166666666666,
+          "depth_entropy": 0.8187844170875188,
+          "edge_density": 0.009125202894210815,
+          "top_edge_share": 0.5411341343645585,
+          "left_edge_share": 0.5012457584053377,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.09027777777777778,
+          "mid_share": 0.8951388888888889,
+          "far_share": 0.014583333333333334,
+          "ground_share": 0.06875,
+          "prop_share": 0.0020833333333333333,
+          "structure_share": 0.9291666666666667,
+          "depth_entropy": 0.3439999307498856,
+          "edge_density": 0.01050921157002449,
+          "top_edge_share": 0.5363859655057578,
+          "left_edge_share": 0.4837994074446097,
+          "flags": [
+            "blocked_camera",
+            "sky_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.14305555555555555,
+          "mid_share": 0.8270833333333333,
+          "far_share": 0.029861111111111113,
+          "ground_share": 0.9381944444444444,
+          "prop_share": 0.04097222222222222,
+          "structure_share": 0.020833333333333332,
+          "depth_entropy": 0.4915697913445904,
+          "edge_density": 0.014904857613146305,
+          "top_edge_share": 0.3670561716922443,
+          "left_edge_share": 0.48938528942892245,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9708333333333333,
+          "mid_share": 0.002777777777777778,
+          "far_share": 0.02638888888888889,
+          "ground_share": 0.1326388888888889,
+          "prop_share": 0.0,
+          "structure_share": 0.8673611111111111,
+          "depth_entropy": 0.1283492541602934,
+          "edge_density": 0.0008916896185837686,
+          "top_edge_share": 0.3076282534103048,
+          "left_edge_share": 0.48094319585698914,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_salon_giris": {
+        "good": {
+          "near_share": 0.39791666666666664,
+          "mid_share": 0.5145833333333333,
+          "far_share": 0.0875,
+          "ground_share": 0.425,
+          "prop_share": 0.015277777777777777,
+          "structure_share": 0.5597222222222222,
+          "depth_entropy": 0.838997954063995,
+          "edge_density": 0.01127137802541256,
+          "top_edge_share": 0.4022864626803495,
+          "left_edge_share": 0.4680213434463344,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.7777777777777778,
+          "mid_share": 0.2222222222222222,
+          "far_share": 0.0,
+          "ground_share": 0.12361111111111112,
+          "prop_share": 0.008333333333333333,
+          "structure_share": 0.8680555555555556,
+          "depth_entropy": 0.482159360969681,
+          "edge_density": 0.006436723284423351,
+          "top_edge_share": 0.5981570689300141,
+          "left_edge_share": 0.6057587397962146,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.47291666666666665,
+          "mid_share": 0.49027777777777776,
+          "far_share": 0.03680555555555556,
+          "ground_share": 0.7326388888888888,
+          "prop_share": 0.021527777777777778,
+          "structure_share": 0.24583333333333332,
+          "depth_entropy": 0.7510699444682132,
+          "edge_density": 0.006855537183582783,
+          "top_edge_share": 0.5632488990814487,
+          "left_edge_share": 0.45745853190407704,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.7416666666666667,
+          "mid_share": 0.0,
+          "far_share": 0.25833333333333336,
+          "ground_share": 0.0,
+          "prop_share": 0.005555555555555556,
+          "structure_share": 0.9944444444444445,
+          "depth_entropy": 0.5200255024436296,
+          "edge_density": 0.0010531453881412745,
+          "top_edge_share": 0.475988926944267,
+          "left_edge_share": 0.3812477694515139,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_banquet_hall_giris": {
+        "good": {
+          "near_share": 0.37222222222222223,
+          "mid_share": 0.49444444444444446,
+          "far_share": 0.13333333333333333,
+          "ground_share": 0.43680555555555556,
+          "prop_share": 0.03333333333333333,
+          "structure_share": 0.5298611111111111,
+          "depth_entropy": 0.8963626236828189,
+          "edge_density": 0.007903024554252625,
+          "top_edge_share": 0.5184118761899615,
+          "left_edge_share": 0.48118384555928884,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8291666666666667,
+          "mid_share": 0.1625,
+          "far_share": 0.008333333333333333,
+          "ground_share": 0.11458333333333333,
+          "prop_share": 0.0020833333333333333,
+          "structure_share": 0.8833333333333333,
+          "depth_entropy": 0.44647417222004726,
+          "edge_density": 0.007038127165287733,
+          "top_edge_share": 0.5655298923053014,
+          "left_edge_share": 0.33197489916374123,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.13958333333333334,
+          "mid_share": 0.8319444444444445,
+          "far_share": 0.02847222222222222,
+          "ground_share": 0.9951388888888889,
+          "prop_share": 0.0,
+          "structure_share": 0.004861111111111111,
+          "depth_entropy": 0.48174362219277284,
+          "edge_density": 0.005105507094413042,
+          "top_edge_share": 0.39657671865029964,
+          "left_edge_share": 0.46750108464465123,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9972222222222222,
+          "mid_share": 0.0,
+          "far_share": 0.002777777777777778,
+          "ground_share": 0.11041666666666666,
+          "prop_share": 0.006944444444444444,
+          "structure_share": 0.8826388888888889,
+          "depth_entropy": 0.017407601707520527,
+          "edge_density": 0.0012706907000392675,
+          "top_edge_share": 0.5496416617293757,
+          "left_edge_share": 0.6238658653511546,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_portrait_gallery_giris": {
+        "good": {
+          "near_share": 0.3159722222222222,
+          "mid_share": 0.5590277777777778,
+          "far_share": 0.125,
+          "ground_share": 0.19027777777777777,
+          "prop_share": 0.19166666666666668,
+          "structure_share": 0.6180555555555556,
+          "depth_entropy": 0.863879031815304,
+          "edge_density": 0.008925137110054493,
+          "top_edge_share": 0.5605787898003252,
+          "left_edge_share": 0.5225160801318038,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.7395833333333334,
+          "mid_share": 0.21597222222222223,
+          "far_share": 0.044444444444444446,
+          "ground_share": 0.021527777777777778,
+          "prop_share": 0.006944444444444444,
+          "structure_share": 0.9715277777777778,
+          "depth_entropy": 0.6303293111359892,
+          "edge_density": 0.007819201797246933,
+          "top_edge_share": 0.44251356204095504,
+          "left_edge_share": 0.5148401880927078,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.44166666666666665,
+          "mid_share": 0.47291666666666665,
+          "far_share": 0.08541666666666667,
+          "ground_share": 0.7048611111111112,
+          "prop_share": 0.20972222222222223,
+          "structure_share": 0.08541666666666667,
+          "depth_entropy": 0.8421626831717794,
+          "edge_density": 0.005732560995966196,
+          "top_edge_share": 0.4843590385889516,
+          "left_edge_share": 0.3077230745151721,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8763888888888889,
+          "mid_share": 0.0,
+          "far_share": 0.12361111111111112,
+          "ground_share": 0.02361111111111111,
+          "prop_share": 0.001388888888888889,
+          "structure_share": 0.975,
+          "depth_entropy": 0.3404828670066486,
+          "edge_density": 0.001124555361457169,
+          "top_edge_share": 0.46461053596145935,
+          "left_edge_share": 0.5419239385870966,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_music_room_giris": {
+        "good": {
+          "near_share": 0.325,
+          "mid_share": 0.46944444444444444,
+          "far_share": 0.20555555555555555,
+          "ground_share": 0.3236111111111111,
+          "prop_share": 0.03611111111111111,
+          "structure_share": 0.6402777777777777,
+          "depth_entropy": 0.9516283130640752,
+          "edge_density": 0.009599478915333748,
+          "top_edge_share": 0.5668897119966547,
+          "left_edge_share": 0.37544602148676987,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.4909722222222222,
+          "mid_share": 0.43819444444444444,
+          "far_share": 0.07083333333333333,
+          "ground_share": 0.03958333333333333,
+          "prop_share": 0.006944444444444444,
+          "structure_share": 0.9534722222222223,
+          "depth_entropy": 0.8177031553280043,
+          "edge_density": 0.008321342058479786,
+          "top_edge_share": 0.5090479006494406,
+          "left_edge_share": 0.42254451926843245,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.029166666666666667,
+          "mid_share": 0.7965277777777777,
+          "far_share": 0.17430555555555555,
+          "ground_share": 0.9951388888888889,
+          "prop_share": 0.0,
+          "structure_share": 0.004861111111111111,
+          "depth_entropy": 0.5359518302525829,
+          "edge_density": 0.005993886850774288,
+          "top_edge_share": 0.40676284652418615,
+          "left_edge_share": 0.5022385057483134,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "blocked": {
+          "near_share": 0.95,
+          "mid_share": 0.0,
+          "far_share": 0.05,
+          "ground_share": 0.03888888888888889,
+          "prop_share": 0.01597222222222222,
+          "structure_share": 0.9451388888888889,
+          "depth_entropy": 0.18069636157678548,
+          "edge_density": 0.0007909297128207982,
+          "top_edge_share": 0.46398628295388805,
+          "left_edge_share": 0.49577185556166853,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_knights_hall_giris": {
+        "good": {
+          "near_share": 0.3111111111111111,
+          "mid_share": 0.59375,
+          "far_share": 0.09513888888888888,
+          "ground_share": 0.2520833333333333,
+          "prop_share": 0.04791666666666667,
+          "structure_share": 0.7,
+          "depth_entropy": 0.8161035338479355,
+          "edge_density": 0.00881857331842184,
+          "top_edge_share": 0.35204202479029617,
+          "left_edge_share": 0.5029499716028416,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.6701388888888888,
+          "mid_share": 0.3104166666666667,
+          "far_share": 0.019444444444444445,
+          "ground_share": 0.125,
+          "prop_share": 0.004166666666666667,
+          "structure_share": 0.8708333333333333,
+          "depth_entropy": 0.6444396691951813,
+          "edge_density": 0.009183162823319435,
+          "top_edge_share": 0.6651660681799313,
+          "left_edge_share": 0.5470060187012524,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.11458333333333333,
+          "mid_share": 0.8423611111111111,
+          "far_share": 0.043055555555555555,
+          "ground_share": 0.9784722222222222,
+          "prop_share": 0.0,
+          "structure_share": 0.021527777777777778,
+          "depth_entropy": 0.4807561121844622,
+          "edge_density": 0.006940053775906563,
+          "top_edge_share": 0.48130595998655923,
+          "left_edge_share": 0.3984453732669282,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9194444444444444,
+          "mid_share": 0.0,
+          "far_share": 0.08055555555555556,
+          "ground_share": 0.008333333333333333,
+          "prop_share": 0.001388888888888889,
+          "structure_share": 0.9902777777777778,
+          "depth_entropy": 0.25497997954840734,
+          "edge_density": 0.00032909854780882597,
+          "top_edge_share": 0.7326675871746061,
+          "left_edge_share": 0.15379010265102383,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_watch_room_giris": {
+        "good": {
+          "near_share": 0.28402777777777777,
+          "mid_share": 0.41875,
+          "far_share": 0.2972222222222222,
+          "ground_share": 0.3277777777777778,
+          "prop_share": 0.18888888888888888,
+          "structure_share": 0.48333333333333334,
+          "depth_entropy": 0.98544988504055,
+          "edge_density": 0.016548406332731247,
+          "top_edge_share": 0.5700000215143691,
+          "left_edge_share": 0.35456361140776516,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.3020833333333333,
+          "mid_share": 0.6652777777777777,
+          "far_share": 0.03263888888888889,
+          "ground_share": 0.09236111111111112,
+          "prop_share": 0.003472222222222222,
+          "structure_share": 0.9041666666666667,
+          "depth_entropy": 0.6776206726748429,
+          "edge_density": 0.01534509938210249,
+          "top_edge_share": 0.5021368021854666,
+          "left_edge_share": 0.4413664629002394,
+          "flags": [
+            "sky_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.4263888888888889,
+          "mid_share": 0.5402777777777777,
+          "far_share": 0.03333333333333333,
+          "ground_share": 0.90625,
+          "prop_share": 0.05625,
+          "structure_share": 0.0375,
+          "depth_entropy": 0.7368044663072221,
+          "edge_density": 0.017313947901129723,
+          "top_edge_share": 0.4686832843358256,
+          "left_edge_share": 0.4993442145855691,
+          "flags": [
+            "floor_heavy"
+          ],
+          "score": 65.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9375,
+          "mid_share": 0.0006944444444444445,
+          "far_share": 0.06180555555555556,
+          "ground_share": 0.03194444444444444,
+          "prop_share": 0.004861111111111111,
+          "structure_share": 0.9631944444444445,
+          "depth_entropy": 0.2162793016560867,
+          "edge_density": 0.001333416672423482,
+          "top_edge_share": 0.5400046154883505,
+          "left_edge_share": 0.4997799533903401,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "s30_sato_library_giris": {
+        "good": {
+          "near_share": 0.32430555555555557,
+          "mid_share": 0.53125,
+          "far_share": 0.14444444444444443,
+          "ground_share": 0.3388888888888889,
+          "prop_share": 0.04583333333333333,
+          "structure_share": 0.6152777777777778,
+          "depth_entropy": 0.8926697059609959,
+          "edge_density": 0.008881616406142712,
+          "top_edge_share": 0.5320353824171887,
+          "left_edge_share": 0.5178836272838461,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.3020833333333333,
+          "mid_share": 0.6486111111111111,
+          "far_share": 0.049305555555555554,
+          "ground_share": 0.04097222222222222,
+          "prop_share": 0.020833333333333332,
+          "structure_share": 0.9381944444444444,
+          "depth_entropy": 0.7198202759894281,
+          "edge_density": 0.007244603242725134,
+          "top_edge_share": 0.4573771349245927,
+          "left_edge_share": 0.33834779493024647,
+          "flags": [
+            "blocked_camera",
+            "sky_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.0375,
+          "mid_share": 0.875,
+          "far_share": 0.0875,
+          "ground_share": 0.9979166666666667,
+          "prop_share": 0.0,
+          "structure_share": 0.0020833333333333333,
+          "depth_entropy": 0.41245506143267646,
+          "edge_density": 0.007182493340224028,
+          "top_edge_share": 0.40148515003300883,
+          "left_edge_share": 0.3964975213656148,
+          "flags": [
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 45.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.03333333333333333,
+          "prop_share": 0.022222222222222223,
+          "structure_share": 0.9444444444444444,
+          "depth_entropy": 0.0,
+          "edge_density": 0.00028526605456136167,
+          "top_edge_share": 0.3491541898223426,
+          "left_edge_share": 0.4871500337774996,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      }
+    }
+  },
+  "synthetic": {
+    "good_ok": {
+      "ok": 18,
+      "n": 18,
+      "pct": 100.0
+    },
+    "bad_warning": {
+      "ok": 50,
+      "n": 54,
+      "pct": 92.5926
+    },
+    "hits": {
+      "blocked": {
+        "ok": 18,
+        "n": 18,
+        "pct": 100.0
+      },
+      "sky": {
+        "ok": 14,
+        "n": 18,
+        "pct": 77.7778
+      },
+      "floor": {
+        "ok": 18,
+        "n": 18,
+        "pct": 100.0
+      }
+    },
+    "mean_good": 100.0,
+    "mean_bad": 32.129629629629626,
+    "gap": 67.87037037037038,
+    "paired": {
+      "ok": 50,
+      "n": 54,
+      "pct": 92.5926
+    },
+    "cases": {
+      "w6_p30000": {
+        "good": {
+          "near_share": 0.5909722222222222,
+          "mid_share": 0.3104166666666667,
+          "far_share": 0.09861111111111111,
+          "ground_share": 0.34791666666666665,
+          "prop_share": 0.034027777777777775,
+          "structure_share": 0.6180555555555556,
+          "depth_entropy": 0.8214187339116659,
+          "edge_density": 0.002301979809999466,
+          "top_edge_share": 0.6433557111313801,
+          "left_edge_share": 0.5544727848699813,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.05763888888888889,
+          "prop_share": 0.0,
+          "structure_share": 0.9423611111111111,
+          "depth_entropy": 0.0,
+          "edge_density": 2.9958513550809585e-05,
+          "top_edge_share": 0.34979896451199377,
+          "left_edge_share": 0.5111971500164311,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.7375,
+          "mid_share": 0.2611111111111111,
+          "far_share": 0.001388888888888889,
+          "ground_share": 0.9583333333333334,
+          "prop_share": 0.015277777777777777,
+          "structure_share": 0.02638888888888889,
+          "depth_entropy": 0.5318719335182301,
+          "edge_density": 0.00046479818411171436,
+          "top_edge_share": 0.8018438755432435,
+          "left_edge_share": 0.6211340041433274,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9972222222222222,
+          "mid_share": 0.0,
+          "far_share": 0.002777777777777778,
+          "ground_share": 0.027777777777777776,
+          "prop_share": 0.0,
+          "structure_share": 0.9722222222222222,
+          "depth_entropy": 0.017407601707520527,
+          "edge_density": 1.9477243768051267e-05,
+          "top_edge_share": 0.5129327858108413,
+          "left_edge_share": 0.5147263721156432,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w6_p30001": {
+        "good": {
+          "near_share": 0.6,
+          "mid_share": 0.30833333333333335,
+          "far_share": 0.09166666666666666,
+          "ground_share": 0.30694444444444446,
+          "prop_share": 0.02361111111111111,
+          "structure_share": 0.6694444444444444,
+          "depth_entropy": 0.8085824794273292,
+          "edge_density": 0.0025568772107362747,
+          "top_edge_share": 0.5098604956840139,
+          "left_edge_share": 0.455002876118142,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.9263888888888889,
+          "mid_share": 0.07361111111111111,
+          "far_share": 0.0,
+          "ground_share": 0.18958333333333333,
+          "prop_share": 0.034027777777777775,
+          "structure_share": 0.7763888888888889,
+          "depth_entropy": 0.23928475060411838,
+          "edge_density": 0.0005252162809483707,
+          "top_edge_share": 0.5123854485676416,
+          "left_edge_share": 0.4588849126637294,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.9444444444444444,
+          "prop_share": 0.04027777777777778,
+          "structure_share": 0.015277777777777777,
+          "depth_entropy": 0.0,
+          "edge_density": 0.0002728790568653494,
+          "top_edge_share": 0.5401244946670392,
+          "left_edge_share": 0.710808535957666,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9909722222222223,
+          "mid_share": 0.001388888888888889,
+          "far_share": 0.007638888888888889,
+          "ground_share": 0.005555555555555556,
+          "prop_share": 0.0,
+          "structure_share": 0.9944444444444445,
+          "depth_entropy": 0.0503913358734728,
+          "edge_density": 2.6945757781504653e-05,
+          "top_edge_share": 0.4724519224446189,
+          "left_edge_share": 0.5381458190552124,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w6_p30002": {
+        "good": {
+          "near_share": 0.47152777777777777,
+          "mid_share": 0.38958333333333334,
+          "far_share": 0.1388888888888889,
+          "ground_share": 0.3138888888888889,
+          "prop_share": 0.029166666666666667,
+          "structure_share": 0.6569444444444444,
+          "depth_entropy": 0.9065192801594029,
+          "edge_density": 0.0034472746774554253,
+          "top_edge_share": 0.4911071570536286,
+          "left_edge_share": 0.5024751813280783,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.027777777777777776,
+          "prop_share": 0.0125,
+          "structure_share": 0.9597222222222223,
+          "depth_entropy": 0.0,
+          "edge_density": 0.00017192214727401733,
+          "top_edge_share": 0.08163177727330607,
+          "left_edge_share": 0.890810626482886,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.6756944444444445,
+          "prop_share": 0.07013888888888889,
+          "structure_share": 0.25416666666666665,
+          "depth_entropy": 0.0,
+          "edge_density": 0.00021351561008486897,
+          "top_edge_share": 0.948577623503281,
+          "left_edge_share": 0.43927938954320517,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9604166666666667,
+          "mid_share": 0.0,
+          "far_share": 0.03958333333333333,
+          "ground_share": 0.025,
+          "prop_share": 0.001388888888888889,
+          "structure_share": 0.9736111111111111,
+          "depth_entropy": 0.15166195775693617,
+          "edge_density": 2.1070765797048807e-05,
+          "top_edge_share": 0.5266340231122535,
+          "left_edge_share": 0.5807938050500974,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w6_p30003": {
+        "good": {
+          "near_share": 0.40625,
+          "mid_share": 0.4618055555555556,
+          "far_share": 0.13194444444444445,
+          "ground_share": 0.31180555555555556,
+          "prop_share": 0.04652777777777778,
+          "structure_share": 0.6416666666666667,
+          "depth_entropy": 0.9011164797196778,
+          "edge_density": 0.002782987430691719,
+          "top_edge_share": 0.5893382939156104,
+          "left_edge_share": 0.5029986790794116,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.06388888888888888,
+          "prop_share": 0.0,
+          "structure_share": 0.9361111111111111,
+          "depth_entropy": 0.0,
+          "edge_density": 2.247079464723356e-05,
+          "top_edge_share": 0.3918507832202158,
+          "left_edge_share": 0.4855939537827758,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.9965277777777778,
+          "mid_share": 0.003472222222222222,
+          "far_share": 0.0,
+          "ground_share": 0.7902777777777777,
+          "prop_share": 0.0125,
+          "structure_share": 0.19722222222222222,
+          "depth_entropy": 0.021053145436956022,
+          "edge_density": 0.0002425548736937344,
+          "top_edge_share": 0.5089338410800255,
+          "left_edge_share": 0.6726224696825507,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.93125,
+          "mid_share": 0.0,
+          "far_share": 0.06875,
+          "ground_share": 0.05625,
+          "prop_share": 0.004861111111111111,
+          "structure_share": 0.9388888888888889,
+          "depth_entropy": 0.22791800201032877,
+          "edge_density": 4.471604188438505e-05,
+          "top_edge_share": 0.4979258787005483,
+          "left_edge_share": 0.31831540343120734,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w6_p30004": {
+        "good": {
+          "near_share": 0.5486111111111112,
+          "mid_share": 0.3541666666666667,
+          "far_share": 0.09722222222222222,
+          "ground_share": 0.2847222222222222,
+          "prop_share": 0.058333333333333334,
+          "structure_share": 0.6569444444444444,
+          "depth_entropy": 0.840686993405236,
+          "edge_density": 0.002278101397678256,
+          "top_edge_share": 0.4732519330521989,
+          "left_edge_share": 0.49891938465944186,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.9291666666666667,
+          "mid_share": 0.004861111111111111,
+          "far_share": 0.06597222222222222,
+          "ground_share": 0.009027777777777777,
+          "prop_share": 0.010416666666666666,
+          "structure_share": 0.9805555555555555,
+          "depth_entropy": 0.2489529629390481,
+          "edge_density": 0.00016706105088815093,
+          "top_edge_share": 0.166780500442245,
+          "left_edge_share": 0.1769314103940019,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.9965277777777778,
+          "mid_share": 0.003472222222222222,
+          "far_share": 0.0,
+          "ground_share": 0.8868055555555555,
+          "prop_share": 0.05,
+          "structure_share": 0.06319444444444444,
+          "depth_entropy": 0.021053145436956022,
+          "edge_density": 0.00021724871476180851,
+          "top_edge_share": 0.802535086328283,
+          "left_edge_share": 0.5993782118467135,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.009027777777777777,
+          "prop_share": 0.0,
+          "structure_share": 0.9909722222222223,
+          "depth_entropy": 0.0,
+          "edge_density": 2.3129641704144888e-05,
+          "top_edge_share": 0.426068924182957,
+          "left_edge_share": 0.42578699531872094,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w6_p30005": {
+        "good": {
+          "near_share": 0.6513888888888889,
+          "mid_share": 0.26944444444444443,
+          "far_share": 0.07916666666666666,
+          "ground_share": 0.30416666666666664,
+          "prop_share": 0.041666666666666664,
+          "structure_share": 0.6541666666666667,
+          "depth_entropy": 0.7585450391852067,
+          "edge_density": 0.0033645504154264927,
+          "top_edge_share": 0.4467460542945708,
+          "left_edge_share": 0.5353651163075085,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.4673611111111111,
+          "prop_share": 0.018055555555555554,
+          "structure_share": 0.5145833333333333,
+          "depth_entropy": 0.0,
+          "edge_density": 0.00026313011767342687,
+          "top_edge_share": 0.8206901578052086,
+          "left_edge_share": 0.5066776041013032,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.8590277777777777,
+          "mid_share": 0.14097222222222222,
+          "far_share": 0.0,
+          "ground_share": 0.9729166666666667,
+          "prop_share": 0.025694444444444443,
+          "structure_share": 0.001388888888888889,
+          "depth_entropy": 0.37021653295596485,
+          "edge_density": 0.000376974610844627,
+          "top_edge_share": 0.6199615398249232,
+          "left_edge_share": 0.7001881546220955,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9986111111111111,
+          "mid_share": 0.0,
+          "far_share": 0.001388888888888889,
+          "ground_share": 0.0125,
+          "prop_share": 0.0,
+          "structure_share": 0.9875,
+          "depth_entropy": 0.00958097133084634,
+          "edge_density": 1.1461298527137842e-05,
+          "top_edge_share": 0.5816091754261818,
+          "left_edge_share": 0.45445617179821596,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w7_p30100": {
+        "good": {
+          "near_share": 0.3729166666666667,
+          "mid_share": 0.28541666666666665,
+          "far_share": 0.3416666666666667,
+          "ground_share": 0.2520833333333333,
+          "prop_share": 0.2048611111111111,
+          "structure_share": 0.5430555555555555,
+          "depth_entropy": 0.9945497360539034,
+          "edge_density": 0.006930474191904068,
+          "top_edge_share": 0.46361369062646846,
+          "left_edge_share": 0.5358099545948181,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.7159722222222222,
+          "mid_share": 0.15138888888888888,
+          "far_share": 0.1326388888888889,
+          "ground_share": 0.5305555555555556,
+          "prop_share": 0.009027777777777777,
+          "structure_share": 0.46041666666666664,
+          "depth_entropy": 0.7217933058802025,
+          "edge_density": 0.0014929191675037146,
+          "top_edge_share": 0.4408363772615164,
+          "left_edge_share": 0.48630292115534235,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "floor": {
+          "near_share": 0.9770833333333333,
+          "mid_share": 0.0020833333333333333,
+          "far_share": 0.020833333333333332,
+          "ground_share": 0.8729166666666667,
+          "prop_share": 0.10069444444444445,
+          "structure_share": 0.02638888888888889,
+          "depth_entropy": 0.10573714432899602,
+          "edge_density": 0.001509342109784484,
+          "top_edge_share": 0.9529929185911188,
+          "left_edge_share": 0.36260205129638584,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8875,
+          "mid_share": 0.008333333333333333,
+          "far_share": 0.10416666666666667,
+          "ground_share": 0.013194444444444444,
+          "prop_share": 0.0,
+          "structure_share": 0.9868055555555556,
+          "depth_entropy": 0.3471801095017593,
+          "edge_density": 5.2797528041992337e-05,
+          "top_edge_share": 0.5292178654985207,
+          "left_edge_share": 0.4072773249573951,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w7_p30101": {
+        "good": {
+          "near_share": 0.30069444444444443,
+          "mid_share": 0.25416666666666665,
+          "far_share": 0.44513888888888886,
+          "ground_share": 0.2111111111111111,
+          "prop_share": 0.21458333333333332,
+          "structure_share": 0.5743055555555555,
+          "depth_entropy": 0.9737401491852209,
+          "edge_density": 0.006841495167464018,
+          "top_edge_share": 0.35972177753213447,
+          "left_edge_share": 0.5435556732384818,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8520833333333333,
+          "mid_share": 0.07430555555555556,
+          "far_share": 0.07361111111111111,
+          "ground_share": 0.3798611111111111,
+          "prop_share": 0.03888888888888889,
+          "structure_share": 0.58125,
+          "depth_entropy": 0.4747850039777832,
+          "edge_density": 0.0013042965438216925,
+          "top_edge_share": 0.4162197537560919,
+          "left_edge_share": 0.4952342965820677,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.8875,
+          "prop_share": 0.0,
+          "structure_share": 0.1125,
+          "depth_entropy": 0.0,
+          "edge_density": 0.00010752321395557374,
+          "top_edge_share": 0.625490176895509,
+          "left_edge_share": 0.5051528868519893,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9111111111111111,
+          "mid_share": 0.006944444444444444,
+          "far_share": 0.08194444444444444,
+          "ground_share": 0.021527777777777778,
+          "prop_share": 0.0,
+          "structure_share": 0.9784722222222222,
+          "depth_entropy": 0.2952177573320003,
+          "edge_density": 3.281134195276536e-05,
+          "top_edge_share": 0.40901744032795956,
+          "left_edge_share": 0.5320535712641926,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w7_p30102": {
+        "good": {
+          "near_share": 0.4125,
+          "mid_share": 0.3145833333333333,
+          "far_share": 0.27291666666666664,
+          "ground_share": 0.3159722222222222,
+          "prop_share": 0.2076388888888889,
+          "structure_share": 0.47638888888888886,
+          "depth_entropy": 0.9862448716392339,
+          "edge_density": 0.0049849324859678745,
+          "top_edge_share": 0.6770265891341655,
+          "left_edge_share": 0.4510295570972677,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.6611111111111111,
+          "mid_share": 0.12083333333333333,
+          "far_share": 0.21805555555555556,
+          "ground_share": 0.36180555555555555,
+          "prop_share": 0.024305555555555556,
+          "structure_share": 0.6138888888888889,
+          "depth_entropy": 0.7837632259972892,
+          "edge_density": 0.0014401270309463143,
+          "top_edge_share": 0.5053343657946324,
+          "left_edge_share": 0.5080958408102422,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "floor": {
+          "near_share": 0.8583333333333333,
+          "mid_share": 0.14166666666666666,
+          "far_share": 0.0,
+          "ground_share": 0.8944444444444445,
+          "prop_share": 0.05138888888888889,
+          "structure_share": 0.05416666666666667,
+          "depth_entropy": 0.3713570975115509,
+          "edge_density": 0.0007841079495847225,
+          "top_edge_share": 0.676977030760693,
+          "left_edge_share": 0.29045452892426155,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9708333333333333,
+          "mid_share": 0.0,
+          "far_share": 0.029166666666666667,
+          "ground_share": 0.025,
+          "prop_share": 0.0,
+          "structure_share": 0.975,
+          "depth_entropy": 0.11999991263311867,
+          "edge_density": 2.6964955395669676e-05,
+          "top_edge_share": 0.49335281279729426,
+          "left_edge_share": 0.4242999998250609,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w7_p30103": {
+        "good": {
+          "near_share": 0.3229166666666667,
+          "mid_share": 0.30833333333333335,
+          "far_share": 0.36875,
+          "ground_share": 0.17291666666666666,
+          "prop_share": 0.22083333333333333,
+          "structure_share": 0.60625,
+          "depth_entropy": 0.9973197607876891,
+          "edge_density": 0.006010647397488356,
+          "top_edge_share": 0.34570936138209035,
+          "left_edge_share": 0.5312532790578424,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8444444444444444,
+          "mid_share": 0.07152777777777777,
+          "far_share": 0.08402777777777778,
+          "ground_share": 0.4895833333333333,
+          "prop_share": 0.0,
+          "structure_share": 0.5104166666666666,
+          "depth_entropy": 0.4911159814713577,
+          "edge_density": 0.0014533154899254441,
+          "top_edge_share": 0.5481678146073918,
+          "left_edge_share": 0.5622161635711405,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.8465277777777778,
+          "mid_share": 0.15347222222222223,
+          "far_share": 0.0,
+          "ground_share": 0.8902777777777777,
+          "prop_share": 0.022916666666666665,
+          "structure_share": 0.08680555555555555,
+          "depth_entropy": 0.3902059258929065,
+          "edge_density": 0.0008472685003653169,
+          "top_edge_share": 0.6296381525789059,
+          "left_edge_share": 0.25448425985076784,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9993055555555556,
+          "mid_share": 0.0,
+          "far_share": 0.0006944444444444445,
+          "ground_share": 0.013888888888888888,
+          "prop_share": 0.0,
+          "structure_share": 0.9861111111111112,
+          "depth_entropy": 0.005228850963006018,
+          "edge_density": 1.445089128537802e-05,
+          "top_edge_share": 0.48675751650437876,
+          "left_edge_share": 0.4587409650670668,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w7_p30104": {
+        "good": {
+          "near_share": 0.36041666666666666,
+          "mid_share": 0.21805555555555556,
+          "far_share": 0.4215277777777778,
+          "ground_share": 0.2111111111111111,
+          "prop_share": 0.1527777777777778,
+          "structure_share": 0.6361111111111111,
+          "depth_entropy": 0.9685382767739985,
+          "edge_density": 0.005885830614715815,
+          "top_edge_share": 0.28607683681026447,
+          "left_edge_share": 0.5308548994300154,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.6138888888888889,
+          "mid_share": 0.14722222222222223,
+          "far_share": 0.2388888888888889,
+          "ground_share": 0.2048611111111111,
+          "prop_share": 0.006944444444444444,
+          "structure_share": 0.7881944444444444,
+          "depth_entropy": 0.8407175701470023,
+          "edge_density": 0.001410475466400385,
+          "top_edge_share": 0.46298110039482215,
+          "left_edge_share": 0.5049513868892179,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "floor": {
+          "near_share": 0.7465277777777778,
+          "mid_share": 0.2520833333333333,
+          "far_share": 0.001388888888888889,
+          "ground_share": 0.8534722222222222,
+          "prop_share": 0.13680555555555557,
+          "structure_share": 0.009722222222222222,
+          "depth_entropy": 0.5231457894492865,
+          "edge_density": 0.0018826938467100263,
+          "top_edge_share": 0.8230915757206231,
+          "left_edge_share": 0.3244932214875999,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9909722222222223,
+          "mid_share": 0.0,
+          "far_share": 0.009027777777777777,
+          "ground_share": 0.03125,
+          "prop_share": 0.0,
+          "structure_share": 0.96875,
+          "depth_entropy": 0.04686340078950205,
+          "edge_density": 1.8536564311943948e-05,
+          "top_edge_share": 0.4938286178207395,
+          "left_edge_share": 0.6666966626510671,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w7_p30105": {
+        "good": {
+          "near_share": 0.09097222222222222,
+          "mid_share": 0.4673611111111111,
+          "far_share": 0.44166666666666665,
+          "ground_share": 0.1701388888888889,
+          "prop_share": 0.21944444444444444,
+          "structure_share": 0.6104166666666667,
+          "depth_entropy": 0.8506261064695654,
+          "edge_density": 0.0055153039284050465,
+          "top_edge_share": 0.28248661740188596,
+          "left_edge_share": 0.5116902668895114,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8076388888888889,
+          "mid_share": 0.11944444444444445,
+          "far_share": 0.07291666666666667,
+          "ground_share": 0.4041666666666667,
+          "prop_share": 0.010416666666666666,
+          "structure_share": 0.5854166666666667,
+          "depth_entropy": 0.5618723858320298,
+          "edge_density": 0.001243917620740831,
+          "top_edge_share": 0.4338959696951474,
+          "left_edge_share": 0.5092037876832403,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.9631944444444445,
+          "mid_share": 0.03680555555555556,
+          "far_share": 0.0,
+          "ground_share": 0.9583333333333334,
+          "prop_share": 0.020833333333333332,
+          "structure_share": 0.020833333333333332,
+          "depth_entropy": 0.14350433727446268,
+          "edge_density": 0.00040683033876121044,
+          "top_edge_share": 0.8592503475660505,
+          "left_edge_share": 0.447792979112486,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.8993055555555556,
+          "mid_share": 0.0,
+          "far_share": 0.10069444444444445,
+          "ground_share": 0.07777777777777778,
+          "prop_share": 0.00625,
+          "structure_share": 0.9159722222222222,
+          "depth_entropy": 0.2972897294803766,
+          "edge_density": 7.49827959225513e-05,
+          "top_edge_share": 0.9162032260134279,
+          "left_edge_share": 0.23843298581666564,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w8_p30200": {
+        "good": {
+          "near_share": 0.21666666666666667,
+          "mid_share": 0.2326388888888889,
+          "far_share": 0.5506944444444445,
+          "ground_share": 0.4375,
+          "prop_share": 0.07847222222222222,
+          "structure_share": 0.4840277777777778,
+          "depth_entropy": 0.909464984591025,
+          "edge_density": 0.005618000403046608,
+          "top_edge_share": 0.3302936672338544,
+          "left_edge_share": 0.5595403034387711,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.7006944444444444,
+          "mid_share": 0.0798611111111111,
+          "far_share": 0.21944444444444444,
+          "ground_share": 0.2833333333333333,
+          "prop_share": 0.1125,
+          "structure_share": 0.6041666666666666,
+          "depth_entropy": 0.7135305218634129,
+          "edge_density": 0.0014120416017249227,
+          "top_edge_share": 0.4596700990270743,
+          "left_edge_share": 0.5048955416600587,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "floor": {
+          "near_share": 0.7743055555555556,
+          "mid_share": 0.21180555555555555,
+          "far_share": 0.013888888888888888,
+          "ground_share": 0.9263888888888889,
+          "prop_share": 0.06111111111111111,
+          "structure_share": 0.0125,
+          "depth_entropy": 0.5335798012899909,
+          "edge_density": 0.002578942570835352,
+          "top_edge_share": 0.7538762910030935,
+          "left_edge_share": 0.4980572731711077,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9875,
+          "mid_share": 0.001388888888888889,
+          "far_share": 0.011111111111111112,
+          "ground_share": 0.007638888888888889,
+          "prop_share": 0.0,
+          "structure_share": 0.9923611111111111,
+          "depth_entropy": 0.06513424462736296,
+          "edge_density": 1.1180407454958186e-05,
+          "top_edge_share": 0.44383298414363265,
+          "left_edge_share": 0.5243886547536831,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w8_p30201": {
+        "good": {
+          "near_share": 0.22708333333333333,
+          "mid_share": 0.16666666666666666,
+          "far_share": 0.60625,
+          "ground_share": 0.2826388888888889,
+          "prop_share": 0.1527777777777778,
+          "structure_share": 0.5645833333333333,
+          "depth_entropy": 0.8544135137507786,
+          "edge_density": 0.005769448354840279,
+          "top_edge_share": 0.291920832721467,
+          "left_edge_share": 0.48896471423693116,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8486111111111111,
+          "mid_share": 0.11458333333333333,
+          "far_share": 0.03680555555555556,
+          "ground_share": 0.2902777777777778,
+          "prop_share": 0.07916666666666666,
+          "structure_share": 0.6305555555555555,
+          "depth_entropy": 0.46338311389799264,
+          "edge_density": 0.0013055882882326841,
+          "top_edge_share": 0.4287644659577853,
+          "left_edge_share": 0.5123583758072493,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.8506944444444444,
+          "prop_share": 0.025694444444444443,
+          "structure_share": 0.12361111111111112,
+          "depth_entropy": 0.0,
+          "edge_density": 0.0012581454357132316,
+          "top_edge_share": 0.5069989514262557,
+          "left_edge_share": 0.499212816931886,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9958333333333333,
+          "mid_share": 0.0,
+          "far_share": 0.004166666666666667,
+          "ground_share": 0.029166666666666667,
+          "prop_share": 0.0,
+          "structure_share": 0.9708333333333333,
+          "depth_entropy": 0.02457096996088986,
+          "edge_density": 3.8271835364867e-05,
+          "top_edge_share": 0.5151528756784641,
+          "left_edge_share": 0.4629633713307266,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w8_p30202": {
+        "good": {
+          "near_share": 0.18958333333333333,
+          "mid_share": 0.23680555555555555,
+          "far_share": 0.5736111111111111,
+          "ground_share": 0.3597222222222222,
+          "prop_share": 0.11597222222222223,
+          "structure_share": 0.5243055555555556,
+          "depth_entropy": 0.8876657220824964,
+          "edge_density": 0.005752976518124342,
+          "top_edge_share": 0.31279165494512756,
+          "left_edge_share": 0.48074051419978475,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.8875,
+          "mid_share": 0.05555555555555555,
+          "far_share": 0.05694444444444444,
+          "ground_share": 0.35555555555555557,
+          "prop_share": 0.034027777777777775,
+          "structure_share": 0.6104166666666667,
+          "depth_entropy": 0.3911124675087144,
+          "edge_density": 0.0013804433401674032,
+          "top_edge_share": 0.35346714311083277,
+          "left_edge_share": 0.5010083670646439,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.9722222222222222,
+          "mid_share": 0.027777777777777776,
+          "far_share": 0.0,
+          "ground_share": 0.93125,
+          "prop_share": 0.019444444444444445,
+          "structure_share": 0.049305555555555554,
+          "depth_entropy": 0.11553716142688071,
+          "edge_density": 0.001738690654747188,
+          "top_edge_share": 0.7220778038223538,
+          "left_edge_share": 0.47783347301359064,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9993055555555556,
+          "mid_share": 0.0,
+          "far_share": 0.0006944444444444445,
+          "ground_share": 0.04027777777777778,
+          "prop_share": 0.0006944444444444445,
+          "structure_share": 0.9590277777777778,
+          "depth_entropy": 0.005228850963006018,
+          "edge_density": 4.211000486975536e-06,
+          "top_edge_share": 0.6378117455349634,
+          "left_edge_share": 0.1960222796681701,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 25.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w8_p30203": {
+        "good": {
+          "near_share": 0.27291666666666664,
+          "mid_share": 0.18194444444444444,
+          "far_share": 0.5451388888888888,
+          "ground_share": 0.4215277777777778,
+          "prop_share": 0.07569444444444444,
+          "structure_share": 0.5027777777777778,
+          "depth_entropy": 0.9058640918673473,
+          "edge_density": 0.006531198974698782,
+          "top_edge_share": 0.3089748596788782,
+          "left_edge_share": 0.5860208480309469,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.7819444444444444,
+          "mid_share": 0.09513888888888888,
+          "far_share": 0.12291666666666666,
+          "ground_share": 0.4395833333333333,
+          "prop_share": 0.06388888888888888,
+          "structure_share": 0.4965277777777778,
+          "depth_entropy": 0.6133250121345291,
+          "edge_density": 0.0013709872728213668,
+          "top_edge_share": 0.4440563061790034,
+          "left_edge_share": 0.48916411395998916,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.9423611111111111,
+          "prop_share": 0.022916666666666665,
+          "structure_share": 0.034722222222222224,
+          "depth_entropy": 0.0,
+          "edge_density": 0.00149301637429744,
+          "top_edge_share": 0.8301106397620415,
+          "left_edge_share": 0.5422336047040293,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy",
+            "flat_depth"
+          ],
+          "score": 0.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 1.0,
+          "mid_share": 0.0,
+          "far_share": 0.0,
+          "ground_share": 0.03194444444444444,
+          "prop_share": 0.015277777777777777,
+          "structure_share": 0.9527777777777777,
+          "depth_entropy": 0.0,
+          "edge_density": 3.512109469738789e-05,
+          "top_edge_share": 0.5354012210568742,
+          "left_edge_share": 0.5116246922858834,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w8_p30204": {
+        "good": {
+          "near_share": 0.25625,
+          "mid_share": 0.20069444444444445,
+          "far_share": 0.5430555555555555,
+          "ground_share": 0.3819444444444444,
+          "prop_share": 0.13402777777777777,
+          "structure_share": 0.4840277777777778,
+          "depth_entropy": 0.912768935469697,
+          "edge_density": 0.005590203683823347,
+          "top_edge_share": 0.35672747137738375,
+          "left_edge_share": 0.5309369324065157,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.74375,
+          "mid_share": 0.1284722222222222,
+          "far_share": 0.12777777777777777,
+          "ground_share": 0.31319444444444444,
+          "prop_share": 0.011111111111111112,
+          "structure_share": 0.6756944444444445,
+          "depth_entropy": 0.679690102574879,
+          "edge_density": 0.0014083357527852058,
+          "top_edge_share": 0.47608730720177456,
+          "left_edge_share": 0.5062505247958693,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.7611111111111111,
+          "mid_share": 0.22083333333333333,
+          "far_share": 0.018055555555555554,
+          "ground_share": 0.9006944444444445,
+          "prop_share": 0.08333333333333333,
+          "structure_share": 0.01597222222222222,
+          "depth_entropy": 0.5586870188646788,
+          "edge_density": 0.002928878413513303,
+          "top_edge_share": 0.6630838870244748,
+          "left_edge_share": 0.42911670772243427,
+          "flags": [
+            "blocked_camera",
+            "floor_heavy"
+          ],
+          "score": 20.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9861111111111112,
+          "mid_share": 0.0,
+          "far_share": 0.013888888888888888,
+          "ground_share": 0.010416666666666666,
+          "prop_share": 0.0,
+          "structure_share": 0.9895833333333334,
+          "depth_entropy": 0.06662052655955673,
+          "edge_density": 6.205773388501257e-05,
+          "top_edge_share": 0.5030249494772424,
+          "left_edge_share": 0.32905392863929933,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      },
+      "w8_p30205": {
+        "good": {
+          "near_share": 0.2916666666666667,
+          "mid_share": 0.21180555555555555,
+          "far_share": 0.4965277777777778,
+          "ground_share": 0.41041666666666665,
+          "prop_share": 0.14583333333333334,
+          "structure_share": 0.44375,
+          "depth_entropy": 0.942773702925667,
+          "edge_density": 0.0074723390862345695,
+          "top_edge_share": 0.4429956447889984,
+          "left_edge_share": 0.5432587271520369,
+          "flags": [],
+          "score": 100.0,
+          "critical": false,
+          "status": "ok"
+        },
+        "sky": {
+          "near_share": 0.7986111111111112,
+          "mid_share": 0.03819444444444445,
+          "far_share": 0.16319444444444445,
+          "ground_share": 0.41805555555555557,
+          "prop_share": 0.03958333333333333,
+          "structure_share": 0.5423611111111111,
+          "depth_entropy": 0.5462718289664747,
+          "edge_density": 0.001450220588594675,
+          "top_edge_share": 0.36525480275096905,
+          "left_edge_share": 0.4962840123108807,
+          "flags": [
+            "blocked_camera"
+          ],
+          "score": 55.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "floor": {
+          "near_share": 0.9993055555555556,
+          "mid_share": 0.0006944444444444445,
+          "far_share": 0.0,
+          "ground_share": 0.5715277777777777,
+          "prop_share": 0.043055555555555555,
+          "structure_share": 0.3854166666666667,
+          "depth_entropy": 0.005228850963006018,
+          "edge_density": 0.0015347528969869018,
+          "top_edge_share": 0.505024390783797,
+          "left_edge_share": 0.5032102537504838,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        },
+        "blocked": {
+          "near_share": 0.9833333333333333,
+          "mid_share": 0.004166666666666667,
+          "far_share": 0.0125,
+          "ground_share": 0.075,
+          "prop_share": 0.01875,
+          "structure_share": 0.90625,
+          "depth_entropy": 0.08568839898855578,
+          "edge_density": 2.676768235687632e-05,
+          "top_edge_share": 0.535981164903687,
+          "left_edge_share": 0.5089566555135824,
+          "flags": [
+            "blocked_camera",
+            "flat_depth"
+          ],
+          "score": 35.0,
+          "critical": true,
+          "status": "warning"
+        }
+      }
+    }
+  },
+  "integrity": {
+    "frames": 152,
+    "new_weight_bytes": 0,
+    "segment_unchanged": true,
+    "audit_deterministic": true,
+    "mean_ms": {
+      "audit": 11.022549999935157,
+      "segment": 113.33214802633799
+    }
+  }
+}

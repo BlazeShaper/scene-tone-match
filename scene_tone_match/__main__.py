@@ -9,6 +9,10 @@ python -m scene_tone_match recommend-exposure REFERENCE CURRENT [--exp-tau 0.15]
 python -m scene_tone_match contrast-delta BEFORE AFTER
 python -m scene_tone_match recommend-contrast REFERENCE CURRENT [--contrast-tau 0.08]
 python -m scene_tone_match light-health FRAME
+python -m scene_tone_match detect-defects REFERENCE CURRENT
+python -m scene_tone_match texture-audit FRAME
+python -m scene_tone_match composition FRAME
+python -m scene_tone_match audit FRAME [--reference REF] [--cpu-only]
 python -m scene_tone_match scan REF_FOLDER CUR_FOLDER [--cal cal.json] [--cpu-only | --fog-only] [--out report.json]
 python -m scene_tone_match segment FRAME --out masks.png
 python -m scene_tone_match style REFERENCE
@@ -29,6 +33,9 @@ from .model import (
     contrast_delta,
     recommend_contrast,
     light_health,
+    detect_defects,
+    texture_audit,
+    audit_frame,
 )
 
 CLASS_COLORS = np.array([[201, 162, 92], [222, 92, 70], [86, 120, 190]], "u1")
@@ -53,12 +60,21 @@ def main():
     rc = sub.add_parser("recommend-contrast"); rc.add_argument("reference"); rc.add_argument("current")
     rc.add_argument("--contrast-tau", type=float, default=0.08)
     lh = sub.add_parser("light-health"); lh.add_argument("frame")
+    dd = sub.add_parser("detect-defects"); dd.add_argument("reference"); dd.add_argument("current")
+    ta = sub.add_parser("texture-audit"); ta.add_argument("frame")
+    co = sub.add_parser("composition"); co.add_argument("frame")
+    au = sub.add_parser("audit"); au.add_argument("frame")
+    au.add_argument("--reference", help="optional same-camera reference frame")
+    au.add_argument("--cpu-only", action="store_true", help="CPU-only audit (skip composition & tone)")
+    au.add_argument("--fog-tau", type=float, default=0.035)
+    au.add_argument("--exp-tau", type=float, default=0.15)
+    au.add_argument("--contrast-tau", type=float, default=0.08)
     sc = sub.add_parser("scan"); sc.add_argument("ref_folder"); sc.add_argument("cur_folder")
     sc.add_argument("--fog-tau", type=float, default=0.035)
     sc.add_argument("--exp-tau", type=float, default=0.15)
     sc.add_argument("--contrast-tau", type=float, default=0.08)
     sc.add_argument("--fog-only", action="store_true", help="CPU-only fog scan (no DINOv2 needed)")
-    sc.add_argument("--cpu-only", action="store_true", help="CPU-only exposure + contrast + fog + health scan (no DINOv2 needed)")
+    sc.add_argument("--cpu-only", action="store_true", help="CPU-only defects + texture + exposure + contrast + fog + health scan")
     sc.add_argument("--out", help="optional JSON output path")
     s = sub.add_parser("segment"); s.add_argument("frame"); s.add_argument("--out", default="masks.png")
     st = sub.add_parser("style"); st.add_argument("reference")
@@ -88,6 +104,16 @@ def main():
     if a.cmd == "light-health":
         print(json.dumps(light_health(a.frame), indent=1))
         return
+    if a.cmd == "detect-defects":
+        print(json.dumps(detect_defects(a.reference, a.current), indent=1))
+        return
+    if a.cmd == "texture-audit":
+        print(json.dumps(texture_audit(a.frame), indent=1))
+        return
+    if a.cmd == "audit" and a.cpu_only:
+        print(json.dumps(audit_frame(a.frame, a.reference, fog_tau=a.fog_tau,
+                                     exp_tau=a.exp_tau, contrast_tau=a.contrast_tau), indent=1))
+        return
     if a.cmd == "scan":
         ref_dir, cur_dir = Path(a.ref_folder), Path(a.cur_folder)
         refs = {f.name: f for f in sorted(ref_dir.iterdir()) if f.suffix.lower() in (".png", ".jpg", ".jpeg")}
@@ -104,11 +130,17 @@ def main():
                 issue = "fog" if fr["step"] != 0 else None
                 entry = dict(frame=name, issue=issue, fog=fr)
             else:
+                dr = detect_defects(rp, cp)
+                tx = texture_audit(cp)
                 er = recommend_exposure(rp, cp, tau=a.exp_tau)
                 cr = recommend_contrast(rp, cp, tau=a.contrast_tau)
                 tr = m.recommend(rp, cp) if m is not None else None
                 hr = light_health(cp)
-                if er["step"] != 0:
+                if dr["status"] != "ok":
+                    issue = dr["defect_type"]
+                elif tx["status"] != "ok":
+                    issue = tx["predicted"]
+                elif er["step"] != 0:
                     issue = "exposure"
                 elif cr["step"] != 0:
                     issue = "contrast"
@@ -118,7 +150,8 @@ def main():
                     issue = "tone"
                 else:
                     issue = None
-                entry = dict(frame=name, issue=issue, exposure=er, contrast=cr, fog=fr, health=hr)
+                entry = dict(frame=name, issue=issue, defects=dr, texture=tx,
+                             exposure=er, contrast=cr, fog=fr, health=hr)
                 if tr is not None:
                     entry["tone"] = tr
             (flagged if issue else clean).append(entry)
@@ -132,6 +165,13 @@ def main():
         m.set_tau(json.loads(Path(a.cal).read_text(encoding="utf-8"))["tau"])
     if a.cmd == "tone":
         print(json.dumps(dict(tone=round(m.tone(a.frame), 3))))
+    elif a.cmd == "composition":
+        print(json.dumps(m.composition_audit(a.frame), indent=1))
+    elif a.cmd == "audit":
+        m.set_fog_tau(a.fog_tau)
+        m.set_exposure_tau(a.exp_tau)
+        m.set_contrast_tau(a.contrast_tau)
+        print(json.dumps(m.audit(a.frame, a.reference), indent=1))
     elif a.cmd == "calibrate":
         fs = sorted(f for f in Path(a.folder).iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg"))
         r = m.calibrate(fs)

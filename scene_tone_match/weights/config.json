@@ -68,6 +68,29 @@
   "tau": 0.08,
   "max_steps": 2
  },
+ "defects": {
+  "method": "luma_patch_correlation_and_crater",
+  "patch": 12,
+  "min_geo_patches": 20,
+  "min_light_patches": 64,
+  "tau_exp": 0.15,
+  "tau_cont": 0.08,
+  "tau_fog": 0.22
+ },
+ "composition": {
+  "method": "segment_framing_and_edge_balance",
+  "extra_weight_bytes": 0
+ },
+ "texture": {
+  "file": "texture_head.npz",
+  "features": 12,
+  "classes": [
+   "clean",
+   "missing_magenta",
+   "checkerboard_uv",
+   "untextured_clay"
+  ]
+ },
  "classes": [
   "ground",
   "prop",

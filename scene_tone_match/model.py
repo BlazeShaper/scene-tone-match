@@ -23,6 +23,8 @@ FRAME = (960, 600)
 MEAN = np.array([.485, .456, .406], "f4")
 STD = np.array([.229, .224, .225], "f4")
 LUMA = np.array([.213, .715, .072], "f4")
+_LUMA_709 = np.array([0.2126, 0.7152, 0.0722], "f4")
+_TEX_CACHE: dict[Path, dict] = {}
 
 
 def load_frame(path_or_image) -> Image.Image:
@@ -312,9 +314,8 @@ def correct_contrast(reference, render, start: int, levels=(0, 1, 2), preserved=
 def light_health(image) -> dict:
     """Reference-free single-frame lighting diagnostics on CPU (~2 ms)."""
     im = np.asarray(load_frame(image), "f4") / 255.0
-    weights = np.array([0.2126, 0.7152, 0.0722], "f4")
-    lum = im @ weights
-    lin = _srgb_to_linear(im) @ weights
+    lum = im @ _LUMA_709
+    lin = _srgb_to_linear(im) @ _LUMA_709
     median = float(np.median(lum))
     shadows = float((lum < 0.02).mean())
     highlights = float((lum > 0.98).mean())
@@ -337,6 +338,284 @@ def light_health(image) -> dict:
         flags=flags,
         status="warning" if flags else "ok",
     )
+
+
+def _defect_blocks(plane: np.ndarray, patch: int = 12) -> np.ndarray:
+    h, w = FRAME[1] // patch, FRAME[0] // patch
+    return plane[:h * patch, :w * patch].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+
+
+def _defect_regions(mask: np.ndarray, minimum: int, correlations: np.ndarray | None = None,
+                    patch: int = 12) -> list[dict]:
+    h, w = FRAME[1] // patch, FRAME[0] // patch
+    remaining = mask.reshape(h, w).copy()
+    regions = []
+    for start in np.flatnonzero(mask).tolist():
+        row, col = divmod(start, w)
+        if not remaining[row, col]:
+            continue
+        remaining[row, col] = False
+        stack = [(row, col)]
+        cells = []
+        x0 = x1 = col
+        y0 = y1 = row
+        while stack:
+            y, x = stack.pop()
+            cells.append(y * w + x)
+            x0, x1 = min(x0, x), max(x1, x)
+            y0, y1 = min(y0, y), max(y1, y)
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and remaining[ny, nx]:
+                    remaining[ny, nx] = False
+                    stack.append((ny, nx))
+        if len(cells) < minimum:
+            continue
+        region = dict(size=len(cells), bbox=[x0 * patch, y0 * patch, (x1 + 1) * patch, (y1 + 1) * patch])
+        if correlations is not None:
+            mean_r = float(correlations[cells].mean())
+            if mean_r >= 0.55:
+                continue
+            region["mean_r"] = mean_r
+        regions.append(region)
+    return sorted(regions, key=lambda r: -r["size"])
+
+
+def _defect_finding(kind: str, regions: list[dict] | None = None, patch: int = 12) -> dict:
+    grid_n = (FRAME[1] // patch) * (FRAME[0] // patch)
+    if regions is None:
+        bbox, pct, regions = [0, 0, FRAME[0], FRAME[1]], 100.0, []
+    elif regions:
+        left, top, right, bottom = zip(*(r["bbox"] for r in regions))
+        bbox = [min(left), min(top), max(right), max(bottom)]
+        pct = 100.0 * sum(r["size"] for r in regions) / grid_n
+    else:
+        bbox, pct = None, 0.0
+    return dict(status="ok" if kind == "clean" else "defect", defect_type=kind,
+                bbox=bbox, affected_pct=pct, regions=regions)
+
+
+def detect_defects(reference, current, *, tau_exp: float = 0.15, tau_cont: float = 0.08,
+                   tau_fog: float = 0.22, min_geo_patches: int = 20,
+                   min_light_patches: int = 64) -> dict:
+    """Detect 3D scene defects between two same-camera frames on CPU (~8 ms, 0 KB weights).
+
+    Distinguishes `broken_frame`, `camera_shift`, `geometry_defect` (missing/moved 3D objects
+    with exact pixel `bbox` and `regions`), and `local_light_defect` (dead local light) while
+    staying immune to global exposure, contrast, fog, and colour-tone shifts.
+    """
+    ref_pil, cur_pil = load_frame(reference), load_frame(current)
+    ref_im = np.asarray(ref_pil, "f4") / 255.0
+    cur_im = np.asarray(cur_pil, "f4") / 255.0
+    lum = cur_im @ _LUMA_709
+    median_luma = float(np.median(lum))
+    std = float(lum.std())
+    highlight_clip = float((lum > 0.98).mean())
+    if (median_luma < 0.015 and std < 0.025) or highlight_clip > 0.70 or std < 0.020:
+        return _defect_finding("broken_frame")
+
+    ch = _patch_light_stats(ref_pil, cur_pil)
+    if sum(s["valid"] for s in ch) < 2:
+        return _defect_finding("camera_shift")
+
+    a, b = _defect_blocks(ref_im @ _LUMA_709), _defect_blocks(cur_im @ _LUMA_709)
+    unclip = (a.max(1) > 0.04) & (a.min(1) < 0.96) & (b.max(1) > 0.04) & (b.min(1) < 0.96)
+    a -= a.mean(1, keepdims=True)
+    b -= b.mean(1, keepdims=True)
+    sa = np.sqrt(np.einsum("ij,ij->i", a, a) / a.shape[1])
+    sb = np.sqrt(np.einsum("ij,ij->i", b, b) / b.shape[1])
+    cov = np.einsum("ij,ij->i", a, b) / a.shape[1]
+    r = np.divide(cov, sa * sb, out=np.zeros_like(cov), where=(sa * sb > 0))
+    tex = unclip & (np.maximum(sa, sb) >= 0.025)
+    broken = tex & (r < 0.65)
+    n_tex = int(tex.sum())
+    luma_aligned = float((tex & (r >= 0.85)).sum()) / max(n_tex, 1)
+    if n_tex >= 40 and float(broken.sum()) / n_tex >= 0.45 and luma_aligned < 0.40:
+        return _defect_finding("camera_shift")
+    regions = _defect_regions(broken, min_geo_patches, r)
+    if regions:
+        return _defect_finding("geometry_defect", regions)
+
+    # Global exposure, contrast, and fog gates before flagging a local light outage.
+    if _channel_tone_opposing(ch, "ml", 0.05, 0.08):
+        exp_val = 0.0
+    else:
+        ml, sl, sl_ml, e05, iqr = _channel_weighted(ch, "ml", "sl", "sl_ml", "e05", "ls_iqr")
+        exp_val = 0.0 if (ml * sl <= 0.0 or ml * e05 <= 0.0
+                          or abs(sl_ml) > 0.45 * max(abs(ml), abs(sl), 0.12)
+                          or iqr > 0.50 * abs(ml)) else ml
+    if _channel_tone_opposing(ch, "ls", 0.03, 0.04):
+        cnt_val = 0.0
+    else:
+        ls, c_iqr, c_sl_ml, resid = _channel_weighted(ch, "ls", "ls_iqr", "sl_ml", "resid")
+        cnt_val = 0.0 if (ls * c_sl_ml <= 0.0 or abs(c_sl_ml) < 0.30 * abs(ls)
+                          or c_iqr > 0.45 * max(abs(ls), 0.10) or resid > 0.012) else ls
+    fd, _ = fog_delta(ref_pil, cur_pil)
+    if abs(exp_val) < tau_exp and abs(cnt_val) < tau_cont and abs(fd) < tau_fog:
+        m_ref = _defect_blocks(_srgb_to_linear(ref_im) @ _LUMA_709).mean(1)
+        m_cur = _defect_blocks(_srgb_to_linear(cur_im) @ _LUMA_709).mean(1)
+        ml_p = np.log2((m_cur + 1e-4) / (m_ref + 1e-4))
+        ml_bg = float(np.percentile(ml_p, 90))
+        if abs(ml_bg) < 0.25:
+            dark_crater = (m_ref > 0.005) & (ml_p < -0.75) & ((ml_p - ml_bg) < -0.75)
+            regions = _defect_regions(dark_crater, min_light_patches)
+            if regions:
+                return _defect_finding("local_light_defect", regions)
+    return _defect_finding("clean", [])
+
+
+def composition_audit(image, seg: dict) -> dict:
+    """Reference-free framing and depth-layering audit on top of `segment()` (0 KB extra weights)."""
+    im = np.asarray(load_frame(image), "f4") / 255.0
+    classes, depth = np.asarray(seg["classes"]), np.asarray(seg["depth"])
+    if classes.shape != (30, 48) or depth.shape != (30, 48):
+        raise ValueError("Expected 30x48 segmentation classes and depth maps")
+    near, mid, far = (float((depth == k).mean()) for k in range(3))
+    ground, prop, structure = (float((classes == k).mean()) for k in range(3))
+    entropy = -sum(p * math.log(p) for p in (near, mid, far) if p > 0.0) / math.log(3.0)
+    entropy = min(1.0, max(0.0, entropy))
+
+    luma = im @ _LUMA_709
+    dy, dx = np.gradient(luma)
+    g = np.hypot(dx, dy)
+    density = float(g.mean())
+    total = float(g.sum()) + 1e-8
+    top = float(g[:300].sum()) / total
+    left = float(g[:, :480].sum()) / total
+
+    flags = []
+    if near >= 0.72 or (density < 0.015 and far < 0.05):
+        flags.append("blocked_camera")
+    if ((far >= 0.78 and top < 0.25) or (ground < 0.05 and far >= 0.75)
+            or (ground < 0.10 and prop < 0.04 and near < 0.72)):
+        flags.append("sky_heavy")
+    if (ground >= 0.65 and far < 0.12) or (near + mid >= 0.92 and ground >= 0.58):
+        flags.append("floor_heavy")
+    if entropy < 0.45:
+        flags.append("flat_depth")
+    penalties = {"blocked_camera": 45, "sky_heavy": 35, "floor_heavy": 35, "flat_depth": 20}
+    score = 100.0 - sum(penalties[f] for f in flags)
+    if abs(left - 0.5) > 0.25:
+        score -= 10.0
+    critical = any(f in flags for f in ("blocked_camera", "sky_heavy", "floor_heavy"))
+    return dict(
+        near_share=near, mid_share=mid, far_share=far,
+        ground_share=ground, prop_share=prop, structure_share=structure,
+        depth_entropy=entropy, edge_density=density,
+        top_edge_share=top, left_edge_share=left,
+        flags=flags, score=float(np.clip(score, 0.0, 100.0)),
+        critical=critical, status="warning" if critical else "ok",
+    )
+
+
+def texture_features(image) -> np.ndarray:
+    """Extract 12 domain-invariant texture & chromaticity features on CPU (~12 ms)."""
+    im = np.asarray(load_frame(image), "f4") / 255.0
+    r, g, b = im.transpose(2, 0, 1)
+    y = 0.299 * r + 0.587 * g + 0.114 * b
+    excess = np.minimum(r, b) - g
+    mag = ((r > 0.45) & (b > 0.40) & (excess > 0.18)).mean()
+    mag_strong = ((r > 0.65) & (b > 0.60) & (g < 0.35)).mean()
+    mag_p95 = np.percentile(np.maximum(0.0, excess), 95)
+
+    dx2, dy2 = y[:, 2:] - y[:, :-2], y[2:] - y[:-2]
+    dx4, dy4 = y[:, 4:] - y[:, :-4], y[4:] - y[:-4]
+    rev2 = 0.5 * ((dx2[:, 2:] * dx2[:, :-2] < -0.008).mean()
+                  + (dy2[2:] * dy2[:-2] < -0.008).mean())
+    rev4 = 0.5 * ((dx4[:, 4:] * dx4[:, :-4] < -0.012).mean()
+                  + (dy4[4:] * dy4[:-4] < -0.012).mean())
+    t16 = y[:592, :].reshape(37, 16, 60, 16).transpose(0, 2, 1, 3).reshape(-1, 256)
+    lo, hi = np.percentile(t16, (15, 85), axis=1, keepdims=True)
+    span = hi - lo
+    near = ((t16 <= lo + 0.25 * span) | (t16 >= hi - 0.25 * span)).mean(axis=1)
+    bimodal = ((span[:, 0] > 0.18) & (near > 0.78)).mean()
+    t4 = y.reshape(150, 4, 240, 4).std(axis=(1, 3))
+    t4_med, t4_p25 = np.percentile(t4, (50, 25))
+
+    s = r + g + b + 1e-4
+    rn, bn = r / s, b / s
+    lit = (y[:-1, :-1] > 0.04) & (y[:-1, 1:] > 0.04) & (y[1:, :-1] > 0.04)
+    cg = (np.hypot(rn[:-1, 1:] - rn[:-1, :-1], rn[1:, :-1] - rn[:-1, :-1])
+          + np.hypot(bn[:-1, 1:] - bn[:-1, :-1], bn[1:, :-1] - bn[:-1, :-1]))
+    gradients = cg[lit]
+    cg_mean = gradients.mean() if gradients.size else 0.0
+    cg_p90 = np.percentile(gradients, 90) if gradients.size else 0.0
+    rn_lit, bn_lit = rn[:-1, :-1][lit], bn[:-1, :-1][lit]
+    chr_e1 = chr_e2 = 0.0
+    if rn_lit.size >= 2:
+        eig = np.linalg.eigvalsh(np.cov(rn_lit, bn_lit))
+        chr_e1, chr_e2 = np.sqrt(np.maximum(eig[::-1], 0.0))
+    return np.array([mag, mag_strong, mag_p95, rev2, rev4, bimodal, t4_med, t4_p25,
+                     cg_mean, cg_p90, chr_e1, chr_e2], dtype=np.float32)
+
+
+def _load_texture_head(weights: str | Path = WEIGHTS) -> dict:
+    path = Path(weights)
+    if path.is_dir():
+        path = path / "texture_head.npz"
+    key = path.resolve()
+    if key not in _TEX_CACHE:
+        z = np.load(key, allow_pickle=False)
+        _TEX_CACHE[key] = dict(
+            W=z["W"].astype("f4"), b=z["b"].astype("f4"),
+            mu=z["mu"].astype("f4"), sd=z["sd"].astype("f4"),
+            classes=[str(c) for c in z["classes"].tolist()],
+        )
+    return _TEX_CACHE[key]
+
+
+def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
+    """Reference-free material/texture defect audit on CPU (~12 ms, 1.7 KB trained head).
+
+    Classifies `clean`, `missing_magenta`, `checkerboard_uv`, and `untextured_clay`,
+    and reports a `0..100` `quality_score` (`100 * P(clean)`).
+    """
+    head = _load_texture_head(weights)
+    x = texture_features(image)
+    logits = ((x - head["mu"]) / head["sd"]) @ head["W"] + head["b"]
+    exp = np.exp(logits - logits.max())
+    probs = exp / exp.sum()
+    idx = int(np.argmax(probs))
+    pred = head["classes"][idx]
+    clean_idx = head["classes"].index("clean") if "clean" in head["classes"] else 0
+    return dict(
+        status="ok" if pred == "clean" else "defect",
+        predicted=pred,
+        quality_score=round(float(100.0 * probs[clean_idx]), 2),
+        probabilities={c: round(float(p), 4) for c, p in zip(head["classes"], probs)},
+    )
+
+
+def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float = 0.15,
+                contrast_tau: float = 0.08, weights: str | Path = WEIGHTS) -> dict:
+    """CPU-only multi-layer scene audit (lighting health + texture; + defects/exposure/contrast/fog with reference)."""
+    cur = load_frame(frame)
+    health = light_health(cur)
+    tex = texture_audit(cur, weights=weights)
+    issues = []
+    out = dict(light_health=health, texture=tex)
+    if health["status"] != "ok":
+        issues.append("light_health")
+    if tex["status"] != "ok":
+        issues.append(f"texture:{tex['predicted']}")
+    if reference is not None:
+        ref = load_frame(reference)
+        defects = detect_defects(ref, cur)
+        exp = recommend_exposure(ref, cur, tau=exp_tau)
+        cnt = recommend_contrast(ref, cur, tau=contrast_tau)
+        fog = recommend_fog(ref, cur, tau=fog_tau)
+        out.update(defects=defects, exposure=exp, contrast=cnt, fog=fog)
+        if defects["status"] != "ok":
+            issues.insert(0, f"defect:{defects['defect_type']}")
+        if exp["step"] != 0:
+            issues.append("exposure")
+        if cnt["step"] != 0:
+            issues.append("contrast")
+        if fog["step"] != 0:
+            issues.append("fog")
+    has_defect = any(i.startswith(("defect:", "texture:")) for i in issues)
+    out["issues"] = issues
+    out["status"] = "defect" if has_defect else ("warning" if issues else "ok")
+    return out
 
 
 def _head_module():
@@ -381,6 +660,7 @@ class SceneToneMatch:
         self.head.eval().to(self.device)
         n = np.load(w / "head_norm.npz")
         self.mu, self.sd = n["mu"], n["sd"]
+        self.weights_dir = w
         t = np.load(w / "tone.npz")
         self.tone_w = {k: t[k].astype("f8") for k in t.files}
 
@@ -581,6 +861,55 @@ class SceneToneMatch:
     def light_health(image) -> dict:
         """Reference-free single-frame lighting diagnostics on CPU (~2 ms)."""
         return light_health(image)
+
+    @staticmethod
+    def detect_defects(reference, current, **kw) -> dict:
+        """Detect 3D geometry, local light, camera shift, and broken-frame defects on CPU (~8 ms)."""
+        return detect_defects(reference, current, **kw)
+
+    def composition_audit(self, image, seg: dict | None = None) -> dict:
+        """Reference-free framing and depth-layering audit reusing `segment()` (0 KB extra weights)."""
+        im = load_frame(image)
+        return composition_audit(im, self.segment(im) if seg is None else seg)
+
+    def texture_audit(self, image) -> dict:
+        """Reference-free material/texture defect audit on CPU (~12 ms, 1.7 KB head)."""
+        return texture_audit(image, weights=self.weights_dir)
+
+    def audit(self, frame, reference=None) -> dict:
+        """Full 4-layer scene audit (lighting health + composition + texture; + defects/exposure/contrast/fog/tone with reference)."""
+        cur = load_frame(frame)
+        seg = self.segment(cur)
+        fc = self.cfg.get("fog", {})
+        ec = self.cfg.get("exposure", {})
+        cc = self.cfg.get("contrast", {})
+        out = audit_frame(
+            cur, reference,
+            fog_tau=float(fc.get("tau", 0.035)),
+            exp_tau=float(ec.get("tau", 0.15)),
+            contrast_tau=float(cc.get("tau", 0.08)),
+            weights=self.weights_dir,
+        )
+        comp = composition_audit(cur, seg)
+        out["composition"] = comp
+        if comp["status"] != "ok":
+            out["issues"].append("composition")
+        if reference is not None:
+            ref = load_frame(reference)
+            ref_tone = self.tone(ref)
+            cur_tone = self.tone(cur, depth=seg["depth"])
+            d = ref_tone - cur_tone
+            tau = self.cfg["tone"]["tau"]
+            step = 0 if abs(d) < tau else (1 if d > 0 else -1)
+            tone_r = dict(reference=round(ref_tone, 3), current=round(cur_tone, 3),
+                          difference=round(d, 3), step=step,
+                          action={0: "keep", 1: "one step warmer", -1: "one step cooler"}[step])
+            out["tone"] = tone_r
+            if step != 0:
+                out["issues"].append("tone")
+        has_defect = any(i.startswith(("defect:", "texture:")) for i in out["issues"])
+        out["status"] = "defect" if has_defect else ("warning" if out["issues"] else "ok")
+        return out
 
     # ---------- decisions
     def recommend(self, reference, current) -> dict:

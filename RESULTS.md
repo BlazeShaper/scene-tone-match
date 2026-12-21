@@ -272,7 +272,7 @@ Target: close the real-game fog gap left after Stage 11 and Stage 14 (the style 
 
 **Accepted (5 of 5 criteria passed, 0 wrong steps across all 594 closed-loop cases and 396 recommendations).** Shipped in 0.10.0 as `fog_delta`, `recommend_fog`, `correct_fog`, `set_fog_tau`, and CLI commands `fog-delta` and `recommend-fog` (0 KB added weights, CPU-only, ~5 ms per comparison).
 
-## Stages 22–24: calibration-free exposure, contrast, and single-frame lighting health (0.11, this release)
+## Stages 22–24: calibration-free exposure, contrast, and single-frame lighting health (0.11)
 Target: extend `scene-tone-match` beyond fog and colour tone to detect and safely correct linear-light exposure (`tonemap_exposure`) and global contrast (`adjustment_contrast`) without cross-talk between exposure, contrast, fog, or tone, plus add reference-free single-frame lighting health diagnostics (`light_health`).
 
 - **Method (0 KB weights, CPU-only, ~6 ms per pair):**
@@ -295,6 +295,52 @@ Target: extend `scene-tone-match` beyond fog and colour tone to detect and safel
 | Single-frame `light_health` (`median_ev` & `dynamic_range_ev`) | **100.0 % (24/24)** | **100.0 % (30/30)** |
 
 **Accepted (6 of 6 criteria passed, 0 wrong steps across all 972 closed-loop cases and 648 recommendations, 100 % cross-immunity across 1584 pairs).** Shipped in 0.11.0 as `exposure_delta`, `recommend_exposure`, `correct_exposure`, `contrast_delta`, `recommend_contrast`, `correct_contrast`, `light_health`, `scan --cpu-only`, and CLI commands `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, and `light-health`.
+
+## Stages 25–36: four-layer 3D scene auditing — geometry defects, composition, and texture quality (0.12, this release)
+Target: expand `scene-tone-match` from lighting, fog, and tone into a full four-layer 3D visual quality auditor covering 3D scene/geometry defects, reference-free framing composition, and material/texture defects.
+
+- **Layer 1 exploration (Stages 25–26, shadow/SSAO & material saturation, not shipped):**
+  - Pure dielectric roughness sweeps on dark stone/wood shifted high-frequency specular statistics by only 1–3 % (too weak for dark matte surfaces).
+  - Stage 25 (`3/6` rejected) and Stage 26 (`5/6` rejected, 558 blind PNGs) showed saturation passed every real-game and synthetic criterion (`97.2 %` real-game, `100 %` synthetic, `99.88 %` cross-immunity, `0` wrong steps), while synthetic shadow missed one gate; deferred to prioritize Layers 2–4.
+- **Layer 2 — 3D geometry & scene defect detection (`detect_defects`, Stages 27, 31, 33, 35, 36):**
+  - Calibration-free CPU detector (`0 KB` weights, ~8 ms/pair) classifying `broken_frame`, `camera_shift`, `geometry_defect` (missing/moved 3D objects with pixel `bbox` and connected `regions`), `local_light_defect` (dead local light), and `clean`, while staying immune to global exposure, contrast, fog, and colour-tone shifts.
+  - Rejected iterations: Stage 27 (`5/6`: 3 fog pairs triggered 25–50 patch false `local_light_defect` vs 887–1385 patch true craters), Stage 31 (`3/6`: dark fog in synthetic `w21` tripped `local_light_defect` without a global `fog_delta` gate, and un-frozen player physics drifted cameras in two rooms), Stage 33 (`5/6`: real-game 4/4 `100 %` geo/cam/broken/neg, synthetic negative missed on 10–16 patch horizon wisps), Stage 35 (`5/6`: `312/312 = 100 %` on all non-light cases, missed `malikane_light` by 1 frame when small-room dead lamps darkened >25 % of the frame).
+  - **Stage 36 (final locked dual blind test, 6 of 6 criteria PASSED; `results/h19_stage36_scene_defects_blind.json`):** `min_geo_patches=20`, `min_light_patches=64`, `|fog_delta| < 0.22`, `P90` background anchor (`|ml_bg| < 0.25`), scored once on **336 brand-new blind PNGs** (24 new real-game poses, 192 PNGs + 3 new synthetic worlds `w15/16/17`, 144 PNGs):
+
+| Stage 36 locked blind test (336 PNGs) | Real PBR game (24 new poses, 192 PNGs) | Synthetic 3 worlds (`w15/16/17`, 144 PNGs) |
+|---|---:|---:|
+| Geometry defects (`missing` + `moved` + `bbox`) | **97.9 % (47/48)** | **100.0 % (36/36)** |
+| Local light outage (`dead_light`) | **95.8 % (23/24)** | — |
+| Camera shift (`+16°` yaw) | **100.0 % (24/24)** | **100.0 % (18/18)** |
+| Broken frame (black / blown / flat) | **100.0 % (24/24)** | — |
+| Negative-control immunity (`exp / cnt / fog / tone`) | **100.0 % (48/48, 0 false)** | **100.0 % (72/72, 0 false)** |
+| Identity (`ref == ref`) | **100.0 % (24/24)** | **100.0 % (18/18)** |
+
+- **Layer 3 — Reference-free framing & composition audit (`composition_audit`, Stages 28 & 30):**
+  - Reuses existing `SceneToneMatch.segment()` 30 x 48 surface/depth grid (`0 KB` added weights, ~11 ms over `segment`) to flag `blocked_camera`, `sky_heavy`, `floor_heavy`, and `flat_depth`, plus a `0..100` framing score.
+  - Stage 28 (`3/5` rejected, 152 PNGs) caught `blocked` (`90 %`) and `floor` (`100 %`) cleanly but missed indoor ceiling-pitched `sky` shots (`35 %`) where `structure` replaced `far`; adding `(ground < 0.10 and prop < 0.04 and near < 0.72)` resolved indoor upward tilts cleanly.
+  - **Stage 30 (final locked dual blind test, 5 of 5 criteria PASSED; `results/h20_stage30_composition_blind.json`):** Scored once on **152 brand-new blind PNGs** (20 new real-game poses, 80 PNGs + 3 unseen synthetic worlds `w6/7/8`, 72 PNGs):
+
+| Stage 30 locked blind test (152 PNGs) | Real PBR game (20 new poses, 80 PNGs) | Synthetic 3 worlds (`w6/7/8`, 72 PNGs) |
+|---|---:|---:|
+| Eye-level `good` frames (`status == ok`) | **100.0 % (20/20)** | **100.0 % (18/18)** |
+| Bad framing flagged (`status == warning`) | **95.0 % (57/60)** | **92.6 % (50/54)** |
+| Error-type recall (`blocked / sky / floor`) | **90 % / 95 % / 90 %** | **100 % / 77.8 % / 100 %** |
+| Score gap (`mean_good - mean_bad`) & paired ranking | **+56.1 pts (95.0 % paired)** | **+67.9 pts (92.6 % paired)** |
+
+- **Layer 4 — Domain-invariant material & texture defect audit (`texture_audit`, Stages 29, 32, 34):**
+  - Trained exclusively on synthetic worlds (`w0..w11`, 480 PNGs, 4-fold world-grouped CV `97.7 %`, `C=3.0`) with **zero real-game training frames**, producing a `1,696 B` (`1.7 KB`) L2 multinomial head (`weights/texture_head.npz`) over 12 lighting-invariant physical texture and chromaticity features (~12 ms CPU, no DINOv2 or GPU required).
+  - Rejected iterations: Stage 29 (`3/5`: 2304-dim DINOv2 mean/std overwhelmed 24 pixel features and memorized synthetic vs real domains — `100 %` synthetic, `25 %` real game); Stage 32 (`4/5`: replacing DINOv2 with 12 physical chromaticity/micro-grain/reversal features + procedural PBR shader jumped real-game transfer to `95.3 %` with `100 %` on all 3 defect classes, missing `clean` by 1 frame at `81.25 %` because training clean amplitude was 2x higher than real stone).
+  - **Stage 34 (final locked dual blind test, 5 of 5 criteria PASSED; `results/h21_stage34_texture_audit_blind.json`):** Varying procedural PBR amplitude `tex_amp` in `[0.40, 0.75]` across training worlds, scored once on **184 brand-new blind PNGs** (3 unseen synthetic worlds `w26/27/28`, 120 PNGs + 16 brand-new real-game PBR poses, 64 PNGs):
+
+| Stage 34 locked blind test (184 PNGs) | Synthetic unseen (`w26/27/28`, 120 PNGs) | Real PBR game zero-shot (16 new poses, 64 PNGs) |
+|---|---:|---:|
+| 4-class accuracy (`clean / magenta / checker / clay`) | **98.3 % (118/120)** | **95.3 % (61/64)** |
+| Binary defect accuracy (`clean` vs defect) | **98.3 % (118/120)** | **98.4 % (63/64)** |
+| Per-class recall (`clean / magenta / checker / clay`) | **93.3 % / 100 % / 100 % / 100 %** | **100 % / 100 % / 100 % / 81.3 %** |
+| Quality score gap (`mean_clean - mean_defect`) | **+87.8 pts** (`89.1` vs `1.3`) | **+85.6 pts** (`96.1` vs `10.4`) |
+
+**All three new layers accepted (Stage 36 `6/6`, Stage 30 `5/5`, Stage 34 `5/5`).** Shipped in 0.12.0 as `detect_defects`, `composition_audit`, `texture_features`, `texture_audit`, `audit_frame`, `SceneToneMatch.audit`, `weights/texture_head.npz` (`1.7 KB`), and CLI commands `detect-defects`, `texture-audit`, `composition`, and `audit`.
 
 ## Next steps
 - More real games, and human preference judgements.
