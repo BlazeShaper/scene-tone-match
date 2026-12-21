@@ -1,0 +1,242 @@
+{
+  "stage": "stage41",
+  "version": "0.14.0",
+  "description": "Locked dual blind test of calibration-free pairwise tone_delta / recommend_tone / correct_tone (0 KB weights, CPU ~5 ms, Koschmieder sl_ml fog gate) across 24 brand-new real PBR game poses (216 PNGs), 3 unseen multi-tonemap synthetic worlds (Linear w21 / ACES w22 / AgX w23, 270 PNGs), and 4 unseen third-party Godot 4 worlds (384 PNGs).",
+  "lock_sha256": "aedb534a5303ae492459cabe7de6780733ce3e25f33caa5f162268a18ebaf111",
+  "result_sha256": "eb527d8aaa18a6ccd478353c05df505e6f9fd4039966e93b42b57f6f750506ac",
+  "passed": 6,
+  "accept_tone": true,
+  "criteria": {
+    "malikane_tone": true,
+    "synthetic_tone": true,
+    "malikane_cross": true,
+    "synthetic_cross": true,
+    "misaligned_guard": true,
+    "integrity": true
+  },
+  "verified_png": 486,
+  "weight_bytes": 0,
+  "malikane_24_new_poses": {
+    "t0_lt_t2": {
+      "ok": 24,
+      "n": 24,
+      "pct": 100.0
+    },
+    "t0_lt_t1_lt_t2": {
+      "ok": 24,
+      "n": 24,
+      "pct": 100.0
+    },
+    "correct_tone": {
+      "ok": 216,
+      "n": 216,
+      "pct": 100.0,
+      "wrong": 0
+    },
+    "recommend_tone": {
+      "ok": 144,
+      "n": 144,
+      "pct": 100.0,
+      "wrong": 0,
+      "keep": 0
+    },
+    "cross_keep": {
+      "ok": 72,
+      "n": 72,
+      "pct": 100.0
+    },
+    "cross_details": {
+      "e0_to_e2": {
+        "ok": 24,
+        "n": 24,
+        "pct": 100.0
+      },
+      "c0_to_c2": {
+        "ok": 24,
+        "n": 24,
+        "pct": 100.0
+      },
+      "f0_to_f3": {
+        "ok": 24,
+        "n": 24,
+        "pct": 100.0
+      }
+    },
+    "misaligned_guard": {
+      "ok": 24,
+      "n": 24,
+      "pct": 100.0
+    }
+  },
+  "synthetic_linear_aces_agx": {
+    "t0_lt_t2": {
+      "ok": 30,
+      "n": 30,
+      "pct": 100.0
+    },
+    "t0_lt_t1_lt_t2": {
+      "ok": 30,
+      "n": 30,
+      "pct": 100.0
+    },
+    "correct_tone": {
+      "ok": 270,
+      "n": 270,
+      "pct": 100.0,
+      "wrong": 0
+    },
+    "recommend_tone": {
+      "ok": 180,
+      "n": 180,
+      "pct": 100.0,
+      "wrong": 0,
+      "keep": 0
+    },
+    "cross_keep": {
+      "ok": 150,
+      "n": 150,
+      "pct": 100.0
+    },
+    "cross_details": {
+      "t1_to_exp_lo": {
+        "ok": 30,
+        "n": 30,
+        "pct": 100.0
+      },
+      "t1_to_exp_hi": {
+        "ok": 30,
+        "n": 30,
+        "pct": 100.0
+      },
+      "t1_to_cnt_lo": {
+        "ok": 30,
+        "n": 30,
+        "pct": 100.0
+      },
+      "t1_to_cnt_hi": {
+        "ok": 30,
+        "n": 30,
+        "pct": 100.0
+      },
+      "t1_to_fog_hi": {
+        "ok": 30,
+        "n": 30,
+        "pct": 100.0
+      },
+      "t1_to_fog_lo": {
+        "ok": 30,
+        "n": 30,
+        "pct": 100.0
+      }
+    },
+    "misaligned_guard": {
+      "ok": 29,
+      "n": 30,
+      "pct": 96.6667
+    }
+  },
+  "misaligned_guard_combined": {
+    "ok": 53,
+    "n": 54,
+    "pct": 98.1481
+  },
+  "unseen4_third_party_pairwise_tone": {
+    "version": "0.14.0",
+    "overall": {
+      "tone_dir": {
+        "ok": 20,
+        "n": 32,
+        "pct": 62.5
+      },
+      "tone_order": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "tone_cross_keep": {
+        "ok": 48,
+        "n": 48,
+        "pct": 100.0
+      },
+      "tone_cam_guard": {
+        "ok": 8,
+        "n": 16,
+        "pct": 50.0
+      }
+    },
+    "per_world": {
+      "graphics_settings": {
+        "dir": [
+          0,
+          8
+        ],
+        "order": [
+          4,
+          4
+        ],
+        "cross": [
+          12,
+          12
+        ],
+        "guard": [
+          0,
+          4
+        ]
+      },
+      "material_testers": {
+        "dir": [
+          6,
+          8
+        ],
+        "order": [
+          4,
+          4
+        ],
+        "cross": [
+          12,
+          12
+        ],
+        "guard": [
+          4,
+          4
+        ]
+      },
+      "tonemap_color_correction": {
+        "dir": [
+          6,
+          8
+        ],
+        "order": [
+          4,
+          4
+        ],
+        "cross": [
+          12,
+          12
+        ],
+        "guard": [
+          0,
+          4
+        ]
+      },
+      "decals": {
+        "dir": [
+          8,
+          8
+        ],
+        "order": [
+          4,
+          4
+        ],
+        "cross": [
+          12,
+          12
+        ],
+        "guard": [
+          4,
+          4
+        ]
+      }
+    }
+  }
+}

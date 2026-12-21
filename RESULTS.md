@@ -342,7 +342,7 @@ Target: expand `scene-tone-match` from lighting, fog, and tone into a full four-
 
 **All three new layers accepted (Stage 36 `6/6`, Stage 30 `5/5`, Stage 34 `5/5`).** Shipped in 0.12.0 as `detect_defects`, `composition_audit`, `texture_features`, `texture_audit`, `audit_frame`, `SceneToneMatch.audit`, `weights/texture_head.npz` (`1.7 KB`), and CLI commands `detect-defects`, `texture-audit`, `composition`, and `audit`.
 
-## Stages 37–39: cross-world third-party Godot 4 stress audit & hardening (0.13, this release)
+## Stages 37–39: cross-world third-party Godot 4 stress audit & hardening (0.13)
 Target: break single-game overfitting by testing `0.12.0` across **9 independent third-party Godot 4 3D worlds** (`godot-demo-projects`), split cleanly into 5 diagnostic worlds (Stage 37: `global_illumination`, `lights_and_shadows`, `platformer`, `truck_town`, `volumetric_fog`; 720 PNGs) and **4 completely unseen locked blind holdout worlds** (Stage 39: `graphics_settings` [PolyHaven PBR], `material_testers` [AgX], `tonemap_color_correction` [Filmic], `decals`; 384 PNGs).
 
 - **Five real cross-world gaps exposed in Stage 37 (720 PNGs):**
@@ -365,6 +365,24 @@ Target: break single-game overfitting by testing `0.12.0` across **9 independent
 | Single-prop checkerboard UV (`+ bbox`) | 0/16 (0.0 %) | **15/16 (93.8 %)** | **+93.8 pp** |
 
 Zero regression across Stages 21, 24, 30 (Malikane `bad` improved `57/60 -> 59/60`), 34, and 36 (`0/336` diffs). Shipped in 0.13.0.
+
+## Stages 40–41: calibration-free pairwise tone across Linear / ACES / AgX & third-party worlds (0.14, this release)
+Target: eliminate the per-game calibration and DINOv2 dependency for same-camera tone auditing (`tone_delta`, `recommend_tone`, `correct_tone`; `0 KB` weights, ~5 ms CPU), while remaining immune to global exposure, contrast, and tinted-fog shifts across arbitrary tonemappers and third-party 3D worlds.
+
+- **Stage 40 (rejected, `5/6`, 486 brand-new blind PNGs):** Measured linear `r["ml"] - b["ml"]` on aligned `12 x 12` patches with `abs(fd) >= 0.05 and abs(rb) < abs(fd)` fog gating across 24 brand-new real-game poses (216 PNGs) and 3 unseen multi-tonemap synthetic worlds (`w18` Linear, `w19` ACES, `w20` AgX; 270 PNGs). Achieved **100.0 %** on every tone ordering (`24/24`, `30/30`), closed-loop correction (`216/216`, `270/270`, 0 wrong), and exposure/contrast immunity (`168/168`), but missed `malikane_cross` (`62/72 = 86.1 %`) because cool tinted fog in warm indoor rooms shifted `|rb| > |fd|` on `10/24` fog pairs (`f0 -> f3`).
+- **Koschmieder `sl_ml` physical fix:** Under `I' = t*I + (1-t)*C_fog`, adding fog (`fd > 0`) adds an additive veiling floor while attenuating contrast uniformly, forcing the contrast-to-mean ratio `sl_ml = log2((std'/mean')/(std/mean))` opposite in sign to `fd` across both R and B (`r["sl_ml"] * fd <= 0` and `b["sl_ml"] * fd <= 0`). Pure multiplicative white-balance/tone shifts preserve `std/mean` (`sl_ml ~= 0`).
+- **Stage 41 (final locked dual blind test, 6 of 6 criteria PASSED; `results/h23_stage41_pairwise_tone_blind.json`):** Scored once on **486 brand-new blind PNGs** (24 brand-new real-game poses `s41_*` disjoint from all 653 prior poses, 216 PNGs + 3 brand-new multi-tonemap synthetic worlds `w21` Linear, `w22` ACES, `w23` AgX, 270 PNGs), plus zero-leakage evaluation on the 4 unseen third-party Godot 4 worlds (384 PNGs):
+
+| Stage 41 locked blind test (486 PNGs) + unseen4 (384 PNGs) | Real PBR game (24 new poses, 216 PNGs) | Synthetic Linear / ACES / AgX (`w21/22/23`, 270 PNGs) | Unseen 4 third-party worlds (384 PNGs) |
+|---|---:|---:|---:|
+| Tone ordering (`t0 < t1 < t2`) | **100.0 % (24/24)** | **100.0 % (30/30)** | **100.0 % (16/16)** *(vs 25.0 % single-frame)* |
+| Closed-loop `correct_tone` | **100.0 % (216/216, 0 wrong)** | **100.0 % (270/270, 0 wrong)** | — |
+| One-shot `recommend_tone` | **100.0 % (144/144, 0 wrong)** | **100.0 % (180/180, 0 wrong)** | — |
+| Cross-axis immunity (`exp / cnt / fog`) | **100.0 % (72/72)** | **100.0 % (150/150)** | **100.0 % (48/48)** |
+| Different-camera guard | **100.0 % (24/24)** | **96.7 % (29/30)** | — |
+
+- Also tested a heavy-fog contrast-ratio tweak (`detect_defects` v7) that improved Stage 37 `def_neg_fog` (`23/24`), but showed zero gain on the locked `unseen4` holdout (`9/16` unchanged) and cost 1 frame on `def_dead_light` (`16/16 -> 15/16`); cleanly reverted before release.
+- Zero regression across Stages 21 (`48/48`), 24 (`exp 48/48`, `cnt 48/48`), 36 (`0/336` diffs), 38 (`32/32`), and all 28 locked `unseen4` metrics. Shipped in 0.14.0 as `tone_delta`, `recommend_tone`, `correct_tone`, CLI `tone-delta` & `recommend-tone`, and integrated into `audit_frame` and `scan --cpu-only`.
 
 ## Next steps
 - More real games, and human preference judgements.

@@ -68,6 +68,19 @@
   "tau": 0.08,
   "max_steps": 2
  },
+ "tone_pairwise": {
+  "method": "linear_rb_patch_ev",
+  "patch": 12,
+  "r_min": 0.95,
+  "sd_min": 0.003,
+  "min_patches": 20,
+  "clip_lo": 0.015,
+  "clip_hi": 0.985,
+  "min_align_ratio": 0.1,
+  "tau": 0.08,
+  "max_steps": 2,
+  "fog_veto_fd": 0.05
+ },
  "defects": {
   "method": "luma_patch_correlation_and_crater",
   "patch": 12,

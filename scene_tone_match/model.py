@@ -51,20 +51,9 @@ def grade_frame(path_or_image, g: float) -> Image.Image:
     return Image.fromarray((out * 255 + .5).astype("u1"))
 
 
-def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
-              min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985) -> tuple[float, bool]:
-    """Compare fog density between two same-camera frames without weights or calibration.
-
-    Uses the Koschmieder patch contrast ratio: inside an unclipped, constant-depth patch where
-    `after` and `before` are strongly correlated (r >= r_min), `log(sd_before / sd_after)` measures
-    the change in optical depth independently of airlight brightness.
-
-    Returns `(delta, aligned)`. Positive `delta` means `after` is foggier than `before`.
-    Returns `(0.0, False)` when fewer than two RGB channels have enough aligned patches (e.g.
-    different cameras or moved geometry), and `(0.0, True)` when channels move in opposite
-    directions (a colour/tone shift) or under pure global exposure/contrast shifts.
-    """
-    pil1, pil2 = load_frame(before), load_frame(after)
+def _fog_raw_delta(pil1: Image.Image, pil2: Image.Image, *, patch: int = 12, r_min: float = 0.95,
+                   sd_min: float = 0.003, min_patches: int = 20, clip_lo: float = 0.015,
+                   clip_hi: float = 0.985) -> tuple[float, bool]:
     im1 = np.asarray(pil1, "f4") / 255.0
     im2 = np.asarray(pil2, "f4") / 255.0
     h, w = FRAME[1], FRAME[0]
@@ -94,13 +83,31 @@ def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: fl
     vd = [d for d, _ in valid]
     if min(vd) < 0.0 < max(vd) and (min(abs(min(vd)), abs(max(vd))) > 0.02 or (ds[0] * ds[2] < 0.0 and abs(ds[1]) < 0.025)):
         return 0.0, True
-    delta = sum(d * n for d, n in valid) / sum(n for _, n in valid)
-    if abs(delta) > 0.0:
+    return float(sum(d * n for d, n in valid) / sum(n for _, n in valid)), True
+
+
+def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+              min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985) -> tuple[float, bool]:
+    """Compare fog density between two same-camera frames without weights or calibration.
+
+    Uses the Koschmieder patch contrast ratio: inside an unclipped, constant-depth patch where
+    `after` and `before` are strongly correlated (r >= r_min), `log(sd_before / sd_after)` measures
+    the change in optical depth independently of airlight brightness.
+
+    Returns `(delta, aligned)`. Positive `delta` means `after` is foggier than `before`.
+    Returns `(0.0, False)` when fewer than two RGB channels have enough aligned patches (e.g.
+    different cameras or moved geometry), and `(0.0, True)` when channels move in opposite
+    directions (a colour/tone shift) or under pure global exposure/contrast shifts.
+    """
+    pil1, pil2 = load_frame(before), load_frame(after)
+    delta, aligned = _fog_raw_delta(pil1, pil2, patch=patch, r_min=r_min, sd_min=sd_min,
+                                    min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi)
+    if aligned and abs(delta) > 0.0:
         ch = _patch_light_stats(pil1, pil2, patch=patch, r_min=r_min, sd_min=sd_min,
                                 min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi)
         if abs(_exposure_from_ch(ch)[0]) >= 0.12 or abs(_contrast_from_ch(ch, min_patches)[0]) >= 0.07:
             return 0.0, True
-    return float(delta), True
+    return float(delta), aligned
 
 
 def recommend_fog(reference, current, tau: float = 0.035, **fog_kw) -> dict:
@@ -333,6 +340,46 @@ def correct_contrast(reference, render, start: int, levels=(0, 1, 2), preserved=
                      tau: float = 0.08, max_steps: int = 2, **kw) -> dict:
     """Closed-loop contrast correction for same-camera frames."""
     return _correct_pairwise(contrast_delta, reference, render, start, levels=levels,
+                             preserved=preserved, tau=tau, max_steps=max_steps, **kw)
+
+
+def tone_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+               min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+               min_align_ratio: float = 0.10) -> tuple[float, bool]:
+    """Compare colour-temperature tone (linear R minus B in EV) between two same-camera frames on CPU.
+
+    Requires zero weights and zero per-game calibration across Linear, ACES, Filmic, and AgX
+    tonemappers. Positive `delta` means `after` is warmer than `before`. Stays immune to global
+    exposure, contrast, and tinted-fog shifts (using the Koschmieder `sl_ml * fd <= 0` gate).
+    """
+    pil1, pil2 = load_frame(before), load_frame(after)
+    ch = _patch_light_stats(pil1, pil2, patch=patch, r_min=r_min, sd_min=sd_min,
+                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                            min_align_ratio=min_align_ratio)
+    r, _, b = ch
+    if not (r["valid"] and b["valid"]):
+        return 0.0, False
+    if abs(_exposure_from_ch(ch)[0]) >= 0.12 or abs(_contrast_from_ch(ch, min_patches)[0]) >= 0.07:
+        return 0.0, True
+    fd, _ = _fog_raw_delta(pil1, pil2, patch=patch, r_min=r_min, sd_min=sd_min,
+                           min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi)
+    if abs(fd) >= 0.05 and r["sl_ml"] * fd <= 0.0 and b["sl_ml"] * fd <= 0.0:
+        return 0.0, True
+    return float(r["ml"] - b["ml"]), True
+
+
+def recommend_tone(reference, current, tau: float = 0.08, **kw) -> dict:
+    """One-shot calibration-free tone advice for a same-camera reference and current frame on CPU."""
+    d, aligned = tone_delta(current, reference, **kw)
+    step = 0 if (not aligned or abs(d) < tau) else (1 if d > 0 else -1)
+    return dict(delta=round(d, 4), aligned=aligned, step=step,
+                action={0: "keep", 1: "one step warmer", -1: "one step cooler"}[step])
+
+
+def correct_tone(reference, render, start: int, levels=(0, 1, 2), preserved=None,
+                 tau: float = 0.08, max_steps: int = 2, **kw) -> dict:
+    """Closed-loop calibration-free tone correction for same-camera frames on CPU."""
+    return _correct_pairwise(tone_delta, reference, render, start, levels=levels,
                              preserved=preserved, tau=tau, max_steps=max_steps, **kw)
 
 
@@ -685,8 +732,9 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
 
 
 def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float = 0.15,
-                contrast_tau: float = 0.08, weights: str | Path = WEIGHTS) -> dict:
-    """CPU-only multi-layer scene audit (lighting health + texture; + defects/exposure/contrast/fog with reference)."""
+                contrast_tau: float = 0.08, tone_tau: float = 0.08,
+                weights: str | Path = WEIGHTS) -> dict:
+    """CPU-only multi-layer scene audit (lighting health + texture; + defects/exposure/contrast/fog/tone with reference)."""
     cur = load_frame(frame)
     health = light_health(cur)
     tex = texture_audit(cur, weights=weights)
@@ -702,7 +750,8 @@ def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float
         exp = recommend_exposure(ref, cur, tau=exp_tau)
         cnt = recommend_contrast(ref, cur, tau=contrast_tau)
         fog = recommend_fog(ref, cur, tau=fog_tau)
-        out.update(defects=defects, exposure=exp, contrast=cnt, fog=fog)
+        tone_r = recommend_tone(ref, cur, tau=tone_tau)
+        out.update(defects=defects, exposure=exp, contrast=cnt, fog=fog, tone=tone_r)
         if defects["status"] != "ok":
             issues.insert(0, f"defect:{defects['defect_type']}")
         if exp["step"] != 0:
@@ -711,6 +760,8 @@ def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float
             issues.append("contrast")
         if fog["step"] != 0:
             issues.append("fog")
+        if tone_r["step"] != 0:
+            issues.append("tone")
     has_defect = any(i.startswith(("defect:", "texture:")) for i in issues)
     out["issues"] = issues
     out["status"] = "defect" if has_defect else ("warning" if issues else "ok")
@@ -958,6 +1009,22 @@ class SceneToneMatch:
                                 tau=float(cc.get("tau", 0.08)), max_steps=int(cc.get("max_steps", 2)),
                                 **self._light_kw("contrast"))
 
+    def set_pairwise_tone_tau(self, tau: float) -> None:
+        """Override the decision threshold used by calibration-free recommend_tone and correct_tone."""
+        self.cfg.setdefault("tone_pairwise", {})["tau"] = float(tau)
+
+    def recommend_tone(self, reference, current) -> dict:
+        """One-shot calibration-free tone advice for a same-camera reference and current frame."""
+        tau = float(self.cfg.get("tone_pairwise", {}).get("tau", 0.08))
+        return recommend_tone(reference, current, tau=tau, **self._light_kw("tone_pairwise"))
+
+    def correct_tone(self, reference, render, start: int, levels=(0, 1, 2), preserved=None) -> dict:
+        """Closed-loop calibration-free tone correction for same-camera frames."""
+        tc = self.cfg.get("tone_pairwise", {})
+        return correct_tone(reference, render, start, levels=levels, preserved=preserved,
+                            tau=float(tc.get("tau", 0.08)), max_steps=int(tc.get("max_steps", 2)),
+                            **self._light_kw("tone_pairwise"))
+
     @staticmethod
     def light_health(image) -> dict:
         """Reference-free single-frame lighting diagnostics on CPU (~2 ms)."""
@@ -984,30 +1051,19 @@ class SceneToneMatch:
         fc = self.cfg.get("fog", {})
         ec = self.cfg.get("exposure", {})
         cc = self.cfg.get("contrast", {})
+        tc = self.cfg.get("tone_pairwise", {})
         out = audit_frame(
             cur, reference,
             fog_tau=float(fc.get("tau", 0.035)),
             exp_tau=float(ec.get("tau", 0.15)),
             contrast_tau=float(cc.get("tau", 0.08)),
+            tone_tau=float(tc.get("tau", 0.08)),
             weights=self.weights_dir,
         )
         comp = composition_audit(cur, seg)
         out["composition"] = comp
         if comp["status"] != "ok":
             out["issues"].append("composition")
-        if reference is not None:
-            ref = load_frame(reference)
-            ref_tone = self.tone(ref)
-            cur_tone = self.tone(cur, depth=seg["depth"])
-            d = ref_tone - cur_tone
-            tau = self.cfg["tone"]["tau"]
-            step = 0 if abs(d) < tau else (1 if d > 0 else -1)
-            tone_r = dict(reference=round(ref_tone, 3), current=round(cur_tone, 3),
-                          difference=round(d, 3), step=step,
-                          action={0: "keep", 1: "one step warmer", -1: "one step cooler"}[step])
-            out["tone"] = tone_r
-            if step != 0:
-                out["issues"].append("tone")
         has_defect = any(i.startswith(("defect:", "texture:")) for i in out["issues"])
         out["status"] = "defect" if has_defect else ("warning" if out["issues"] else "ok")
         return out
