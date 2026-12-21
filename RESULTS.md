@@ -296,7 +296,7 @@ Target: extend `scene-tone-match` beyond fog and colour tone to detect and safel
 
 **Accepted (6 of 6 criteria passed, 0 wrong steps across all 972 closed-loop cases and 648 recommendations, 100 % cross-immunity across 1584 pairs).** Shipped in 0.11.0 as `exposure_delta`, `recommend_exposure`, `correct_exposure`, `contrast_delta`, `recommend_contrast`, `correct_contrast`, `light_health`, `scan --cpu-only`, and CLI commands `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, and `light-health`.
 
-## Stages 25–36: four-layer 3D scene auditing — geometry defects, composition, and texture quality (0.12, this release)
+## Stages 25–36: four-layer 3D scene auditing — geometry defects, composition, and texture quality (0.12)
 Target: expand `scene-tone-match` from lighting, fog, and tone into a full four-layer 3D visual quality auditor covering 3D scene/geometry defects, reference-free framing composition, and material/texture defects.
 
 - **Layer 1 exploration (Stages 25–26, shadow/SSAO & material saturation, not shipped):**
@@ -341,6 +341,30 @@ Target: expand `scene-tone-match` from lighting, fog, and tone into a full four-
 | Quality score gap (`mean_clean - mean_defect`) | **+87.8 pts** (`89.1` vs `1.3`) | **+85.6 pts** (`96.1` vs `10.4`) |
 
 **All three new layers accepted (Stage 36 `6/6`, Stage 30 `5/5`, Stage 34 `5/5`).** Shipped in 0.12.0 as `detect_defects`, `composition_audit`, `texture_features`, `texture_audit`, `audit_frame`, `SceneToneMatch.audit`, `weights/texture_head.npz` (`1.7 KB`), and CLI commands `detect-defects`, `texture-audit`, `composition`, and `audit`.
+
+## Stages 37–39: cross-world third-party Godot 4 stress audit & hardening (0.13, this release)
+Target: break single-game overfitting by testing `0.12.0` across **9 independent third-party Godot 4 3D worlds** (`godot-demo-projects`), split cleanly into 5 diagnostic worlds (Stage 37: `global_illumination`, `lights_and_shadows`, `platformer`, `truck_town`, `volumetric_fog`; 720 PNGs) and **4 completely unseen locked blind holdout worlds** (Stage 39: `graphics_settings` [PolyHaven PBR], `material_testers` [AgX], `tonemap_color_correction` [Filmic], `decals`; 384 PNGs).
+
+- **Five real cross-world gaps exposed in Stage 37 (720 PNGs):**
+  1. Bright-daylight AgX highlight-shoulder compression broke `exposure_delta` on `truck_town` (`0/12`) because highlight roll-off reduced `sl` while `ml` rose.
+  2. `fog_delta` had tone immunity but false-alarmed on pure exposure/contrast changes (`fog_cross_keep 55 %`).
+  3. Global-average `texture_audit` missed single-prop broken textures (`0/30`), and AgX daylight rolled bright magenta into pastel pink (`[1.0, 0.77, 0.88]`).
+  4. Heavy bright-daylight fog (`|fog_delta| >= 0.20`) faded distant sky silhouettes into false `geometry_defect` alarms (`def_neg_fog 76.7 %`).
+  5. Open-world downward shots (`ground >= 0.65`) missed `floor_heavy` when `far >= 0.12`, and `SceneToneMatch._global()` crashed (`IndexError`) on all-black/blown frames.
+- **Stage 38 (rejected single-head merge, `2/5`):** Merging full-scene and single-prop defects inside one linear head diluted `untextured_clay` (`0/16`) and caused loose magenta thresholds to misread purple-lit white checkerboards (`16/16`). Replaced with a clean **two-stage `texture_audit`** keeping Stage 34's `1.7 KB` global head plus a strict `24 x 24` AgX-aware tile + 2D multi-scale (`2/4/8 px`) reversal localizer returning exact pixel `bbox` (**94/96 = 97.9 %** on Stage 38's 16 new real-game poses: `clean 16/16`, `single_magenta 16/16`, `single_checker 16/16`).
+- **Stage 39 (locked zero-leakage A/B blind benchmark on 4 completely unseen third-party worlds, 384 PNGs; `results/h22_stage39_unseen4_third_party_blind.json`):**
+
+| Unseen 4 third-party worlds (384 PNGs) | `0.12.0` | **`0.13.0`** | Gain |
+|---|---:|---:|---:|
+| Exposure direction (AgX / Filmic / PolyHaven PBR) | 24/32 (75.0 %) | **32/32 (100.0 %)** | **+25.0 pp** |
+| Fog cross-immunity (`exp / cnt / tone`) | 16/48 (33.3 %) | **48/48 (100.0 %)** | **+66.7 pp** |
+| `tone()` crash safety on black/blown frames | 4/16 (25.0 %) | **16/16 (100.0 %)** | **+75.0 pp** |
+| Heavy daylight fog immunity (`detect_defects`) | 7/16 (43.8 %) | **9/16 (56.2 %)** | **+12.4 pp** |
+| Open-world downward framing (`comp_floor`) | 12/16 (75.0 %) | **13/16 (81.2 %)** | **+6.2 pp** |
+| Single-prop missing magenta (`+ bbox`) | 0/16 (0.0 %) | **14/16 (87.5 %)** | **+87.5 pp** |
+| Single-prop checkerboard UV (`+ bbox`) | 0/16 (0.0 %) | **15/16 (93.8 %)** | **+93.8 pp** |
+
+Zero regression across Stages 21, 24, 30 (Malikane `bad` improved `57/60 -> 59/60`), 34, and 36 (`0/336` diffs). Shipped in 0.13.0.
 
 ## Next steps
 - More real games, and human preference judgements.

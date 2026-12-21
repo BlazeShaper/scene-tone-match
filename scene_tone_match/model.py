@@ -62,10 +62,11 @@ def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: fl
     Returns `(delta, aligned)`. Positive `delta` means `after` is foggier than `before`.
     Returns `(0.0, False)` when fewer than two RGB channels have enough aligned patches (e.g.
     different cameras or moved geometry), and `(0.0, True)` when channels move in opposite
-    directions (a colour/tone shift rather than fog). Runs on CPU in a few milliseconds.
+    directions (a colour/tone shift) or under pure global exposure/contrast shifts.
     """
-    im1 = np.asarray(load_frame(before), "f4") / 255.0
-    im2 = np.asarray(load_frame(after), "f4") / 255.0
+    pil1, pil2 = load_frame(before), load_frame(after)
+    im1 = np.asarray(pil1, "f4") / 255.0
+    im2 = np.asarray(pil2, "f4") / 255.0
     h, w = FRAME[1], FRAME[0]
     ny, nx = h // patch, w // patch
     ds, ns = [], []
@@ -94,6 +95,11 @@ def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: fl
     if min(vd) < 0.0 < max(vd) and (min(abs(min(vd)), abs(max(vd))) > 0.02 or (ds[0] * ds[2] < 0.0 and abs(ds[1]) < 0.025)):
         return 0.0, True
     delta = sum(d * n for d, n in valid) / sum(n for _, n in valid)
+    if abs(delta) > 0.0:
+        ch = _patch_light_stats(pil1, pil2, patch=patch, r_min=r_min, sd_min=sd_min,
+                                min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi)
+        if abs(_exposure_from_ch(ch)[0]) >= 0.12 or abs(_contrast_from_ch(ch, min_patches)[0]) >= 0.07:
+            return 0.0, True
     return float(delta), True
 
 
@@ -199,39 +205,30 @@ def _channel_weighted(ch: list[dict], *keys: str) -> list[float]:
     return [sum(float(s[k]) * s["n"] for s in valid) / n for k in keys]
 
 
-def exposure_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
-                   min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
-                   min_align_ratio: float = 0.10) -> tuple[float, bool]:
-    """Compare linear-light exposure (in EV) between two same-camera frames without calibration.
-
-    Positive `delta` means `after` is brighter than `before`. Immune to colour-tone, fog, and
-    global-contrast shifts. Returns `(0.0, False)` when fewer than two RGB channels align.
-    """
-    ch = _patch_light_stats(before, after, patch=patch, r_min=r_min, sd_min=sd_min,
-                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
-                            min_align_ratio=min_align_ratio)
+def _exposure_from_ch(ch: list[dict]) -> tuple[float, bool]:
     if sum(s["valid"] for s in ch) < 2:
         return 0.0, False
     if _channel_tone_opposing(ch, "ml", 0.05, 0.08):
         return 0.0, True
-    ml, sl, sl_ml, e05, iqr = _channel_weighted(ch, "ml", "sl", "sl_ml", "e05", "ls_iqr")
-    if (ml * sl <= 0.0 or ml * e05 <= 0.0 or abs(sl_ml) > 0.45 * max(abs(ml), abs(sl), 0.12)
-            or iqr > 0.50 * abs(ml)):
+    ml, sl, sl_ml, e05, iqr, resid = _channel_weighted(ch, "ml", "sl", "sl_ml", "e05", "ls_iqr", "resid")
+    if ml * e05 <= 0.0 or iqr > 0.55 * max(abs(ml), 0.12):
+        return 0.0, True
+    classic = (ml * sl > 0.0 and abs(sl_ml) <= 0.45 * max(abs(ml), abs(sl), 0.12)
+               and iqr <= 0.50 * abs(ml))
+    # Bright-daylight AgX/Filmic highlight-shoulder compression: uniform 1D curve (tiny resid),
+    # strong mid-gray shift e05, and contrast roll-off opposite to brightness sign (sl_ml * ml <= 0).
+    agx_shoulder = (
+        resid <= 0.006
+        and abs(e05) >= 0.40 * abs(ml)
+        and (sl_ml * ml <= 0.0)
+        and abs(sl_ml) <= 1.15 * max(abs(ml), 0.15)
+    )
+    if not (classic or agx_shoulder):
         return 0.0, True
     return float(ml), True
 
 
-def contrast_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
-                   min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
-                   min_align_ratio: float = 0.10) -> tuple[float, bool]:
-    """Compare global contrast (`log2` slope ratio) between two same-camera frames without calibration.
-
-    Positive `delta` means `after` has higher contrast than `before`. Immune to exposure, fog,
-    and colour-tone shifts, and handles dark-clipped channels when one unclipped channel aligns.
-    """
-    ch = _patch_light_stats(before, after, patch=patch, r_min=r_min, sd_min=sd_min,
-                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
-                            min_align_ratio=min_align_ratio)
+def _contrast_from_ch(ch: list[dict], min_patches: int = 20) -> tuple[float, bool]:
     valid = [s for s in ch if s["valid"]]
     if not valid:
         return 0.0, False
@@ -249,6 +246,34 @@ def contrast_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_mi
             or resid > 0.012):
         return 0.0, True
     return float(ls), True
+
+
+def exposure_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+                   min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+                   min_align_ratio: float = 0.10) -> tuple[float, bool]:
+    """Compare linear-light exposure (in EV) between two same-camera frames without calibration.
+
+    Positive `delta` means `after` is brighter than `before`. Supports linear, ACES, Filmic,
+    and bright-daylight AgX tonemapping while staying immune to tone, fog, and contrast shifts.
+    """
+    ch = _patch_light_stats(before, after, patch=patch, r_min=r_min, sd_min=sd_min,
+                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                            min_align_ratio=min_align_ratio)
+    return _exposure_from_ch(ch)
+
+
+def contrast_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+                   min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+                   min_align_ratio: float = 0.10) -> tuple[float, bool]:
+    """Compare global contrast (`log2` slope ratio) between two same-camera frames without calibration.
+
+    Positive `delta` means `after` has higher contrast than `before`. Immune to exposure, fog,
+    and colour-tone shifts, and handles dark-clipped channels when one unclipped channel aligns.
+    """
+    ch = _patch_light_stats(before, after, patch=patch, r_min=r_min, sd_min=sd_min,
+                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                            min_align_ratio=min_align_ratio)
+    return _contrast_from_ch(ch, min_patches)
 
 
 def recommend_exposure(reference, current, tau: float = 0.15, **kw) -> dict:
@@ -431,25 +456,20 @@ def detect_defects(reference, current, *, tau_exp: float = 0.15, tau_cont: float
     luma_aligned = float((tex & (r >= 0.85)).sum()) / max(n_tex, 1)
     if n_tex >= 40 and float(broken.sum()) / n_tex >= 0.45 and luma_aligned < 0.40:
         return _defect_finding("camera_shift")
-    regions = _defect_regions(broken, min_geo_patches, r)
+
+    fd, _ = fog_delta(ref_pil, cur_pil)
+    if abs(fd) >= 0.20:
+        # Heavy global fog: ignore fog-faded low-contrast distant sky silhouettes.
+        broken_geo = unclip & (np.maximum(sa, sb) >= 0.05) & (np.minimum(sa, sb) >= 0.015) & (r < 0.55)
+    else:
+        broken_geo = broken
+    regions = _defect_regions(broken_geo, min_geo_patches, r)
     if regions:
         return _defect_finding("geometry_defect", regions)
 
     # Global exposure, contrast, and fog gates before flagging a local light outage.
-    if _channel_tone_opposing(ch, "ml", 0.05, 0.08):
-        exp_val = 0.0
-    else:
-        ml, sl, sl_ml, e05, iqr = _channel_weighted(ch, "ml", "sl", "sl_ml", "e05", "ls_iqr")
-        exp_val = 0.0 if (ml * sl <= 0.0 or ml * e05 <= 0.0
-                          or abs(sl_ml) > 0.45 * max(abs(ml), abs(sl), 0.12)
-                          or iqr > 0.50 * abs(ml)) else ml
-    if _channel_tone_opposing(ch, "ls", 0.03, 0.04):
-        cnt_val = 0.0
-    else:
-        ls, c_iqr, c_sl_ml, resid = _channel_weighted(ch, "ls", "ls_iqr", "sl_ml", "resid")
-        cnt_val = 0.0 if (ls * c_sl_ml <= 0.0 or abs(c_sl_ml) < 0.30 * abs(ls)
-                          or c_iqr > 0.45 * max(abs(ls), 0.10) or resid > 0.012) else ls
-    fd, _ = fog_delta(ref_pil, cur_pil)
+    exp_val, _ = _exposure_from_ch(ch)
+    cnt_val, _ = _contrast_from_ch(ch)
     if abs(exp_val) < tau_exp and abs(cnt_val) < tau_cont and abs(fd) < tau_fog:
         m_ref = _defect_blocks(_srgb_to_linear(ref_im) @ _LUMA_709).mean(1)
         m_cur = _defect_blocks(_srgb_to_linear(cur_im) @ _LUMA_709).mean(1)
@@ -488,7 +508,7 @@ def composition_audit(image, seg: dict) -> dict:
     if ((far >= 0.78 and top < 0.25) or (ground < 0.05 and far >= 0.75)
             or (ground < 0.10 and prop < 0.04 and near < 0.72)):
         flags.append("sky_heavy")
-    if (ground >= 0.65 and far < 0.12) or (near + mid >= 0.92 and ground >= 0.58):
+    if (ground >= 0.65 and (far < 0.12 or structure < 0.25)) or (near + mid >= 0.92 and ground >= 0.58):
         flags.append("floor_heavy")
     if entropy < 0.45:
         flags.append("flat_depth")
@@ -563,24 +583,103 @@ def _load_texture_head(weights: str | Path = WEIGHTS) -> dict:
     return _TEX_CACHE[key]
 
 
-def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
-    """Reference-free material/texture defect audit on CPU (~12 ms, 1.7 KB trained head).
+def _largest_tile_component(mask2d: np.ndarray, tile: int = 24) -> tuple[int, list[int] | None]:
+    h, w = mask2d.shape
+    rem = mask2d.copy()
+    best_n, best_box = 0, None
+    for idx in np.flatnonzero(mask2d).tolist():
+        r0, c0 = divmod(idx, w)
+        if not rem[r0, c0]:
+            continue
+        rem[r0, c0] = False
+        stack = [(r0, c0)]
+        n = 0
+        x0 = x1 = c0
+        y0 = y1 = r0
+        while stack:
+            y, x = stack.pop()
+            n += 1
+            x0, x1 = min(x0, x), max(x1, x)
+            y0, y1 = min(y0, y), max(y1, y)
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and rem[ny, nx]:
+                    rem[ny, nx] = False
+                    stack.append((ny, nx))
+        if n > best_n:
+            best_n = n
+            best_box = [x0 * tile, y0 * tile, (x1 + 1) * tile, (y1 + 1) * tile]
+    return best_n, best_box
 
-    Classifies `clean`, `missing_magenta`, `checkerboard_uv`, and `untextured_clay`,
-    and reports a `0..100` `quality_score` (`100 * P(clean)`).
+
+def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int]:
+    """Detect localized single-prop `missing_magenta` (AgX-aware) or `checkerboard_uv` on a 25x40 tile grid."""
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    y = 0.299 * r + 0.587 * g + 0.114 * b
+    mag_px = (r > 0.65) & (b > 0.55) & ((r - g) > 0.18) & ((b - g) > 0.09)
+    t_mag = mag_px.reshape(25, 24, 40, 24).mean((1, 3))
+
+    t24 = y.reshape(25, 24, 40, 24).transpose(0, 2, 1, 3).reshape(-1, 576)
+    lo, hi = np.percentile(t24, (15, 85), axis=1, keepdims=True)
+    sp = hi - lo
+    near = ((t24 <= lo + 0.25 * sp) | (t24 >= hi - 0.25 * sp)).mean(1)
+    t_bi = ((sp[:, 0] > 0.25) & (near > 0.80)).reshape(25, 40)
+
+    def rev_2d(step: int, thresh: float) -> np.ndarray:
+        dx = y[:, step:] - y[:, :-step]
+        dy = y[step:] - y[:-step]
+        rx = np.zeros_like(y, dtype="f4")
+        rx[:, step:-step] = (dx[:, step:] * dx[:, :-step] < -thresh)
+        ry = np.zeros_like(y, dtype="f4")
+        ry[step:-step, :] = (dy[step:] * dy[:-step] < -thresh)
+        tx = rx.reshape(25, 24, 40, 24).mean((1, 3))
+        ty = ry.reshape(25, 24, 40, 24).mean((1, 3))
+        return np.minimum(tx, ty)
+
+    r2d = np.maximum(np.maximum(rev_2d(2, 0.010), rev_2d(4, 0.015)), rev_2d(8, 0.020))
+    chk_mask = t_bi & (r2d >= 0.14)
+    n_chk, box_chk = _largest_tile_component(chk_mask)
+    mag_mask = (t_mag >= 0.65) & (~chk_mask)
+    n_mag, box_mag = _largest_tile_component(mag_mask)
+    if n_mag >= 6:
+        return "missing_magenta", box_mag, n_mag
+    if n_chk >= 6:
+        return "checkerboard_uv", box_chk, n_chk
+    return None, None, 0
+
+
+def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
+    """Reference-free material/texture defect audit on CPU (~15 ms, 1.7 KB trained head).
+
+    Classifies full-scene and single-prop `clean`, `missing_magenta` (ACES & AgX aware),
+    `checkerboard_uv`, and `untextured_clay`, with `0..100` `quality_score` and pixel `bbox`.
     """
+    pil = load_frame(image)
+    im = np.asarray(pil, "f4") / 255.0
     head = _load_texture_head(weights)
-    x = texture_features(image)
+    x = texture_features(pil)
     logits = ((x - head["mu"]) / head["sd"]) @ head["W"] + head["b"]
     exp = np.exp(logits - logits.max())
     probs = exp / exp.sum()
     idx = int(np.argmax(probs))
     pred = head["classes"][idx]
     clean_idx = head["classes"].index("clean") if "clean" in head["classes"] else 0
+    q_score = round(float(100.0 * probs[clean_idx]), 2)
+    loc_cls, bbox, _ = _localize_texture_defect(im)
+    if loc_cls is not None and pred in ("clean", "untextured_clay"):
+        return dict(
+            status="defect",
+            predicted=loc_cls,
+            localized=True,
+            bbox=bbox,
+            quality_score=round(min(q_score, 15.0), 2),
+            probabilities={c: round(float(p), 4) for c, p in zip(head["classes"], probs)},
+        )
     return dict(
         status="ok" if pred == "clean" else "defect",
         predicted=pred,
-        quality_score=round(float(100.0 * probs[clean_idx]), 2),
+        localized=False,
+        bbox=bbox if pred == loc_cls else None,
+        quality_score=q_score,
         probabilities={c: round(float(p), 4) for c, p in zip(head["classes"], probs)},
     )
 
@@ -708,6 +807,8 @@ class SceneToneMatch:
     def _global(a, e=.02):
         lum = a @ LUMA
         ok = (lum > .03) & (lum < .85) & ~((a[..., 0] > .9) & (a[..., 1] > .7))
+        if not ok.any():
+            return np.zeros(27, "f4")
         r, g, b = [a[..., i][ok] + e for i in range(3)]
         l = lum[ok]
         rows = []

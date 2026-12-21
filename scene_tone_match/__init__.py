@@ -28,4 +28,4 @@ __all__ = [
     "light_health", "detect_defects", "composition_audit",
     "texture_features", "texture_audit", "audit_frame",
 ]
-__version__ = "0.12.0"
+__version__ = "0.13.0"

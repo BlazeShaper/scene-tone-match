@@ -84,6 +84,7 @@
  "texture": {
   "file": "texture_head.npz",
   "features": 12,
+  "localized_tile": 24,
   "classes": [
    "clean",
    "missing_magenta",

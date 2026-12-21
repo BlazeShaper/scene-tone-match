@@ -32,7 +32,7 @@ We ran two real A/B benchmarks comparing a multimodal workflow against `scene-to
 | **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health, tone (`exposure_delta`, `contrast_delta`, `fog_delta`, `light_health`, `tone`, `correct_*`) | EV / contrast / fog deltas, steps (`-1/0/+1`), single-frame `median_ev` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); tone GPU `<0.3 s` | **No** for exp/cnt/fog/health; tone `calibrate` for real games |
 | **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`; immune to exp/cnt/fog/tone | CPU **~8 ms** (`0 KB` weights) | **No** |
 | **3. Framing & Composition** | Reference-free framing & depth layering (`composition_audit`) | `score` (`0..100`), `flags` (`blocked_camera`, `sky_heavy`, `floor_heavy`, `flat_depth`), depth/class shares | GPU `<0.3 s` / CPU (`0 KB` extra weights over `segment`) | **No** (no reference needed) |
-| **4. Material & Texture Quality** | Missing textures, UV checkerboards, untextured clay (`texture_audit`) | `predicted` (`clean`, `missing_magenta`, `checkerboard_uv`, `untextured_clay`), `quality_score` (`0..100`) | CPU **~12 ms** (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
+| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (ACES + AgX), UV checkerboards, untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU **~15 ms** (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
 | **Bonus: Art Style & Layout** | 5 engine-ready style settings (`StyleReader`) & 30x48 layout/depth masks (`segment`) | `theme / shading / design / fog / tone` + confidence margins + `godot_job` | GPU `<0.4 s` / CPU | **No** |
 
 ---
@@ -108,7 +108,19 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 36-stage history — including every rejected experiment — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 39-stage history — including every rejected experiment and 9 third-party Godot 4 cross-world tests — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+
+### 0. Cross-world unseen third-party Godot 4 benchmark (0.13, Stage 39)
+Locked zero-leakage A/B test on **4 completely unseen third-party Godot 4 worlds** (`graphics_settings` [PolyHaven PBR], `material_testers` [AgX], `tonemap_color_correction` [Filmic], `decals`; 384 PNGs; `results/h22_stage39_unseen4_third_party_blind.json`):
+
+| Unseen 4 third-party worlds (384 PNGs) | `0.12.0` | **`0.13.0`** | Gain |
+|---|---:|---:|---:|
+| Exposure direction (AgX / Filmic / PBR) | 75.0 % (24/32) | **100.0 % (32/32)** | **+25.0 pp** |
+| Fog cross-axis immunity (`exp / cnt / tone`) | 33.3 % (16/48) | **100.0 % (48/48)** | **+66.7 pp** |
+| `tone()` crash safety (black/blown frames) | 25.0 % (4/16) | **100.0 % (16/16)** | **+75.0 pp** |
+| Single-prop missing magenta (`+ bbox`) | 0.0 % (0/16) | **87.5 % (14/16)** | **+87.5 pp** |
+| Single-prop UV checkerboard (`+ bbox`) | 0.0 % (0/16) | **93.8 % (15/16)** | **+93.8 pp** |
+| Open-world floor framing (`comp_floor`) | 75.0 % (12/16) | **81.2 % (13/16)** | **+6.2 pp** |
 
 ### 1. 3D scene & geometry defect detection (0.12, Stage 36)
 `12 x 12` luma patch correlation + connected-component clustering + P90 dark-crater detector with global exposure/contrast/fog gates (`detect_defects`, `0 KB` weights, ~8 ms CPU). Passed **6/6** criteria across 336 brand-new blind PNGs (`results/h19_stage36_scene_defects_blind.json`):
@@ -187,7 +199,8 @@ Frames can be file paths or PIL images (resized internally to `960 x 600`; 16:10
 - **Same-camera references for paired checks:** `detect_defects`, `recommend_fog`, `recommend_exposure`, `recommend_contrast`, and calibrated `tone` require same-camera pairs; unaligned frames are flagged as `camera_shift` or `aligned=False`.
 - **Single-material stylized scenes and `texture_audit`:** `untextured_clay` relies on low chromaticity micro-gradient and 2D albedo diversity; intentionally monochrome clay-render or flat-shaded minimalist art styles will score low on `texture_audit`.
 - **Smooth / PBR lighting for fog:** `fog_delta` relies on Koschmieder patch linearity; heavy post-fog stylization (strong contrast/saturation boosts or un-fogged ink outlines) can degrade it.
-- **One real game tested so far:** Validated across 200+ held-out poses of one real Godot 4.6 PBR game plus 29 procedural worlds (`godot_world/`). Other engines and human aesthetic preference studies are not yet measured.
+- **Validated across 10 real 3D worlds + 29 procedural worlds:** Tested across 200+ held-out poses of one full Godot 4.6 PBR game plus **9 independent third-party Godot 4 3D worlds** (`truck_town`, `platformer`, `global_illumination`, `lights_and_shadows`, `volumetric_fog`, `graphics_settings` [PolyHaven PBR], `material_testers`, `tonemap_color_correction`, `decals`). Unity/Unreal engines and human preference studies are not yet measured.
+- **Honest cross-world limits remaining:** Uncalibrated `tone()` ordering on arbitrary third-party worlds remains weak without per-game `calibrate`, and intentionally flat/untextured concrete/CSG worlds can trigger `untextured_clay` or heavy-fog `geometry_defect` warnings.
 - **Style labels on real games:** Absolute `style.tone` and `style.fog` labels reflect the procedural training palette; use calibrated `recommend` and `recommend_fog` for real games.
 
 ---
@@ -198,8 +211,8 @@ Frames can be file paths or PIL images (resized internally to `960 x 600`; 16:10
 |---|---|
 | [`scene_tone_match/`](scene_tone_match/) | Inference package, CLI (`audit`, `scan`, `detect-defects`, `texture-audit`, `composition`, `light-health`, `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, `fog-delta`, `recommend-fog`, `tone`, `recommend`, `calibrate`, `style`, `segment`), and trained weights (`texture_head.npz` 1.7 KB, `tone.npz`, `head.safetensors`, `style_head.npz`) |
 | [`godot_world/`](godot_world/) | Procedural Godot 4.6 project generating all 29 worlds, masks, tones, and art styles |
-| [`RESULTS.md`](RESULTS.md) | Complete 36-stage experimental log (accepted and rejected runs) |
-| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h21`) |
+| [`RESULTS.md`](RESULTS.md) | Complete 39-stage experimental log (accepted and rejected runs, plus 9 third-party worlds) |
+| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h22`) |
 | [`research/`](research/) | Original training and evaluation scripts |
 | [`examples/`](examples/) | Bundled sample frames and visual comparisons |
 

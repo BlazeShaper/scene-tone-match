@@ -1,0 +1,1212 @@
+{
+  "stage": 39,
+  "description": "Locked zero-leakage blind benchmark on 4 completely unseen third-party Godot 4 3D worlds (384 PNGs): graphics_settings (PolyHaven PBR), material_testers (AgX), tonemap_color_correction (Filmic), decals.",
+  "manifest_sha256": "a0b608cd12a37e16bc9467e6ad683742e2246e49c725e0f6c0bf0f9a476f32d8",
+  "worlds": [
+    "graphics_settings",
+    "material_testers",
+    "tonemap_color_correction",
+    "decals"
+  ],
+  "png_count": 384,
+  "before_0_12_0": {
+    "exp_dir": {
+      "ok": 24,
+      "n": 32,
+      "pct": 75.0
+    },
+    "exp_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "cnt_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "cnt_cross_keep": {
+      "ok": 43,
+      "n": 48,
+      "pct": 89.58
+    },
+    "fog_dir": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "fog_cross_keep": {
+      "ok": 16,
+      "n": 48,
+      "pct": 33.33
+    },
+    "tone_no_crash": {
+      "ok": 4,
+      "n": 16,
+      "pct": 25.0
+    },
+    "tone_order": {
+      "ok": 1,
+      "n": 16,
+      "pct": 6.25
+    },
+    "light_health_ok": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_missing": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "def_moved": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_dead_light": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_cam_shift": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_broken": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_neg_exp": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_cnt": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_fog": {
+      "ok": 7,
+      "n": 16,
+      "pct": 43.75
+    },
+    "def_neg_tone": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "comp_good": {
+      "ok": 12,
+      "n": 16,
+      "pct": 75.0
+    },
+    "comp_sky": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "comp_floor": {
+      "ok": 12,
+      "n": 16,
+      "pct": 75.0
+    },
+    "comp_blocked": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clean": {
+      "ok": 11,
+      "n": 16,
+      "pct": 68.75
+    },
+    "tex_magenta": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_checker": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clay": {
+      "ok": 10,
+      "n": 16,
+      "pct": 62.5
+    },
+    "single_magenta": {
+      "ok": 0,
+      "n": 16,
+      "pct": 0.0
+    },
+    "single_checker": {
+      "ok": 0,
+      "n": 16,
+      "pct": 0.0
+    }
+  },
+  "after_0_13_0": {
+    "exp_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "exp_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "cnt_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "cnt_cross_keep": {
+      "ok": 43,
+      "n": 48,
+      "pct": 89.58
+    },
+    "fog_dir": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "fog_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "tone_no_crash": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tone_order": {
+      "ok": 4,
+      "n": 16,
+      "pct": 25.0
+    },
+    "light_health_ok": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_missing": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "def_moved": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_dead_light": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_cam_shift": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_broken": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_neg_exp": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_cnt": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_fog": {
+      "ok": 9,
+      "n": 16,
+      "pct": 56.25
+    },
+    "def_neg_tone": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "comp_good": {
+      "ok": 12,
+      "n": 16,
+      "pct": 75.0
+    },
+    "comp_sky": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "comp_floor": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "comp_blocked": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clean": {
+      "ok": 10,
+      "n": 16,
+      "pct": 62.5
+    },
+    "tex_magenta": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_checker": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clay": {
+      "ok": 10,
+      "n": 16,
+      "pct": 62.5
+    },
+    "single_magenta": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "single_checker": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    }
+  },
+  "per_world_0_12_0": {
+    "graphics_settings": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        11,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        4,
+        12
+      ],
+      "tone_no_crash": [
+        1,
+        4
+      ],
+      "tone_order": [
+        0,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        3,
+        4
+      ],
+      "def_moved": [
+        3,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        4,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        2,
+        4
+      ],
+      "def_neg_cnt": [
+        2,
+        4
+      ],
+      "def_neg_fog": [
+        2,
+        4
+      ],
+      "def_neg_tone": [
+        2,
+        4
+      ],
+      "comp_good": [
+        4,
+        4
+      ],
+      "comp_sky": [
+        3,
+        4
+      ],
+      "comp_floor": [
+        4,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        3,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        3,
+        4
+      ],
+      "single_magenta": [
+        0,
+        4
+      ],
+      "single_checker": [
+        0,
+        4
+      ]
+    },
+    "material_testers": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        12,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        4,
+        12
+      ],
+      "tone_no_crash": [
+        1,
+        4
+      ],
+      "tone_order": [
+        0,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        2,
+        4
+      ],
+      "def_moved": [
+        4,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        4,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        4,
+        4
+      ],
+      "def_neg_cnt": [
+        4,
+        4
+      ],
+      "def_neg_fog": [
+        4,
+        4
+      ],
+      "def_neg_tone": [
+        4,
+        4
+      ],
+      "comp_good": [
+        1,
+        4
+      ],
+      "comp_sky": [
+        4,
+        4
+      ],
+      "comp_floor": [
+        3,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        4,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        3,
+        4
+      ],
+      "single_magenta": [
+        0,
+        4
+      ],
+      "single_checker": [
+        0,
+        4
+      ]
+    },
+    "tonemap_color_correction": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        12,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        4,
+        12
+      ],
+      "tone_no_crash": [
+        1,
+        4
+      ],
+      "tone_order": [
+        1,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        4,
+        4
+      ],
+      "def_moved": [
+        4,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        4,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        4,
+        4
+      ],
+      "def_neg_cnt": [
+        4,
+        4
+      ],
+      "def_neg_fog": [
+        1,
+        4
+      ],
+      "def_neg_tone": [
+        4,
+        4
+      ],
+      "comp_good": [
+        3,
+        4
+      ],
+      "comp_sky": [
+        4,
+        4
+      ],
+      "comp_floor": [
+        4,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        4,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        0,
+        4
+      ],
+      "single_magenta": [
+        0,
+        4
+      ],
+      "single_checker": [
+        0,
+        4
+      ]
+    },
+    "decals": {
+      "exp_dir": [
+        0,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        8,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        4,
+        12
+      ],
+      "tone_no_crash": [
+        1,
+        4
+      ],
+      "tone_order": [
+        0,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        4,
+        4
+      ],
+      "def_moved": [
+        3,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        2,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        4,
+        4
+      ],
+      "def_neg_cnt": [
+        4,
+        4
+      ],
+      "def_neg_fog": [
+        0,
+        4
+      ],
+      "def_neg_tone": [
+        4,
+        4
+      ],
+      "comp_good": [
+        4,
+        4
+      ],
+      "comp_sky": [
+        4,
+        4
+      ],
+      "comp_floor": [
+        1,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        0,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        4,
+        4
+      ],
+      "single_magenta": [
+        0,
+        4
+      ],
+      "single_checker": [
+        0,
+        4
+      ]
+    }
+  },
+  "per_world_0_13_0": {
+    "graphics_settings": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        11,
+        12
+      ],
+      "fog_dir": [
+        3,
+        4
+      ],
+      "fog_cross_keep": [
+        12,
+        12
+      ],
+      "tone_no_crash": [
+        4,
+        4
+      ],
+      "tone_order": [
+        0,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        3,
+        4
+      ],
+      "def_moved": [
+        3,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        4,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        2,
+        4
+      ],
+      "def_neg_cnt": [
+        2,
+        4
+      ],
+      "def_neg_fog": [
+        4,
+        4
+      ],
+      "def_neg_tone": [
+        2,
+        4
+      ],
+      "comp_good": [
+        4,
+        4
+      ],
+      "comp_sky": [
+        3,
+        4
+      ],
+      "comp_floor": [
+        4,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        2,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        3,
+        4
+      ],
+      "single_magenta": [
+        4,
+        4
+      ],
+      "single_checker": [
+        4,
+        4
+      ]
+    },
+    "material_testers": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        12,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        12,
+        12
+      ],
+      "tone_no_crash": [
+        4,
+        4
+      ],
+      "tone_order": [
+        2,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        2,
+        4
+      ],
+      "def_moved": [
+        4,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        4,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        4,
+        4
+      ],
+      "def_neg_cnt": [
+        4,
+        4
+      ],
+      "def_neg_fog": [
+        4,
+        4
+      ],
+      "def_neg_tone": [
+        4,
+        4
+      ],
+      "comp_good": [
+        1,
+        4
+      ],
+      "comp_sky": [
+        4,
+        4
+      ],
+      "comp_floor": [
+        3,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        4,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        3,
+        4
+      ],
+      "single_magenta": [
+        2,
+        4
+      ],
+      "single_checker": [
+        3,
+        4
+      ]
+    },
+    "tonemap_color_correction": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        12,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        12,
+        12
+      ],
+      "tone_no_crash": [
+        4,
+        4
+      ],
+      "tone_order": [
+        2,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        4,
+        4
+      ],
+      "def_moved": [
+        4,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        4,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        4,
+        4
+      ],
+      "def_neg_cnt": [
+        4,
+        4
+      ],
+      "def_neg_fog": [
+        1,
+        4
+      ],
+      "def_neg_tone": [
+        4,
+        4
+      ],
+      "comp_good": [
+        3,
+        4
+      ],
+      "comp_sky": [
+        4,
+        4
+      ],
+      "comp_floor": [
+        4,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        4,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        0,
+        4
+      ],
+      "single_magenta": [
+        4,
+        4
+      ],
+      "single_checker": [
+        4,
+        4
+      ]
+    },
+    "decals": {
+      "exp_dir": [
+        8,
+        8
+      ],
+      "exp_cross_keep": [
+        12,
+        12
+      ],
+      "cnt_dir": [
+        8,
+        8
+      ],
+      "cnt_cross_keep": [
+        8,
+        12
+      ],
+      "fog_dir": [
+        4,
+        4
+      ],
+      "fog_cross_keep": [
+        12,
+        12
+      ],
+      "tone_no_crash": [
+        4,
+        4
+      ],
+      "tone_order": [
+        0,
+        4
+      ],
+      "light_health_ok": [
+        4,
+        4
+      ],
+      "def_missing": [
+        4,
+        4
+      ],
+      "def_moved": [
+        3,
+        4
+      ],
+      "def_dead_light": [
+        4,
+        4
+      ],
+      "def_cam_shift": [
+        2,
+        4
+      ],
+      "def_broken": [
+        4,
+        4
+      ],
+      "def_neg_exp": [
+        4,
+        4
+      ],
+      "def_neg_cnt": [
+        4,
+        4
+      ],
+      "def_neg_fog": [
+        0,
+        4
+      ],
+      "def_neg_tone": [
+        4,
+        4
+      ],
+      "comp_good": [
+        4,
+        4
+      ],
+      "comp_sky": [
+        4,
+        4
+      ],
+      "comp_floor": [
+        2,
+        4
+      ],
+      "comp_blocked": [
+        4,
+        4
+      ],
+      "tex_clean": [
+        0,
+        4
+      ],
+      "tex_magenta": [
+        4,
+        4
+      ],
+      "tex_checker": [
+        4,
+        4
+      ],
+      "tex_clay": [
+        4,
+        4
+      ],
+      "single_magenta": [
+        4,
+        4
+      ],
+      "single_checker": [
+        4,
+        4
+      ]
+    }
+  }
+}
