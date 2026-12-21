@@ -44,6 +44,30 @@
   "tau": 0.035,
   "max_steps": 2
  },
+ "exposure": {
+  "method": "linear_patch_ev",
+  "patch": 12,
+  "r_min": 0.95,
+  "sd_min": 0.003,
+  "min_patches": 20,
+  "clip_lo": 0.015,
+  "clip_hi": 0.985,
+  "min_align_ratio": 0.1,
+  "tau": 0.15,
+  "max_steps": 2
+ },
+ "contrast": {
+  "method": "affine_patch_contrast",
+  "patch": 12,
+  "r_min": 0.95,
+  "sd_min": 0.003,
+  "min_patches": 20,
+  "clip_lo": 0.015,
+  "clip_hi": 0.985,
+  "min_align_ratio": 0.1,
+  "tau": 0.08,
+  "max_steps": 2
+ },
  "classes": [
   "ground",
   "prop",

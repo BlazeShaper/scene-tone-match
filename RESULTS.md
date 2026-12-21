@@ -272,6 +272,30 @@ Target: close the real-game fog gap left after Stage 11 and Stage 14 (the style 
 
 **Accepted (5 of 5 criteria passed, 0 wrong steps across all 594 closed-loop cases and 396 recommendations).** Shipped in 0.10.0 as `fog_delta`, `recommend_fog`, `correct_fog`, `set_fog_tau`, and CLI commands `fog-delta` and `recommend-fog` (0 KB added weights, CPU-only, ~5 ms per comparison).
 
+## Stages 22–24: calibration-free exposure, contrast, and single-frame lighting health (0.11, this release)
+Target: extend `scene-tone-match` beyond fog and colour tone to detect and safely correct linear-light exposure (`tonemap_exposure`) and global contrast (`adjustment_contrast`) without cross-talk between exposure, contrast, fog, or tone, plus add reference-free single-frame lighting health diagnostics (`light_health`).
+
+- **Method (0 KB weights, CPU-only, ~6 ms per pair):**
+  - On the same unclipped `12 x 12` correlated patch grid (`r >= 0.95`, `sd >= 0.003`, `clip=(0.015, 0.985)`), each RGB channel measures linear-light mean ratio `ml = log2(mean_b / mean_a)`, linear-light std ratio `sl = log2(std_b / std_a)`, relative contrast shift `sl - ml`, sRGB patch slope `ls = log2(sd_b / sd_a)` and its spatial spread `ls_iqr`, mid-gray exposure `e05`, and affine fit residual `resid`.
+  - Pure exposure scales both `ml` and `sl` equally (`sl - ml ~= 0`), pure contrast keeps `e05 ~= 0` with uniform `ls` (`ls_iqr` small) and non-zero `sl - ml`, depth-dependent fog produces wide `ls_iqr` and mismatched `ml` vs `sl`, and colour-tone shifts move R and B in opposite directions.
+- **Rejected intermediate runs (Stages 22–23, not shipped):**
+  - *Stage 22 (`4/6` rejected, 558 blind PNGs on 24 new real-game poses + `catacomb`, `greenhouse`, `ruins`):* Passed synthetic exposure & contrast (`30/30 = 100 %`), real-game exposure (`23/24`, `97.2 %` correct, `0` wrong), cross-axis immunity (`12/12` arms `100 %`), and different-camera guard (`54/54 = 100 %`). Failed real-game contrast (`19/24`, `90.7 %`, `0` wrong) because warm torch-lit indoor rooms crushed G and B to zero at `contrast = 1.38`, leaving 175–507 clean R patches rejected by `len(valid) >= 2`; also failed `contrast_std` monotonicity (`14/24`) when shadow clamping reduced global variance.
+  - *Stage 23 (`5/6` rejected, 558 brand-new blind PNGs on 24 new poses + `sewer`, `factory`, `swamp`):* Added clipped-channel single-channel fallback for `contrast_delta` and scored single-frame contrast monotonicity on `dynamic_range_ev`. Scored **100.0 %** on all 5 primary accuracy criteria (real-game exposure `24/24`, real-game contrast `24/24`, synthetic `30/30`, cross-immunity `12/12`, `light_health` `54/54`, `0` wrong steps), but missed `misaligned_guard` by one pair (`51/54 = 94.4 %` vs `95 %`) when 3 repeating synthetic corridor pairs accidentally aligned 2.8–6.7 % of ~1000 candidate patches.
+- **Stage 24 (final locked dual blind test, 6 of 6 criteria PASSED; `results/h18_stage24_exposure_contrast_blind.json`):**
+  - Added minimum alignment ratio `min_align_ratio = 0.10` (`n >= 0.10 * n_cand`) to reject coincidental repeating-surface matches, locked and scored once on **558 brand-new blind PNGs** (24 brand-new non-overlapping real-game poses under ACES Filmic `tonemap_mode = 3`, 288 PNGs + 3 new held-out synthetic worlds `archive`, `canyon`, `mushrooms`, 30 cameras, 270 PNGs):
+
+| Stage 24 locked blind test (558 PNGs) | Real PBR game (24 new poses, 288 PNGs) | Synthetic 3 worlds (`archive`, `canyon`, `mushrooms`, 270 PNGs) |
+|---|---:|---:|
+| Exposure `correct_exposure` (216 / 270 cases) | **100.0 % (216/216, 0 wrong)** | **100.0 % (270/270, 0 wrong)** |
+| Exposure `recommend_exposure` (144 / 180 pairs) | **100.0 % (144/144, 0 wrong)** | **100.0 % (180/180, 0 wrong)** |
+| Contrast `correct_contrast` (216 / 270 cases) | **99.1 % (214/216, 0 wrong)** | **100.0 % (270/270, 0 wrong)** |
+| Contrast `recommend_contrast` (144 / 180 pairs) | **98.6 % (142/144, 0 wrong)** | **100.0 % (180/180, 0 wrong)** |
+| Cross-axis immunity (6 arms: exp/cnt/fog/tone) | **100.0 % (864/864)** | **100.0 % (720/720)** |
+| Different-camera guard (exp & cnt, 24 / 30 pairs) | **100.0 % (24/24)** | **100.0 % (30/30)** |
+| Single-frame `light_health` (`median_ev` & `dynamic_range_ev`) | **100.0 % (24/24)** | **100.0 % (30/30)** |
+
+**Accepted (6 of 6 criteria passed, 0 wrong steps across all 972 closed-loop cases and 648 recommendations, 100 % cross-immunity across 1584 pairs).** Shipped in 0.11.0 as `exposure_delta`, `recommend_exposure`, `correct_exposure`, `contrast_delta`, `recommend_contrast`, `correct_contrast`, `light_health`, `scan --cpu-only`, and CLI commands `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, and `light-health`.
+
 ## Next steps
 - More real games, and human preference judgements.
 - Develop a different-world reference mode that only gives advice and leaves every step to user approval.

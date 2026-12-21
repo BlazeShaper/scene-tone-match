@@ -12,6 +12,7 @@ Pipeline
 """
 from __future__ import annotations
 import json
+import math
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
@@ -137,6 +138,205 @@ def correct_fog(reference, render, start: int, levels=(0, 1, 2), preserved=None,
         steps.append(s)
         g, d = g + s, d_nxt
     return dict(level=g, steps=steps, status="done", aligned=aligned, deltas=deltas)
+
+
+def _srgb_to_linear(x: np.ndarray) -> np.ndarray:
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def _patch_light_stats(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+                       min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+                       min_align_ratio: float = 0.10) -> list[dict]:
+    im1 = np.asarray(load_frame(before), "f4") / 255.0
+    im2 = np.asarray(load_frame(after), "f4") / 255.0
+    h, w = FRAME[1] // patch, FRAME[0] // patch
+    out = []
+    for c in range(3):
+        a = im1[:h * patch, :w * patch, c].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+        b = im2[:h * patch, :w * patch, c].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+        unclip = (a.min(1) > clip_lo) & (a.max(1) < clip_hi) & (b.min(1) > clip_lo) & (b.max(1) < clip_hi)
+        am, bm = a.mean(1), b.mean(1)
+        da, db = a - am[:, None], b - bm[:, None]
+        sa = np.sqrt(np.einsum("ij,ij->i", da, da) / a.shape[1])
+        sb = np.sqrt(np.einsum("ij,ij->i", db, db) / b.shape[1])
+        cov = np.einsum("ij,ij->i", da, db) / a.shape[1]
+        cand = unclip & (sa >= sd_min) & (sb >= sd_min)
+        ok = cand & (cov >= r_min * sa * sb)
+        n, n_cand = int(ok.sum()), int(cand.sum())
+        if n < min_patches or n < min_align_ratio * n_cand:
+            out.append(dict(valid=False, n=n, n_cand=n_cand))
+            continue
+        am, bm = am[ok], bm[ok]
+        lo, ls, hi = np.percentile(np.log2(sb[ok] / sa[ok]), [25, 50, 75])
+        slope = 2.0 ** ls
+        beta = np.median(bm - slope * am)
+        f05 = np.clip(slope * 0.5 + beta, 0.005, 0.995)
+        e05 = np.log2(_srgb_to_linear(f05) / _srgb_to_linear(0.5))
+        resid = np.median(np.abs(bm - (slope * am + beta)))
+        la, lb = _srgb_to_linear(a[ok]), _srgb_to_linear(b[ok])
+        ml = np.log2((lb.mean(1) + 1e-6) / (la.mean(1) + 1e-6))
+        sl = np.log2((lb.std(1) + 1e-6) / (la.std(1) + 1e-6))
+        out.append(dict(valid=True, n=n, n_cand=n_cand, ls=float(ls), ls_iqr=float(hi - lo),
+                        e05=float(e05), resid=float(resid), ml=float(np.median(ml)),
+                        sl=float(np.median(sl)), sl_ml=float(np.median(sl - ml))))
+    return out
+
+
+def _channel_tone_opposing(ch: list[dict], key: str, limit: float, green: float) -> bool:
+    values = [s[key] for s in ch if s["valid"]]
+    lo, hi = min(values), max(values)
+    red, mid, blue = ch
+    return lo < 0.0 < hi and (min(-lo, hi) > limit or (
+        red["valid"] and blue["valid"] and red[key] * blue[key] < 0.0
+        and (not mid["valid"] or abs(mid[key]) < green)))
+
+
+def _channel_weighted(ch: list[dict], *keys: str) -> list[float]:
+    valid = [s for s in ch if s["valid"]]
+    n = sum(s["n"] for s in valid)
+    return [sum(float(s[k]) * s["n"] for s in valid) / n for k in keys]
+
+
+def exposure_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+                   min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+                   min_align_ratio: float = 0.10) -> tuple[float, bool]:
+    """Compare linear-light exposure (in EV) between two same-camera frames without calibration.
+
+    Positive `delta` means `after` is brighter than `before`. Immune to colour-tone, fog, and
+    global-contrast shifts. Returns `(0.0, False)` when fewer than two RGB channels align.
+    """
+    ch = _patch_light_stats(before, after, patch=patch, r_min=r_min, sd_min=sd_min,
+                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                            min_align_ratio=min_align_ratio)
+    if sum(s["valid"] for s in ch) < 2:
+        return 0.0, False
+    if _channel_tone_opposing(ch, "ml", 0.05, 0.08):
+        return 0.0, True
+    ml, sl, sl_ml, e05, iqr = _channel_weighted(ch, "ml", "sl", "sl_ml", "e05", "ls_iqr")
+    if (ml * sl <= 0.0 or ml * e05 <= 0.0 or abs(sl_ml) > 0.45 * max(abs(ml), abs(sl), 0.12)
+            or iqr > 0.50 * abs(ml)):
+        return 0.0, True
+    return float(ml), True
+
+
+def contrast_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+                   min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+                   min_align_ratio: float = 0.10) -> tuple[float, bool]:
+    """Compare global contrast (`log2` slope ratio) between two same-camera frames without calibration.
+
+    Positive `delta` means `after` has higher contrast than `before`. Immune to exposure, fog,
+    and colour-tone shifts, and handles dark-clipped channels when one unclipped channel aligns.
+    """
+    ch = _patch_light_stats(before, after, patch=patch, r_min=r_min, sd_min=sd_min,
+                            min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                            min_align_ratio=min_align_ratio)
+    valid = [s for s in ch if s["valid"]]
+    if not valid:
+        return 0.0, False
+    if len(valid) == 1:
+        v = valid[0]
+        others = [s for s in ch if not s["valid"]]
+        ok_fallback = (v["n"] >= 2 * min_patches and v["n"] >= 0.25 * max(v["n_cand"], 1) and
+                       all(o["n_cand"] < min_patches or o["n"] >= 0.20 * o["n_cand"] for o in others))
+        if not ok_fallback:
+            return 0.0, False
+    elif _channel_tone_opposing(ch, "ls", 0.03, 0.04):
+        return 0.0, True
+    ls, iqr, sl_ml, resid = _channel_weighted(ch, "ls", "ls_iqr", "sl_ml", "resid")
+    if (ls * sl_ml <= 0.0 or abs(sl_ml) < 0.30 * abs(ls) or iqr > 0.45 * max(abs(ls), 0.10)
+            or resid > 0.012):
+        return 0.0, True
+    return float(ls), True
+
+
+def recommend_exposure(reference, current, tau: float = 0.15, **kw) -> dict:
+    """One-shot exposure advice for a same-camera reference and current frame (no calibration needed)."""
+    d, aligned = exposure_delta(current, reference, **kw)
+    step = 0 if (not aligned or abs(d) < tau) else (1 if d > 0 else -1)
+    return dict(delta=round(d, 4), aligned=aligned, step=step,
+                action={0: "keep", 1: "one step brighter", -1: "one step darker"}[step])
+
+
+def recommend_contrast(reference, current, tau: float = 0.08, **kw) -> dict:
+    """One-shot contrast advice for a same-camera reference and current frame (no calibration needed)."""
+    d, aligned = contrast_delta(current, reference, **kw)
+    step = 0 if (not aligned or abs(d) < tau) else (1 if d > 0 else -1)
+    return dict(delta=round(d, 4), aligned=aligned, step=step,
+                action={0: "keep", 1: "one step higher contrast", -1: "one step lower contrast"}[step])
+
+
+def _correct_pairwise(delta_fn, reference, render, start: int, levels=(0, 1, 2), preserved=None,
+                      tau: float = 0.15, max_steps: int = 2, **kw) -> dict:
+    ref = load_frame(reference)
+    cache = {}
+
+    def frame(level):
+        if level not in cache:
+            cache[level] = load_frame(render(level))
+        return cache[level]
+
+    g, steps, deltas = start, [], {}
+    d, aligned = delta_fn(frame(g), ref, **kw)
+    deltas[g] = round(d, 4)
+    for _ in range(max_steps):
+        if not aligned or abs(d) < tau:
+            break
+        s = 1 if d > 0 else -1
+        if g + s not in levels:
+            return dict(level=start, steps=[], status="stop: boundary", aligned=aligned, deltas=deltas)
+        if preserved is not None and not preserved(g + s):
+            return dict(level=start, steps=[], status="reverted", aligned=aligned, deltas=deltas)
+        d_nxt, aligned = delta_fn(frame(g + s), ref, **kw)
+        deltas[g + s] = round(d_nxt, 4)
+        if not aligned or abs(d_nxt) >= abs(d):
+            return dict(level=start, steps=[], status="reverted", aligned=aligned, deltas=deltas)
+        steps.append(s)
+        g, d = g + s, d_nxt
+    return dict(level=g, steps=steps, status="done", aligned=aligned, deltas=deltas)
+
+
+def correct_exposure(reference, render, start: int, levels=(0, 1, 2), preserved=None,
+                     tau: float = 0.15, max_steps: int = 2, **kw) -> dict:
+    """Closed-loop exposure correction for same-camera frames."""
+    return _correct_pairwise(exposure_delta, reference, render, start, levels=levels,
+                             preserved=preserved, tau=tau, max_steps=max_steps, **kw)
+
+
+def correct_contrast(reference, render, start: int, levels=(0, 1, 2), preserved=None,
+                     tau: float = 0.08, max_steps: int = 2, **kw) -> dict:
+    """Closed-loop contrast correction for same-camera frames."""
+    return _correct_pairwise(contrast_delta, reference, render, start, levels=levels,
+                             preserved=preserved, tau=tau, max_steps=max_steps, **kw)
+
+
+def light_health(image) -> dict:
+    """Reference-free single-frame lighting diagnostics on CPU (~2 ms)."""
+    im = np.asarray(load_frame(image), "f4") / 255.0
+    weights = np.array([0.2126, 0.7152, 0.0722], "f4")
+    lum = im @ weights
+    lin = _srgb_to_linear(im) @ weights
+    median = float(np.median(lum))
+    shadows = float((lum < 0.02).mean())
+    highlights = float((lum > 0.98).mean())
+    low, mid, high = np.percentile(lin, [5, 50, 95])
+    std = float(lum.std())
+    flags = [name for name, active in (
+        ("crushed_shadows", shadows >= 0.25),
+        ("blown_highlights", highlights >= 0.10),
+        ("underexposed", median < 0.06),
+        ("overexposed", median > 0.82),
+        ("flat_contrast", std < 0.05),
+    ) if active]
+    return dict(
+        median_luma=round(median, 4),
+        median_ev=round(math.log2((float(mid) + 1e-4) / 0.18), 4),
+        shadow_crush=round(shadows, 4),
+        highlight_clip=round(highlights, 4),
+        dynamic_range_ev=round(math.log2((float(high) + 1e-4) / (float(low) + 1e-4)), 4),
+        contrast_std=round(std, 4),
+        flags=flags,
+        status="warning" if flags else "ok",
+    )
 
 
 def _head_module():
@@ -332,6 +532,55 @@ class SceneToneMatch:
         max_steps = int(fc.get("max_steps", 2))
         return correct_fog(reference, render, start, levels=levels, preserved=preserved,
                            tau=tau, max_steps=max_steps, **self._fog_kw())
+
+    def _light_kw(self, section: str) -> dict:
+        lc = self.cfg.get(section, {})
+        return dict(
+            patch=int(lc.get("patch", 12)),
+            r_min=float(lc.get("r_min", 0.95)),
+            sd_min=float(lc.get("sd_min", 0.003)),
+            min_patches=int(lc.get("min_patches", 20)),
+            clip_lo=float(lc.get("clip_lo", 0.015)),
+            clip_hi=float(lc.get("clip_hi", 0.985)),
+            min_align_ratio=float(lc.get("min_align_ratio", 0.10)),
+        )
+
+    def set_exposure_tau(self, tau: float) -> None:
+        """Override the decision threshold used by recommend_exposure and correct_exposure."""
+        self.cfg.setdefault("exposure", {})["tau"] = float(tau)
+
+    def recommend_exposure(self, reference, current) -> dict:
+        """One-shot exposure advice for a same-camera reference and current frame."""
+        tau = float(self.cfg.get("exposure", {}).get("tau", 0.15))
+        return recommend_exposure(reference, current, tau=tau, **self._light_kw("exposure"))
+
+    def correct_exposure(self, reference, render, start: int, levels=(0, 1, 2), preserved=None) -> dict:
+        """Closed-loop exposure correction for same-camera frames."""
+        ec = self.cfg.get("exposure", {})
+        return correct_exposure(reference, render, start, levels=levels, preserved=preserved,
+                                tau=float(ec.get("tau", 0.15)), max_steps=int(ec.get("max_steps", 2)),
+                                **self._light_kw("exposure"))
+
+    def set_contrast_tau(self, tau: float) -> None:
+        """Override the decision threshold used by recommend_contrast and correct_contrast."""
+        self.cfg.setdefault("contrast", {})["tau"] = float(tau)
+
+    def recommend_contrast(self, reference, current) -> dict:
+        """One-shot contrast advice for a same-camera reference and current frame."""
+        tau = float(self.cfg.get("contrast", {}).get("tau", 0.08))
+        return recommend_contrast(reference, current, tau=tau, **self._light_kw("contrast"))
+
+    def correct_contrast(self, reference, render, start: int, levels=(0, 1, 2), preserved=None) -> dict:
+        """Closed-loop contrast correction for same-camera frames."""
+        cc = self.cfg.get("contrast", {})
+        return correct_contrast(reference, render, start, levels=levels, preserved=preserved,
+                                tau=float(cc.get("tau", 0.08)), max_steps=int(cc.get("max_steps", 2)),
+                                **self._light_kw("contrast"))
+
+    @staticmethod
+    def light_health(image) -> dict:
+        """Reference-free single-frame lighting diagnostics on CPU (~2 ms)."""
+        return light_health(image)
 
     # ---------- decisions
     def recommend(self, reference, current) -> dict:
