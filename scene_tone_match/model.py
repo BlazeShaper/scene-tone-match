@@ -469,7 +469,7 @@ def _defect_finding(kind: str, regions: list[dict] | None = None, patch: int = 1
 
 
 def detect_defects(reference, current, *, tau_exp: float = 0.15, tau_cont: float = 0.08,
-                   tau_fog: float = 0.22, min_geo_patches: int = 20,
+                   tau_fog: float = 0.15, min_geo_patches: int = 20,
                    min_light_patches: int = 64) -> dict:
     """Detect 3D scene defects between two same-camera frames on CPU (~8 ms, 0 KB weights).
 
@@ -660,58 +660,193 @@ def _largest_tile_component(mask2d: np.ndarray, tile: int = 24) -> tuple[int, li
     return best_n, best_box
 
 
-def _checker_autocorr_mask(y: np.ndarray, thr: float = 0.35) -> np.ndarray:
-    """2D checkerboard phase autocorrelation: both axes invert and both diagonals repeat at the same lag."""
-    tiles = np.asarray(y, dtype="f4").reshape(25, 24, 40, 24).transpose(0, 2, 1, 3)
-    lo, hi = np.percentile(tiles, (15, 85), axis=(2, 3), keepdims=True)
-    sp = hi - lo
-    near = ((tiles <= lo + 0.25 * sp) | (tiles >= hi - 0.25 * sp)).mean((2, 3))
-    t_bi = (sp[:, :, 0, 0] > 0.20) & (near > 0.72)
-    sd = tiles.std((2, 3))
-    candidates = t_bi & (sd >= 0.06)
-    t = tiles[candidates]
-    mask = np.zeros((25, 40), dtype=bool)
-    if not len(t):
+_FFT_GEOM_CACHE: dict[tuple[int, int, int], tuple] = {}
+
+
+def _rfft_geom(ws: int, r2_p3: int, r2_pk: int) -> tuple:
+    """Precomputed frequency-grid geometry for right half-plane `rfft2` (`ws x (ws//2+1)`)."""
+    key = (ws, r2_p3, r2_pk)
+    geom = _FFT_GEOM_CACHE.get(key)
+    if geom is None:
+        w1 = np.hanning(ws).astype("f4")
+        hann = (w1[:, None] * w1[None, :]).astype("f4")
+        mid = ws // 2
+        yy, xx = np.mgrid[0:ws, 0:mid + 1]
+        fy = (yy - mid).astype("f4")
+        fx = xx.astype("f4")
+        rad2 = fy * fy + fx * fx
+        rad = np.sqrt(rad2)
+        half_all = (fx > 0) | ((fx == 0) & (fy > 0))
+        half_p3 = half_all & (rad2 >= r2_p3)
+        half_pk = half_all & (rad2 >= r2_pk)
+        geom = (hann, mid, fy, fx, rad, half_all, half_p3, half_pk)
+        _FFT_GEOM_CACHE[key] = geom
+    return geom
+
+
+def _fft_checker_tiles(y: np.ndarray, ws: int = 64, stride: int = 24,
+                       r2_p3: int = 10, r2_pk: int = 13,
+                       peak_frac_thr: float = 0.36, ratio_thr: float = 0.58) -> np.ndarray:
+    """2D Fourier checkerboard theorem on sliding `ws x ws` windows.
+
+    Any 2D checkerboard (arbitrary rotation, aspect ratio, perspective tilt, or scale) concentrates
+    two equal, non-collinear spectral peaks (`50..130 deg`, non-overlapping `3x3` boxes) while
+    suppressing even harmonics and cross-peaks (`2*p1`, `2*p2`, `p1+/-p2`), rejecting 1D stripes,
+    masonry/brick walls, and thin window grids.
+    """
+    h, w = y.shape
+    ny = (h - ws) // stride + 1
+    nx = (w - ws) // stride + 1
+    sh = y.strides
+    tiles = np.lib.stride_tricks.as_strided(
+        y, shape=(ny, nx, ws, ws),
+        strides=(stride * sh[0], stride * sh[1], sh[0], sh[1]),
+    )
+    y_sub = np.ascontiguousarray(y[::2, ::2])
+    shs = y_sub.strides
+    ws2, st2 = ws // 2, stride // 2
+    sub = np.lib.stride_tricks.as_strided(
+        y_sub, shape=(ny, nx, ws2, ws2),
+        strides=(st2 * shs[0], st2 * shs[1], shs[0], shs[1]),
+    )
+    mu = sub.mean((2, 3))
+    var = sub.var((2, 3))
+    mask = np.zeros((ny, nx), dtype=bool)
+    hi_m = sub >= mu[:, :, None, None]
+    w1 = hi_m.mean((2, 3))
+    w0 = 1.0 - w1
+    s1 = np.where(hi_m, sub, 0.0).mean((2, 3))
+    mu1 = s1 / (w1 + 1e-6)
+    mu0 = (mu - s1) / (w0 + 1e-6)
+    gap = mu1 - mu0
+    otsu = (w0 * w1 * gap * gap) / (var + 1e-8)
+    cand = (var >= 0.0036) & (gap >= 0.16) & (otsu >= 0.62)
+    if not cand.any():
         return mask
 
-    def corr(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-        a = a - a.mean((1, 2), keepdims=True)
-        b = b - b.mean((1, 2), keepdims=True)
-        norm = np.sqrt((a * a).sum((1, 2)) * (b * b).sum((1, 2)))
-        return (a * b).sum((1, 2)) / np.maximum(norm, 1e-12)
+    cand_idx = np.argwhere(cand)
+    t = tiles[cand_idx[:, 0], cand_idx[:, 1]]
+    hann, mid, fy, fx, rad, half_all, half_p3, half_pk = _rfft_geom(ws, r2_p3, r2_pk)
+    tw = (t - t.mean((1, 2), keepdims=True)) * hann[None]
+    spec = np.fft.fftshift(np.fft.rfft2(tw), axes=1)
+    power = (spec.real * spec.real + spec.imag * spec.imag).astype("f4")
 
-    hit = np.zeros(len(t), dtype=bool)
-    for s in (2, 3, 4, 5, 6, 8, 10):
-        rx = corr(t[:, :, :-s], t[:, :, s:])
-        ry = corr(t[:, :-s, :], t[:, s:, :])
-        rd1 = corr(t[:, :-s, :-s], t[:, s:, s:])
-        rd2 = corr(t[:, :-s, s:], t[:, s:, :-s])
-        hit |= np.minimum.reduce((-rx, -ry, rd1, rd2)) >= thr
-    mask[candidates] = hit
+    tot_ac = np.where(half_all[None], power, 0.0).sum((1, 2)) + 1e-12
+    p_p3 = np.where(half_p3[None], power, 0.0)
+    pp = np.pad(p_p3, ((0, 0), (1, 1), (1, 1)))
+    p3 = (pp[:, :-2, :-2] + pp[:, :-2, 1:-1] + pp[:, :-2, 2:]
+          + pp[:, 1:-1, :-2] + pp[:, 1:-1, 1:-1] + pp[:, 1:-1, 2:]
+          + pp[:, 2:, :-2] + pp[:, 2:, 1:-1] + pp[:, 2:, 2:])
+    p3_pk = np.where(half_pk[None], p3, 0.0)
+
+    n = len(t)
+    w_half = mid + 1
+    flat = p3_pk.reshape(n, -1)
+    idx1 = np.argmax(flat, axis=1)
+    e1 = flat[np.arange(n), idx1]
+    keep = (2.0 * e1) >= (peak_frac_thr * tot_ac)
+    if not keep.any():
+        return mask
+
+    p3_k = p3_pk[keep]
+    idx1_k = idx1[keep]
+    e1_k = e1[keep]
+    tot_k = tot_ac[keep]
+    cidx_k = cand_idx[keep]
+    nk = len(e1_k)
+
+    y1, x1 = np.divmod(idx1_k, w_half)
+    fy1 = (y1 - mid).astype("f4")
+    fx1 = x1.astype("f4")
+    n1 = np.hypot(fy1, fx1) + 1e-6
+
+    dfy = fy[None] - fy1[:, None, None]
+    dfx = fx[None] - fx1[:, None, None]
+    dist2 = dfy * dfy + dfx * dfx
+    cos_ang = np.abs(fy[None] * fy1[:, None, None] + fx[None] * fx1[:, None, None]) / (rad[None] * n1[:, None, None] + 1e-6)
+    valid2 = half_pk[None] & (dist2 >= 12.25) & (cos_ang <= 0.65)
+    flat2 = np.where(valid2, p3_k, 0.0).reshape(nk, -1)
+    idx2 = np.argmax(flat2, axis=1)
+    e2 = flat2[np.arange(nk), idx2]
+
+    y2, x2 = np.divmod(idx2, w_half)
+    fy2 = (y2 - mid).astype("f4")
+    fx2 = x2.astype("f4")
+    n2 = np.hypot(fy2, fx2) + 1e-6
+    freq_bal = (n2 >= 0.45 * n1) & (n2 <= 2.25 * n1)
+
+    frac = (e1_k + e2) / tot_k
+    bal = e2 / (e1_k + 1e-12)
+    hit = (frac >= peak_frac_thr) & (bal >= ratio_thr) & freq_bal
+    if hit.any():
+        p_k = power[keep]
+        for j in np.flatnonzero(hit):
+            pf = p_k[j]
+            dy1, dx1 = int(fy1[j]), int(fx1[j])
+            dy2, dx2 = int(fy2[j]), int(fx2[j])
+            eh = 0.0
+            for cy, cx in ((dy1 + dy2, dx1 + dx2), (dy1 - dy2, dx1 - dx2), (2 * dy1, 2 * dx1), (2 * dy2, 2 * dx2)):
+                if cx < 0:
+                    cy, cx = -cy, -cx
+                r_c, c_c = mid + cy, cx
+                if 0 <= r_c < ws and 0 <= c_c < w_half:
+                    r0, r1 = max(0, r_c - 1), min(ws, r_c + 2)
+                    c0, c1 = max(0, c_c - 1), min(w_half, c_c + 2)
+                    eh += float(pf[r0:r1, c0:c1].sum())
+            if eh / (float(e1_k[j] + e2[j]) + 1e-12) > 0.25:
+                hit[j] = False
+    for r, c in cidx_k[hit]:
+        mask[r, c] = True
     return mask
 
 
+def _checker_fft_mask(y: np.ndarray) -> np.ndarray:
+    """3-scale (`1x / 2x / 4x`) 2D Fourier checkerboard detector mapped onto the `25 x 40` tile grid."""
+    y1 = np.ascontiguousarray(y, dtype="f4")
+    out = np.zeros((25, 40), dtype=bool)
+    m1 = _fft_checker_tiles(y1, 64, 24, r2_p3=10, r2_pk=13, peak_frac_thr=0.36, ratio_thr=0.58)
+    for r, c in np.argwhere(m1):
+        out[min(24, r + 1), min(39, c + 1)] = True
+    y2 = np.ascontiguousarray(y1.reshape(300, 2, 480, 2).mean((1, 3)), dtype="f4")
+    m2 = _fft_checker_tiles(y2, 64, 12, r2_p3=10, r2_pk=13, peak_frac_thr=0.36, ratio_thr=0.58)
+    for r, c in np.argwhere(m2):
+        out[min(24, r + 2), min(39, c + 2)] = True
+    y4 = np.ascontiguousarray(y2.reshape(150, 2, 240, 2).mean((1, 3)), dtype="f4")
+    m3 = _fft_checker_tiles(y4, 64, 6, r2_p3=8, r2_pk=12, peak_frac_thr=0.42, ratio_thr=0.70)
+    for r, c in np.argwhere(m3):
+        tr = min(24, int(round((r * 6 + 32) * 4 / 24)))
+        tc = min(39, int(round((c * 6 + 32) * 4 / 24)))
+        out[tr, tc] = True
+    return out
+
+
 def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int, int, list[int] | None]:
-    """Detect localized single-prop `missing_magenta` (AgX-aware) or 2D `checkerboard_uv` on a 25x40 tile grid."""
+    """Detect localized single-prop `missing_magenta` (shadow + AgX aware, neon-pink safe)
+    or rotation/scale/perspective-invariant 2D Fourier `checkerboard_uv` on a 25x40 tile grid.
+    """
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     y = 0.299 * r + 0.587 * g + 0.114 * b
-    chk_mask = _checker_autocorr_mask(y)
+    chk_mask = _checker_fft_mask(y)
     n_chk, box_chk = _largest_tile_component(chk_mask)
-    mag_px = (r > 0.78) & (b > 0.60) & ((r - g) > 0.20) & ((b - g) > 0.09)
-    t_mag = mag_px.reshape(25, 24, 40, 24).mean((1, 3))
+    mx = np.maximum(r, b)
+    mn = np.minimum(r, b)
+    mag_pure = (r > 0.28) & (b > 0.24) & (mn >= 0.76 * mx) & (g <= 0.52 * mn) & ((mn - g) >= 0.18)
+    mag_agx = (r > 0.86) & (b > 0.75) & (b >= 0.76 * r) & ((r - g) > 0.20) & ((b - g) > 0.09)
+    t_mag = (mag_pure | mag_agx).reshape(25, 24, 40, 24).mean((1, 3))
     n_mag, box_mag = _largest_tile_component((t_mag >= 0.65) & (~chk_mask))
     if n_mag >= 6:
         return "missing_magenta", box_mag, n_mag, n_chk, box_chk
-    if n_chk >= 5:
+    if n_chk >= 3:
         return "checkerboard_uv", box_chk, n_chk, n_chk, box_chk
     return None, None, 0, n_chk, box_chk
 
 
 def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
-    """Reference-free material/texture defect audit on CPU (~15 ms, 1.7 KB trained head).
+    """Reference-free material/texture defect audit on CPU (1.7 KB trained head).
 
-    Classifies full-scene and single-prop `clean`, `missing_magenta` (ACES & AgX aware),
-    `checkerboard_uv` (2D autocorrelation verified against masonry/railings), and
+    Classifies full-scene and single-prop `clean`, `missing_magenta` (shadowed non-emissive
+    & AgX bright, neon-pink safe), `checkerboard_uv` (3-scale 2D Fourier theorem with
+    even-harmonic guard against masonry, brick, railings, and window grids), and
     `untextured_clay`, with `0..100` `quality_score` and pixel `bbox`.
     """
     pil = load_frame(image)

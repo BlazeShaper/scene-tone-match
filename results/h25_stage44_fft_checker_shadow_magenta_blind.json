@@ -1,0 +1,463 @@
+{
+  "stage": "stage44",
+  "version": "0.16.0",
+  "description": "Zero-leakage A/B blind benchmark on 4 never-seen third-party Godot 4 worlds (240 PNGs) plus locked Stage 39 unseen4 holdout (384 PNGs) and regression/torture suites",
+  "extra_weight_bytes": 0,
+  "stage44_manifest_sha256": "3dc69b246d2cdeb16c12bdf6d1eabcff3633740abb097f9e827d2260ee9176ab",
+  "stage44_worlds": [
+    "visibility_ranges",
+    "rigidbody_character",
+    "waypoints",
+    "kinematic_character"
+  ],
+  "stage44_png_count": 240,
+  "stage44_before_0_15_0": {
+    "chk_combined": [
+      0,
+      80
+    ],
+    "counts": {
+      "ref_clean_no_cm": [
+        16,
+        16
+      ],
+      "hard_neg_brick_no_chk": [
+        16,
+        16
+      ],
+      "hard_neg_neon_no_mag": [
+        0,
+        16
+      ],
+      "chk_0deg": [
+        0,
+        16
+      ],
+      "chk_30deg": [
+        0,
+        16
+      ],
+      "chk_45deg": [
+        0,
+        16
+      ],
+      "chk_tilt": [
+        0,
+        16
+      ],
+      "chk_large": [
+        0,
+        16
+      ],
+      "mag_bright": [
+        16,
+        16
+      ],
+      "mag_shadow": [
+        3,
+        16
+      ],
+      "exp_dir": [
+        32,
+        32
+      ],
+      "def_neg_fog": [
+        16,
+        16
+      ],
+      "tone_pair_warm": [
+        8,
+        16
+      ],
+      "vm_warm_gt_sky": [
+        16,
+        16
+      ]
+    }
+  },
+  "stage44_after_0_16_0": {
+    "chk_combined": [
+      80,
+      80
+    ],
+    "counts": {
+      "ref_clean_no_cm": [
+        16,
+        16
+      ],
+      "hard_neg_brick_no_chk": [
+        16,
+        16
+      ],
+      "hard_neg_neon_no_mag": [
+        16,
+        16
+      ],
+      "chk_0deg": [
+        16,
+        16
+      ],
+      "chk_30deg": [
+        16,
+        16
+      ],
+      "chk_45deg": [
+        16,
+        16
+      ],
+      "chk_tilt": [
+        16,
+        16
+      ],
+      "chk_large": [
+        16,
+        16
+      ],
+      "mag_bright": [
+        14,
+        16
+      ],
+      "mag_shadow": [
+        16,
+        16
+      ],
+      "exp_dir": [
+        32,
+        32
+      ],
+      "def_neg_fog": [
+        16,
+        16
+      ],
+      "tone_pair_warm": [
+        8,
+        16
+      ],
+      "vm_warm_gt_sky": [
+        16,
+        16
+      ]
+    },
+    "fails": {
+      "ref_clean_no_cm": [],
+      "hard_neg_brick_no_chk": [],
+      "hard_neg_neon_no_mag": [],
+      "chk_0deg": [],
+      "chk_30deg": [],
+      "chk_45deg": [],
+      "chk_tilt": [],
+      "chk_large": [],
+      "mag_bright": [
+        "waypoints/wp_c1.png->clean",
+        "waypoints/wp_c2.png->clean"
+      ],
+      "mag_shadow": [],
+      "exp_dir": [],
+      "def_neg_fog": [],
+      "tone_pair_warm": [
+        "waypoints/wp_c0.png->0.0000(True)",
+        "waypoints/wp_c1.png->0.0000(True)",
+        "waypoints/wp_c2.png->0.0000(True)",
+        "waypoints/wp_c3.png->0.0000(True)",
+        "kinematic_character/kc_c0.png->0.0000(True)",
+        "kinematic_character/kc_c1.png->0.0000(True)",
+        "kinematic_character/kc_c2.png->0.0000(True)",
+        "kinematic_character/kc_c3.png->0.0000(True)"
+      ],
+      "vm_warm_gt_sky": []
+    }
+  },
+  "unseen4_384_before_0_15_0": {
+    "exp_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "exp_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "cnt_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "cnt_cross_keep": {
+      "ok": 43,
+      "n": 48,
+      "pct": 89.58
+    },
+    "fog_dir": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "fog_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "tone_no_crash": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tone_order": {
+      "ok": 4,
+      "n": 16,
+      "pct": 25.0
+    },
+    "light_health_ok": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_missing": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "def_moved": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_dead_light": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_cam_shift": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_broken": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_neg_exp": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_cnt": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_fog": {
+      "ok": 9,
+      "n": 16,
+      "pct": 56.25
+    },
+    "def_neg_tone": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "comp_good": {
+      "ok": 12,
+      "n": 16,
+      "pct": 75.0
+    },
+    "comp_sky": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "comp_floor": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "comp_blocked": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clean": {
+      "ok": 11,
+      "n": 16,
+      "pct": 68.75
+    },
+    "tex_magenta": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_checker": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "tex_clay": {
+      "ok": 10,
+      "n": 16,
+      "pct": 62.5
+    },
+    "single_magenta": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "single_checker": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    }
+  },
+  "unseen4_384_after_0_16_0": {
+    "exp_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "exp_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "cnt_dir": {
+      "ok": 32,
+      "n": 32,
+      "pct": 100.0
+    },
+    "cnt_cross_keep": {
+      "ok": 43,
+      "n": 48,
+      "pct": 89.58
+    },
+    "fog_dir": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "fog_cross_keep": {
+      "ok": 48,
+      "n": 48,
+      "pct": 100.0
+    },
+    "tone_no_crash": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tone_order": {
+      "ok": 4,
+      "n": 16,
+      "pct": 25.0
+    },
+    "light_health_ok": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_missing": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "def_moved": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_dead_light": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_cam_shift": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_broken": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "def_neg_exp": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_cnt": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "def_neg_fog": {
+      "ok": 9,
+      "n": 16,
+      "pct": 56.25
+    },
+    "def_neg_tone": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "comp_good": {
+      "ok": 12,
+      "n": 16,
+      "pct": 75.0
+    },
+    "comp_sky": {
+      "ok": 15,
+      "n": 16,
+      "pct": 93.75
+    },
+    "comp_floor": {
+      "ok": 13,
+      "n": 16,
+      "pct": 81.25
+    },
+    "comp_blocked": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clean": {
+      "ok": 11,
+      "n": 16,
+      "pct": 68.75
+    },
+    "tex_magenta": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_checker": {
+      "ok": 16,
+      "n": 16,
+      "pct": 100.0
+    },
+    "tex_clay": {
+      "ok": 10,
+      "n": 16,
+      "pct": 62.5
+    },
+    "single_magenta": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    },
+    "single_checker": {
+      "ok": 14,
+      "n": 16,
+      "pct": 87.5
+    }
+  },
+  "regressions": {
+    "stage34_malikane": "61/64 (95.3%)",
+    "stage34_synthetic": "118/120 (98.3%, +1 vs 0.15.0)",
+    "stage36_defects_diffs": "0/336",
+    "stage42_texture_replay": "147/150 (2 intentional black-and-white chessboard marble floors in grand_hall/salon + 1 w25 corner m3)",
+    "ab_clean": "9/9 (100.0%)",
+    "synthetic_torture": "15/15 (100.0%)"
+  },
+  "decision": "Shipped in 0.16.0 (post-test decision: C1 80/80 PASS, C3 64/64 PASS, unseen4 28/28 zero-regression with tex_checker 15/16->16/16; C2 mag_bright 14/16 vs 15/16 target on 2 bright AgX waypoints frames logged as open gap without test-set tuning)"
+}

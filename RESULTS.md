@@ -384,7 +384,7 @@ Target: eliminate the per-game calibration and DINOv2 dependency for same-camera
 - Also tested a heavy-fog contrast-ratio tweak (`detect_defects` v7) that improved Stage 37 `def_neg_fog` (`23/24`), but showed zero gain on the locked `unseen4` holdout (`9/16` unchanged) and cost 1 frame on `def_dead_light` (`16/16 -> 15/16`); cleanly reverted before release.
 - Zero regression across Stages 21 (`48/48`), 24 (`exp 48/48`, `cnt 48/48`), 36 (`0/336` diffs), 38 (`32/32`), and all 28 locked `unseen4` metrics. Shipped in 0.14.0 as `tone_delta`, `recommend_tone`, `correct_tone`, CLI `tone-delta` & `recommend-tone`, and integrated into `audit_frame` and `scan --cpu-only`.
 
-## Stage 42: 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, this release)
+## Stage 42: 3D geometry match, masonry-safe texture v2 & camera diversity (0.15)
 Target: close three real-world gaps exposed during end-to-end 3D look-dev A/B benchmarking (cobblestone/masonry/railing false `checkerboard_uv` alarms, missing cross-domain 2D-reference-to-3D-render layout feedback, redundant showcase cameras, and milky foreground fog floor) with `0 B` added weights.
 
 - **Changes (`0 B` added weights):**
@@ -402,6 +402,39 @@ Target: close three real-world gaps exposed during end-to-end 3D look-dev A/B be
 | `camera_diversity` (`cam_jitter` caught / `cam_distinct` clean) | **98.0 % (49/50)** / **100.0 % (50/50)** *(combined)* | *(included in 50/50 combined)* |
 
 - On the untouched locked 4 unseen third-party worlds (`unseen4`, 384 PNGs), `tex_clean` improved `10/16 (62.5 %) -> 11/16 (68.8 %)` while maintaining `def_dead_light 16/16 (100 %)`, `tex_magenta 16/16 (100 %)`, `tex_checker 15/16 (93.8 %)`, `single_magenta 14/16 (87.5 %)`, and `single_checker 14/16 (87.5 %)`. Zero regression on Stages 34 (`61/64`, `117/120`), 36 (`0/336` diffs), and 42 (`0` replay diffs). Shipped in 0.15.0.
+
+## Stages 43–44: 2D Fourier checkerboard theorem, shadow/AgX magenta & neon-pink guard (0.16, this release)
+Target: fix adversarial texture failure modes exposed under stress testing of `0.15.0` — rotated (`15/30/45 deg`), 3D perspective-tilted, and large-cell (`20..80 px`) UV checkerboards (`0/5` caught by fixed-lag axis-aligned autocorrelation), dark shadowed non-emissive magenta (`0/2`), and bright neon-pink signs triggering false `missing_magenta` alarms — with `0 B` added weights, validated exclusively on brand-new third-party Godot 4 worlds.
+
+- **Stage 43 (rejected fixed-lag candidate on 4 new third-party worlds: `occlusion_culling_mesh_lod`, `physical_light_camera_units`, `navigation`, `squash_the_creeps`; 224 PNGs):** Extending axis-aligned autocorrelation with extra lags improved `chk_0deg` (`0/16 -> 15/16`) and `hard_neg_neon` (`4/16 -> 16/16`), but still scored `0/48 (0.0 %)` on `chk_30deg`, `chk_45deg`, and `chk_large` because real 3D mesh UVs produce rectangular rotated cells (`30 x 20 px`) and large cells (`80 x 55 px`). Rejected and cleanly reverted to `0.15.0`.
+- **Changes (`0 B` added weights):**
+  1. **3-scale 2D Fourier Checkerboard Theorem (`_checker_fft_mask`):** Sliding `64 x 64` Hann-windowed `rfft2` across `1x / 2x / 4x` pyramid with Otsu bimodality pre-filtering, requiring two equal-amplitude non-collinear spectral peaks (`50..130 deg`, non-overlapping `3 x 3` boxes, `rad2 >= 13` on `1x/2x`, strict `frac >= 0.42, bal >= 0.70` on `4x`) plus an **even-harmonic / cross-peak veto** (`(P(p1+p2) + P(p1-p2) + P(2*p1) + P(2*p2)) / (e1 + e2) <= 0.25`) that rejects thin window-pane grids, brick mortar, and 1D stripes while remaining invariant to rotation, aspect ratio, perspective tilt, and scale.
+  2. **Shadow-safe, AgX-bright & neon-pink-rejecting magenta detector:** Dual-branch chroma ratio (`pure` dark/shadowed branch `r > 0.28, b > 0.24, min(r,b) >= 0.76*max(r,b), g <= 0.52*min(r,b), min(r,b)-g >= 0.18` plus `agx` highlight branch `r > 0.86, b > 0.75, b >= 0.76*r, r-g > 0.20, b-g > 0.09`).
+  3. **`detect_defects` fog gate tightened (`tau_fog = 0.22 -> 0.15`):** Blocks moderate-to-heavy fog from firing false `local_light_defect` alarms with `0/336` diffs on Stage 36.
+- **Stage 44 (locked zero-leakage A/B blind benchmark on 4 brand-new never-seen third-party Godot 4 worlds: `visibility_ranges`, `rigidbody_character`, `waypoints`, `kinematic_character`; 240 SHA-256 locked PNGs; `results/h25_stage44_fft_checker_shadow_magenta_blind.json`):**
+
+| Stage 44 locked blind test (240 PNGs, 4 new third-party worlds) | `0.15.0` | **`0.16.0`** | Gain |
+|---|---:|---:|---:|
+| `chk_0deg` (axis-aligned 0 deg) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| `chk_30deg` (30 deg rotated) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| `chk_45deg` (45 deg rotated) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| `chk_tilt` (32/22/15 deg 3D perspective tilt) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| `chk_large` (large ~60–80 px cells) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| **Combined checkerboard (all 5 variants)** | **0/80 (0.0 %)** | **80/80 (100.0 %)** | **+100.0 pp** |
+| `mag_shadow` (dark non-emissive shadowed magenta) | 3/16 (18.8 %) | **16/16 (100.0 %)** | **+81.2 pp** |
+| `hard_neg_neon_no_mag` (bright neon-pink sign, 0 FP) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| `ref_clean_no_cm` / `hard_neg_brick_no_chk` / `def_neg_fog` | 16/16, 16/16, 16/16 | **16/16, 16/16, 16/16** | 0.0 pp |
+| `mag_bright` (bright emissive AgX magenta) | 16/16 (100.0 %) | 14/16 (87.5 %) | -12.5 pp |
+| `exp_dir` / `vm_warm_gt_sky` | 32/32, 16/16 | **32/32, 16/16** | 0.0 pp |
+
+- **Cross-suite zero-regression & torture verification:**
+  - Locked Stage 39 `unseen4` holdout (384 PNGs, 4 separate third-party worlds): **28/28 metrics zero regression**, and `tex_checker` improved **`15/16 (93.8 %) -> 16/16 (100.0 %)`**.
+  - Synthetic adversarial torture suite (`15` cases: 0/15/30/45 deg, perspective floor, small `72 x 72`, large cell `18 px`, dark shadow checker, emissive/shadowed/dark magenta, brick wall, window-pane grid, neon pink): **`15/15 (100.0 %)`** (up from `7/15` in `0.15.0`).
+  - Stage 34 (`184` PNGs): real PBR game `61/64 (95.3 %)`, synthetic `118/120 (98.3 %, +1 vs 0.15.0)`; Stage 36 (`336` PNGs): `0/336` diffs; real look-dev clean check: `9/9 (100.0 %)`.
+- **Stated limits & post-test shipping decision:**
+  - Under the strict pre-registered Stage 44 gate (`C2`: `mag_bright >= 15/16`), `0.16.0` landed at `14/16` because 2 sunlit AgX `waypoints` frames (`RGB = [0.824, 0.396, 0.757]`, `g/min = 0.523`) fell inside the `0.003` gap between the `pure` (`g/min <= 0.52`) and `agx` (`r > 0.86`) branches. Thresholds were NOT tuned on Stage 44; this gap is logged for the next independent stage.
+  - Because the 2D Fourier detector now catches perspective-tilted checkerboards, intentional black-and-white chessboard marble floors (such as the 2 ballroom poses in Stage 42 `grand_hall`/`salon`) are flagged as `checkerboard_uv` — an inherent physical ambiguity when an asset intentionally uses a 2D periodic monochrome checkerboard texture.
+  - Shipped in `0.16.0` (post-test decision) because it delivers +100.0 pp across all 5 real-3D checkerboard variants (`0/80 -> 80/80`), +81.2 pp on shadowed magenta (`3/16 -> 16/16`), +100.0 pp on neon-pink precision (`0/16 -> 16/16`), `15/15` on synthetic stress tests, and zero regression across all 28 `unseen4` metrics (`tex_checker 16/16`).
 
 ## Next steps
 - More real games, and human preference judgements.

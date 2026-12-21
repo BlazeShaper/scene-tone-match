@@ -88,7 +88,7 @@
   "min_light_patches": 64,
   "tau_exp": 0.15,
   "tau_cont": 0.08,
-  "tau_fog": 0.22
+  "tau_fog": 0.15
  },
  "composition": {
   "method": "segment_framing_and_edge_balance",
@@ -98,8 +98,9 @@
   "file": "texture_head.npz",
   "features": 12,
   "localized_tile": 24,
-  "checker_autocorr_thr": 0.35,
-  "magenta_agx_r": 0.78,
+  "checker_method": "fft2_3scale_even_harmonic",
+  "checker_min_tiles": 3,
+  "magenta_shadow_agx_neon_safe": true,
   "classes": [
    "clean",
    "missing_magenta",
