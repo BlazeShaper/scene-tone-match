@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scene-tone-match"
-version = "0.20.0"
+version = "0.21.0"
 description = "Five-layer local 3D & cinematography visual quality auditor: lighting, 3D geometry defects, framing composition, material/texture defects, optics/focus/noise, and color grading"
 readme = "README.md"
 license = { text = "MIT" }
@@ -16,6 +16,7 @@ Homepage = "https://github.com/BlazeShaper/scene-tone-match"
 
 [project.scripts]
 scene-tone-match = "scene_tone_match.__main__:main"
+scene-tone-match-mcp = "scene_tone_match.mcp_server:main"
 
 [tool.setuptools]
 packages = ["scene_tone_match"]

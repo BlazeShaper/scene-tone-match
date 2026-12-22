@@ -21,6 +21,8 @@ from .model import (
     texture_audit,
     optics_audit,
     color_audit,
+    tiling_audit,
+    multi_cam_consistency,
     saturation_delta,
     recommend_saturation,
     tint_delta,
@@ -40,6 +42,7 @@ __all__ = [
     "tint_delta", "recommend_tint",
     "light_health", "detect_defects", "composition_audit",
     "texture_features", "texture_audit", "optics_audit", "color_audit",
+    "tiling_audit", "multi_cam_consistency",
     "director_brief", "audit_frame",
 ]
-__version__ = "0.20.0"
+__version__ = "0.21.0"

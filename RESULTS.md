@@ -505,7 +505,7 @@ Target: stress-test `0.17.0` outside Godot on radically diverse photorealistic a
   - On locked Godot `unseen4`, `saturation_delta` kept `48/48 (100.0 %)` on `exp_hi`, `cnt_hi`, and `fog_hi`, and `8/16` on `tone_warm` where mild sunlight warmth stayed below the `|tone_delta| >= 0.18` veto; logged honestly without tuning on Stage 49.
   - Shipped in `0.18.0`.
 
-## Stages 50–51: Agent-ready Director brief (`--compact`), cinematography profile & cross-domain hardening (0.19–0.20, this release)
+## Stages 50–51: Agent-ready Director brief (`--compact`), cinematography profile & cross-domain hardening (0.19–0.20)
 Target: make `scene-tone-match` JSON output frictionless and token-efficient for automated look-dev agents, close the `0.17.0` bright-sky Filmic/AgX `exposure_delta` gap on `truck_town`, eliminate false `untextured_clay` alarms on clean snow/minimalist/concrete scenes, add cinematographic `profile` metrics (`lighting_key`, `key_to_fill_ev`, `subject_separation`), and verify across 4 never-used third-party Godot 4 worlds — with `0 B` added weights.
 
 - **Changes (`0.19.0` + `0.20.0`, `0 B` added weights):**
@@ -518,6 +518,23 @@ Target: make `scene-tone-match` JSON output frictionless and token-efficient for
   - Achieved **16/16 (100.0 %)** on 12 metrics (`micro_shift_x_clean`, `micro_shift_exp_ev`, `micro_shift_exp_clean`, `cam_shift_real_cam`, `ref_clean_no_cm`, `mag_bright_mid`, `chk_tilt`, `hard_neg_neon_no_mag`, `hard_neg_brick_no_chk`, `noise_p1_no_cam`, `cast_green_merged_tint`, and `profile_complete` `0/16 -> 16/16`), plus `hard_neg_dof_no_blur 15/16 (93.8 %)` and `ref_optics_ok 14/16 (87.5 %)` (2 `sprites` cameras showed genuine 8-bit sky gradient banding), with zero regression vs `0.19.0`.
   - Honest limits noted on Stage 51: freezing `trails` at `t = 0` left an empty uniform grey test room (`defocus_p1_no_cam 12/16`, `desat_brief 6/16` on already-monochrome `particles`/`trails` rooms), and wide `ragdoll_physics` framing blended the small stone cube into grey space (`micro_shift_missing 8/16`).
 - **Locked-suite verification (zero regression across `1,153+` PNGs):** Stage 47 (`micro_shift_exp_ev 13/16 -> 16/16`), Stages 48–49 (`clean_tex 13/15 -> 15/15`, `desat_brief 15/15`), Stage 44 (`240` PNGs: `80/80` checker, `16/16` mag_bright), Stage 39 `unseen4` (`384` PNGs: `28/28` bit-exact), Stage 36 (`336` PNGs: `0/336`), Stage 34 (`184` PNGs: `61/64` & `118/120`), `AB_9` (`9/9`). Shipped in `0.20.0`.
+
+## Stage 52: Multi-camera continuity, organic UV tiling audit, zero-dep MCP server & pytest suite (0.21, this release)
+Target: add reference-free shot-to-shot continuity auditing (`multi_cam_consistency`), reference-free organic UV texture repetition detection (`tiling_audit`), CPU left-right visual balance (`lr_balance`), a zero-dependency native stdio JSON-RPC 2.0 MCP server (`scene-tone-match-mcp`), and a fast standalone CPU `pytest` suite (`tests/test_scene_tone_match.py`) — with `0 B` added weights.
+
+- **Changes (`0.21.0`, `0 B` added weights):**
+  1. **`tiling_audit(image)` (~10 ms CPU, CLI `tiling-audit`):** Computes 2D FFT normalized high-pass luminance autocorrelation across 5 overlapping regions (`lag >= 32 px`), requiring both a primary periodic peak (`>= 0.65`), a half-period valley prominence (`sub - ac(0.5*dy, 0.5*dx) >= 0.25`, rejecting straight 1D horizon/wall edges whose autocorrelation decays monotonically along the line), and a matching 2nd harmonic (`2 * lag`, `>= 0.45`).
+  2. **`multi_cam_consistency(frames)` (~10 ms/cam CPU, CLI `consistency [--compact]`):** Compares every camera against robust scene medians (`median + 2.5 * MAD` adaptive floors across linear `median_ev`, Planckian `tint_ev`, `warmth_ev`, and `sat_median`) and flags outlier cameras with concrete engine `params`.
+  3. **`lr_balance` (`color_audit` & `director_brief["profile"]`):** CPU gradient-mass left-right balance score (`0..100`, `100` = symmetric weight distribution).
+  4. **Zero-dependency MCP server (`scene_tone_match/mcp_server.py`, entry point `scene-tone-match-mcp`):** Pure stdlib stdio JSON-RPC 2.0 server exposing 8 CPU tools (`audit_frame`, `scan_folder`, `multi_cam_consistency`, `detect_defects`, `optics_audit`, `color_audit`, `texture_audit`, `tiling_audit`).
+  5. **Automated CPU `pytest` suite (`tests/test_scene_tone_match.py`):** 9 physics-invariant unit tests covering all 5 layers, micro-shift homography, `tiling_audit`, `multi_cam_consistency`, `director_brief` fallout suppression, and MCP JSON-RPC calls with zero external assets, GPU, or network downloads.
+- **Stage 52 verification (`results/h29_stage52_consistency_tiling_mcp.json`):**
+  - `tiling_audit`: **15/15 (100.0 %)** clean precision across Stages 48–49 non-Godot scenes (blinds, subway tiles, brick, straight horizons safe); **7/7 (100.0 %)** recall on Stage 49 organic 56/72 px UV-tiled grounds with **7/7 exact pixel periods** recovered (`56 -> 56`, `72 -> 72`).
+  - `multi_cam_consistency`: `AB_testA` and `AB_testB` both **`ok` (100.0)**; across 8 third-party Godot 4 4-camera worlds (`Stage 44 + Stage 51`), **6/8** clean `ok` (the 2 flagged worlds had genuine dark-corner angles at `-2.42 EV` in `ragdoll_physics` and `-1.06 EV` in `rigidbody_character`), **8/8 (100.0 %)** single-camera green-cast injections caught, and **5/8** single-camera exposure injections caught (the 3 misses occurred on worlds whose 4 clean cameras already spanned wide natural lighting variance, raising the adaptive MAD floor to `1.60 EV` — logged honestly without tuning).
+  - `lr_balance`: `min 82.0 / median 94.8 / max 99.8` across 15 clean non-Godot scenes.
+  - CLI & live stdio `scene-tone-match-mcp` subprocess smoke tests: **8/8 tools** verified (`0.21.0`).
+  - `pytest -v tests/test_scene_tone_match.py`: **9/9 PASS** (`12.4 s` CPU).
+  - Locked zero-regression replay: Stage 34 (`61/64` real, `118/120` syn), Stage 36 (`0/336` diffs), Stages 48–49 clean texture (`15/15`), `AB_9` (`9/9`). Shipped in `0.21.0`.
 
 ## Next steps
 - More real games, and human preference judgements.

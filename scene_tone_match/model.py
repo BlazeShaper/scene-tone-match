@@ -904,6 +904,13 @@ def composition_audit(image, seg: dict) -> dict:
     top = float(g[:300].sum()) / total
     left = float(g[:, :480].sum()) / total
 
+    # CPU-only left-right visual weight balance (0..100, 100 = 50/50 balanced)
+    gx_b = np.abs(y[:, 2:] - y[:, :-2])[1:-1, :]
+    gy_b = np.abs(y[2:, :] - y[:-2, :])[:, 1:-1]
+    g_b = np.hypot(gx_b, gy_b)
+    left_share = float(g_b[:, :479].sum()) / (float(g_b.sum()) + 1e-8)
+    lr_balance = round(100.0 * max(0.0, 1.0 - abs(left_share - 0.5) * 2.0), 1)
+
     flags = []
     if near >= 0.72 or (density < 0.015 and far < 0.05):
         flags.append("blocked_camera")
@@ -1415,6 +1422,13 @@ def optics_audit(image) -> dict:
             zero_pk = float(hs[24:29].max())
             roll_vs0 = float(hs[pk_i] / (zero_pk + 1e-8))
 
+    # CPU-only left-right visual weight balance (0..100, 100 = 50/50 balanced)
+    gx_b = np.abs(y[:, 2:] - y[:, :-2])[1:-1, :]
+    gy_b = np.abs(y[2:, :] - y[:-2, :])[:, 1:-1]
+    g_b = np.hypot(gx_b, gy_b)
+    left_share = float(g_b[:, :479].sum()) / (float(g_b.sum()) + 1e-8)
+    lr_balance = round(100.0 * max(0.0, 1.0 - abs(left_share - 0.5) * 2.0), 1)
+
     flags = []
     if sharp_ratio < 0.25 and lap_p95 < 0.025:
         flags.append("defocus_blur")
@@ -1510,6 +1524,13 @@ def color_audit(image) -> dict:
     else:
         subj_sep = 50.0
 
+    # CPU-only left-right visual weight balance (0..100, 100 = 50/50 balanced)
+    gx_b = np.abs(y[:, 2:] - y[:, :-2])[1:-1, :]
+    gy_b = np.abs(y[2:, :] - y[:-2, :])[:, 1:-1]
+    g_b = np.hypot(gx_b, gy_b)
+    left_share = float(g_b[:, :479].sum()) / (float(g_b.sum()) + 1e-8)
+    lr_balance = round(100.0 * max(0.0, 1.0 - abs(left_share - 0.5) * 2.0), 1)
+
     flags = []
     if tint >= 0.70:
         flags.append("green_cast")
@@ -1540,6 +1561,7 @@ def color_audit(image) -> dict:
         key_to_fill_ev=round(key_to_fill_ev, 2),
         lighting_key=lighting_key,
         subject_separation=round(subj_sep, 1),
+        lr_balance=lr_balance,
         flags=flags,
         score=score,
         status="warning" if flags else "ok",
@@ -2021,6 +2043,8 @@ def director_brief(report: dict) -> dict:
             profile["key_to_fill_ev"] = color["key_to_fill_ev"]
         if "subject_separation" in color:
             profile["subject_separation"] = color["subject_separation"]
+        if "lr_balance" in color:
+            profile["lr_balance"] = color["lr_balance"]
 
     brief = dict(
         schema_version="1.0",
@@ -2032,6 +2056,194 @@ def director_brief(report: dict) -> dict:
     if profile:
         brief["profile"] = profile
     return brief
+
+
+def tiling_audit(image, *, peak_thr: float = 0.65, harmonic_thr: float = 0.45) -> dict:
+    """Reference-free organic UV tiling / excessive texture repetition audit on CPU (~10 ms, 0 B weights).
+
+    Computes 2D FFT normalized high-pass luminance autocorrelation across 5 overlapping regions
+    and requires both a strong primary periodic peak (`lag >= 32 px`, `peak >= peak_thr`) and a
+    matching 2nd harmonic (`2 * lag`, `h2 >= harmonic_thr`), distinguishing excessive repeating
+    ground/wall tiling from natural architectural symmetry or binary debug checkerboards.
+    """
+    im = np.asarray(load_frame(image), "f4") / 255.0
+    y = im @ _LUMA_709
+    y2 = y.reshape(300, 2, 480, 2).mean((1, 3)).astype("f4")
+    p = np.pad(y2, ((4, 4), (4, 4)), mode="edge")
+    cs = np.cumsum(np.cumsum(p, axis=0), axis=1)
+    cs = np.pad(cs, ((1, 0), (1, 0)))
+    blur = (cs[9:, 9:] - cs[:-9, 9:] - cs[9:, :-9] + cs[:-9, :-9]) / 81.0
+    hp = y2 - blur
+
+    regions = (
+        ("bottom-left", hp[150:300, :240]),
+        ("bottom-right", hp[150:300, 240:480]),
+        ("top-left", hp[:150, :240]),
+        ("top-right", hp[:150, 240:480]),
+        ("bottom-center", hp[140:290, 120:360]),
+    )
+    best_pk, best_h2, best_lag, best_reg = 0.0, 0.0, 0, None
+    ry, rx = 85, 110
+    yy, xx = np.mgrid[-ry:ry + 1, -rx:rx + 1]
+    r2 = yy * yy + xx * xx
+    valid = (r2 >= 16 * 16) & (r2 <= 90 * 90) & ((xx > 0) | ((xx == 0) & (yy > 0)))
+    hy_off = np.round(0.5 * yy).astype("i4")
+    hx_off = np.round(0.5 * xx).astype("i4")
+
+    for rname, c in regions:
+        if float(c.std()) < 0.015:
+            continue
+        ch, cw = c.shape
+        win = np.hanning(ch)[:, None] * np.hanning(cw)[None, :]
+        cw_z = (c - float(c.mean())) * win
+        f = np.fft.rfft2(cw_z, s=(ch * 2, cw * 2))
+        ac = np.fft.irfft2(f * np.conj(f), s=(ch * 2, cw * 2))
+        ac = np.fft.fftshift(ac / (float(ac[0, 0]) + 1e-12))
+        cy, cx = ch, cw
+        sub = ac[cy - ry:cy + ry + 1, cx - rx:cx + rx + 1]
+        # Reject monotone ridges from straight horizon/wall edges by requiring a half-period valley.
+        half_val = ac[cy + hy_off, cx + hx_off]
+        sub_v = np.where(valid & ((sub - half_val) >= 0.25), sub, -1.0)
+        iy, ix = divmod(int(np.argmax(sub_v)), sub_v.shape[1])
+        pk = float(sub_v[iy, ix])
+        if pk <= 0.0:
+            continue
+        dy, dx = iy - ry, ix - rx
+        y2h, x2h = cy + 2 * dy, cx + 2 * dx
+        h2 = (float(ac[y2h - 2:y2h + 3, x2h - 2:x2h + 3].max())
+              if (2 <= y2h < ac.shape[0] - 2 and 2 <= x2h < ac.shape[1] - 2) else 0.0)
+        if pk > best_pk:
+            best_pk, best_h2, best_lag, best_reg = pk, h2, int(round(math.hypot(dy, dx) * 2)), rname
+
+    flagged = (best_pk >= peak_thr) and (best_h2 >= harmonic_thr)
+    score = round(float(np.clip(100.0 * (1.0 - max(0.0, best_pk - 0.35) / 0.65), 0.0, 100.0)), 1)
+    out = dict(
+        status="warning" if flagged else "ok",
+        flag="uv_tiling_repetition" if flagged else None,
+        tiling_peak=round(best_pk, 3),
+        harmonic2_peak=round(best_h2, 3),
+        period_px=best_lag,
+        region=best_reg,
+        score=score,
+    )
+    if flagged:
+        out["instruction"] = (
+            f"Break up repetitive UV tiling in {best_reg} (period ~{best_lag} px, "
+            f"autocorr={best_pk:.2f}) using stochastic UV rotation, macro detail blend, or varied scale."
+        )
+        out["params"] = ["material.uv1_scale", "shader.stochastic_tiling", "material.detail_albedo"]
+    return out
+
+
+def multi_cam_consistency(frames, names: list[str] | None = None, *, compact: bool = False) -> dict:
+    """Reference-free shot-to-shot continuity auditor across multiple cameras of the same scene (CPU, 0 B weights).
+
+    Compares each camera against the robust scene median (median + MAD) for linear exposure
+    (`median_ev`), Planckian green-magenta tint (`tint_ev`), blue-amber warmth (`warmth_ev`),
+    median saturation (`sat_median`), and dynamic range (`dynamic_range_ev`), flagging outlier
+    cameras with concrete parameter hints.
+    """
+    items = list(frames)
+    if len(items) < 2:
+        raise ValueError("multi_cam_consistency requires at least 2 frames")
+    if names is None:
+        names = [Path(f).name if isinstance(f, (str, Path)) else f"cam_{i}" for i, f in enumerate(items)]
+
+    per_cam = []
+    for nm, f in zip(names, items):
+        im = np.asarray(load_frame(f), "f4") / 255.0
+        r, g, b = im[..., 0], im[..., 1], im[..., 2]
+        y = im @ _LUMA_709
+        lin = _srgb_to_linear(im)
+        lr, lg, lb = lin[..., 0], lin[..., 1], lin[..., 2]
+        ly = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+        med_ev = math.log2((float(np.median(ly)) + 1e-4) / 0.18)
+        mid = (y > 0.10) & (y < 0.90) & (r > 0.03) & (g > 0.03) & (b > 0.03)
+        if int(mid.sum()) >= 300:
+            tint = float(np.median(np.log2((lg[mid] + 1e-4) / (np.sqrt(lr[mid] * lb[mid]) + 1e-4))))
+            warm = float(np.median(np.log2((lr[mid] + 1e-4) / (lb[mid] + 1e-4))))
+        else:
+            tint, warm = 0.0, 0.0
+        mx = np.maximum(np.maximum(r, g), b)
+        mn = np.minimum(np.minimum(r, g), b)
+        sat = np.divide(mx - mn, mx + 1e-6)
+        lit = mx > 0.12
+        sat_med = float(np.median(sat[lit])) if lit.any() else 0.0
+        lo, hi = np.percentile(ly, [5, 95])
+        dr_ev = math.log2((float(hi) + 1e-4) / (float(lo) + 1e-4))
+        per_cam.append(dict(
+            camera=nm,
+            median_ev=round(med_ev, 3),
+            tint_ev=round(tint, 3),
+            warmth_ev=round(warm, 3),
+            sat_median=round(sat_med, 3),
+            dynamic_range_ev=round(dr_ev, 3),
+        ))
+
+    keys = ("median_ev", "tint_ev", "warmth_ev", "sat_median", "dynamic_range_ev")
+    medians = {k: round(float(np.median([c[k] for c in per_cam])), 3) for k in keys}
+    mads = {k: float(np.median([abs(c[k] - medians[k]) for c in per_cam])) for k in keys}
+
+    # Adaptive thresholds: tight when other cameras agree (small MAD), conservative when scene naturally varies
+    exp_thr = max(0.85, min(1.60, 0.85 + 2.5 * mads["median_ev"]))
+    tint_thr = max(0.35, 0.35 + 2.5 * mads["tint_ev"])
+    warm_thr = max(0.45, 0.45 + 2.5 * mads["warmth_ev"])
+    sat_thr = max(0.20, 0.20 + 2.5 * mads["sat_median"])
+
+    outliers = []
+    for c in per_cam:
+        d_ev = round(c["median_ev"] - medians["median_ev"], 3)
+        d_ti = round(c["tint_ev"] - medians["tint_ev"], 3)
+        d_wa = round(c["warmth_ev"] - medians["warmth_ev"], 3)
+        d_sa = round(c["sat_median"] - medians["sat_median"], 3)
+        flags = []
+        hints = []
+        params = []
+        if abs(d_ev) >= exp_thr:
+            flags.append("exposure_outlier")
+            hints.append(f"exposure {'brighter' if d_ev > 0 else 'darker'} by {d_ev:+.2f} EV vs scene median")
+            params.extend(["environment.tonemap_exposure", "light.light_energy"])
+        if abs(d_ti) >= tint_thr:
+            flags.append("tint_outlier")
+            hints.append(f"white-balance tint {'greener' if d_ti > 0 else 'more magenta'} by {d_ti:+.2f} EV")
+            params.extend(["environment.color_correction", "white_balance.tint"])
+        if abs(d_wa) >= warm_thr:
+            flags.append("temp_outlier")
+            hints.append(f"color temperature {'warmer' if d_wa > 0 else 'cooler'} by {d_wa:+.2f} EV")
+            params.extend(["light.color", "white_balance.temperature"])
+        if abs(d_sa) >= sat_thr:
+            flags.append("saturation_outlier")
+            hints.append(f"saturation {'higher' if d_sa > 0 else 'lower'} by {d_sa:+.2f}")
+            params.append("environment.adjustment_saturation")
+        if flags:
+            outliers.append(dict(
+                camera=c["camera"],
+                flags=flags,
+                deltas=dict(median_ev=d_ev, tint_ev=d_ti, warmth_ev=d_wa, sat_median=d_sa),
+                instruction=f"Match {c['camera']} to scene continuity: " + "; ".join(hints) + ".",
+                params=list(dict.fromkeys(params)),
+            ))
+
+    score = round(float(np.clip(100.0 - 25.0 * len(outliers), 0.0, 100.0)), 1)
+    status = "warning" if outliers else "ok"
+    if not outliers:
+        verdict = f"All {len(per_cam)} cameras are visually consistent in exposure, white balance, and saturation."
+    else:
+        names_s = ", ".join(o["camera"] for o in outliers[:3])
+        verdict = f"{len(outliers)}/{len(per_cam)} camera(s) drift from scene continuity: {names_s}."
+
+    out = dict(
+        schema_version="1.0",
+        cameras=len(per_cam),
+        status=status,
+        consistency_score=score,
+        verdict=verdict,
+        outliers=outliers,
+    )
+    if not compact:
+        out["medians"] = medians
+        out["per_camera"] = per_cam
+    return out
 
 
 def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float = 0.15,

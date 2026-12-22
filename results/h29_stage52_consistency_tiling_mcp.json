@@ -1,0 +1,60 @@
+{
+  "stage": "stage52",
+  "version": "0.21.0",
+  "description": "Verification of 0.21.0 additions: reference-free multi_cam_consistency (median + MAD shot-to-shot continuity), reference-free organic UV tiling_audit (2D FFT high-pass autocorrelation with half-period prominence guard and 2nd-harmonic check), lr_balance visual balance metric in color_audit and director_brief profile, zero-dependency stdio JSON-RPC 2.0 MCP server (scene-tone-match-mcp, 8 CPU tools), and standalone CPU pytest regression suite (tests/test_scene_tone_match.py)",
+  "extra_weight_bytes": 0,
+  "tiling_audit": {
+    "clean_non_godot_stages_48_49": "15/15 (100.0%)",
+    "stage49_blind_uv_tiled_56_72px": "7/7 (100.0%)",
+    "exact_period_recovery": "7/7 (100.0%)",
+    "detected_periods": [
+      {"scene": "b01_underwater_reef", "true_px": 56, "detected_px": 56, "tiling_peak": 0.914, "harmonic2_peak": 0.694},
+      {"scene": "b02_steampunk_workshop", "true_px": 72, "detected_px": 72, "tiling_peak": 0.861, "harmonic2_peak": 0.543},
+      {"scene": "b03_tokyo_subway", "true_px": 56, "detected_px": 56, "tiling_peak": 0.914, "harmonic2_peak": 0.694},
+      {"scene": "b04_tuscan_vineyard", "true_px": 72, "detected_px": 72, "tiling_peak": 0.861, "harmonic2_peak": 0.543},
+      {"scene": "b05_brutalist_museum", "true_px": 56, "detected_px": 56, "tiling_peak": 0.914, "harmonic2_peak": 0.694},
+      {"scene": "b06_crystal_cavern", "true_px": 72, "detected_px": 72, "tiling_peak": 0.861, "harmonic2_peak": 0.544},
+      {"scene": "b07_autumn_garden", "true_px": 56, "detected_px": 56, "tiling_peak": 0.914, "harmonic2_peak": 0.694}
+    ]
+  },
+  "multi_cam_consistency": {
+    "ab_testA_4cam": {"status": "ok", "consistency_score": 100.0},
+    "ab_testB_4cam": {"status": "ok", "consistency_score": 100.0},
+    "third_party_godot_8worlds_clean_ok": "6/8",
+    "third_party_godot_8worlds_clean_outliers_explained": [
+      {"world": "ragdoll_physics", "camera": "rp_c3.png", "flag": "exposure_outlier", "median_ev_delta": -2.42},
+      {"world": "rigidbody_character", "camera": "rb_c3.png", "flag": "exposure_outlier", "median_ev_delta": -1.062}
+    ],
+    "third_party_godot_8worlds_cast_green_caught": "8/8 (100.0%)",
+    "third_party_godot_8worlds_exp_under_caught": "5/8 (62.5%)",
+    "third_party_godot_8worlds_exp_over_caught": "5/8 (62.5%)",
+    "honest_note": "On the 3 worlds with wide natural 4-camera exposure variance (ragdoll_physics, rigidbody_character, kinematic_character), the adaptive MAD floor rose to 1.60 EV, conservatively missing moderate +/-1.4 EV injections."
+  },
+  "lr_balance_15_clean_non_godot": {
+    "min": 82.0,
+    "median": 94.8,
+    "max": 99.8
+  },
+  "cli_and_mcp_smoke": {
+    "cli_tiling_audit": "pass",
+    "cli_consistency_compact": "pass",
+    "mcp_entrypoint": "scene-tone-match-mcp",
+    "mcp_version": "0.21.0",
+    "mcp_tools_count": 8,
+    "mcp_tools_verified": ["audit_frame", "tiling_audit", "multi_cam_consistency"]
+  },
+  "pytest_suite": {
+    "file": "tests/test_scene_tone_match.py",
+    "passed": 9,
+    "total": 9,
+    "runtime_s": 12.42,
+    "hardware": "CPU-only, zero external assets or downloads"
+  },
+  "locked_regressions": {
+    "stage34_real_64": "61/64 (95.3%)",
+    "stage34_syn_120": "118/120 (98.3%)",
+    "stage36_336": "0/336 diffs",
+    "stages_48_49_clean_tex_15": "15/15 (100.0%)",
+    "ab_9_tex": "9/9 (100.0%)"
+  }
+}

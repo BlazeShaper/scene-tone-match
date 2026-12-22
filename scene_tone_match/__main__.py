@@ -17,6 +17,8 @@ python -m scene_tone_match recommend-tint REFERENCE CURRENT [--tint-tau 0.18]
 python -m scene_tone_match light-health FRAME
 python -m scene_tone_match optics-audit FRAME
 python -m scene_tone_match color-audit FRAME
+python -m scene_tone_match tiling-audit FRAME
+python -m scene_tone_match consistency FOLDER [--compact]
 python -m scene_tone_match detect-defects REFERENCE CURRENT
 python -m scene_tone_match texture-audit FRAME
 python -m scene_tone_match composition FRAME
@@ -51,6 +53,8 @@ from .model import (
     light_health,
     optics_audit,
     color_audit,
+    tiling_audit,
+    multi_cam_consistency,
     detect_defects,
     texture_audit,
     audit_frame,
@@ -89,6 +93,9 @@ def main():
     lh = sub.add_parser("light-health"); lh.add_argument("frame")
     oa = sub.add_parser("optics-audit"); oa.add_argument("frame")
     ca = sub.add_parser("color-audit"); ca.add_argument("frame")
+    ti_a = sub.add_parser("tiling-audit"); ti_a.add_argument("frame")
+    mc = sub.add_parser("consistency"); mc.add_argument("folder")
+    mc.add_argument("--compact", action="store_true", help="emit concise continuity summary")
     dd = sub.add_parser("detect-defects"); dd.add_argument("reference"); dd.add_argument("current")
     ta = sub.add_parser("texture-audit"); ta.add_argument("frame")
     co = sub.add_parser("composition"); co.add_argument("frame")
@@ -170,6 +177,13 @@ def main():
         return
     if a.cmd == "color-audit":
         print(json.dumps(color_audit(a.frame), indent=1))
+        return
+    if a.cmd == "tiling-audit":
+        print(json.dumps(tiling_audit(a.frame), indent=1))
+        return
+    if a.cmd == "consistency":
+        fs = sorted(f for f in Path(a.folder).iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg"))
+        print(json.dumps(multi_cam_consistency(fs, compact=a.compact), indent=1))
         return
     if a.cmd == "detect-defects":
         print(json.dumps(detect_defects(a.reference, a.current), indent=1))

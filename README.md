@@ -32,8 +32,9 @@ We ran two real A/B benchmarks comparing a multimodal workflow against `scene-to
 | **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health (`black_floor`), calibration-free pairwise tone, saturation & green-magenta tint (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`, `saturation_delta`, `tint_delta`, `light_health`, `correct_*`) | EV / contrast / fog / R-B tone / saturation / tint deltas, steps (`-1/0/+1`), single-frame `median_ev`, `black_floor` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); single-frame `tone()` GPU `<0.3 s` | **No** for all paired CPU checks & `light_health` |
 | **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects` — immune to `<= 6 px` 3D camera breathing / TAA micro-shifts via 8-DOF log-luma homography), plus cross-domain 3x3 reference layout match (`visual_match`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`, optional `micro_shift_px`; cross-domain `match_score` (`0..100`) & 3x3 `weakest_regions` diff | CPU **~8 ms** (`detect_defects`); GPU `<0.3 s` (`visual_match`, `0 KB` extra weights) | **No** |
 | **3. Framing & Camera Diversity** | Reference-free framing & depth layering (`composition_audit`) + multi-camera viewpoint redundancy (`camera_diversity`) | `score` (`0..100`), `flags` (`blocked_camera`, `sky_heavy`, `floor_heavy`, `flat_depth`), `diversity_score` & `redundant_pairs` | GPU `<0.3 s` / CPU (`0 KB` extra weights over `segment`) | **No** (no reference needed) |
-| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (shadowed, mid-tone, warm-lit & AgX bright; neon-pink safe), 3-scale 2D Fourier UV checkerboards (rotation, perspective & scale invariant with 50/50 duty-cycle guard against ceramic tile/window/brick grids), untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
-| **5. Optics, Focus & Color Director** | Full-frame `defocus_blur` (shallow-DoF bokeh safe), `high_noise` (Immerkaer 3x3), path-tracing `fireflies`, 8-bit `banding`, `horizon_tilt` (`optics_audit`), plus off-Planckian `green_cast`/`purple_cast` (warm/cool grading safe), `lifted_blacks`, `flat_lighting`, `oversaturated`/`desaturated` (`color_audit`) | `flags`, `score` (`0..100`), `sharpness_ratio`, `noise_sigma`, `firefly_frac`, `tint_ev`, `tonal_span`, `roll_deg` | CPU **~15 ms** (`0 KB` weights, no DINOv2) | **No** (no reference needed) |
+| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (shadowed, mid-tone, warm-lit & AgX bright; neon-pink safe), 3-scale 2D Fourier UV checkerboards (rotation, perspective & scale invariant with 50/50 duty-cycle guard against ceramic tile/window/brick grids), untextured clay (`texture_audit`), plus organic UV texture repetition detection (`tiling_audit`, 2D FFT autocorrelation with half-period prominence & 2nd-harmonic check) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`), `tiling_peak`, `period_px` | CPU (`1.7 KB` trained head, `0 KB` for `tiling_audit`) | **No** (no reference needed) |
+| **5. Optics, Focus, Color & Continuity** | Full-frame `defocus_blur` (shallow-DoF bokeh safe), `high_noise` (Immerkaer 3x3), path-tracing `fireflies`, 8-bit `banding`, `horizon_tilt` (`optics_audit`), off-Planckian `green_cast`/`purple_cast` (warm/cool grading safe), `lifted_blacks`, `flat_lighting`, `oversaturated`/`desaturated`, `lighting_key`, `key_to_fill_ev`, `subject_separation`, `lr_balance` (`color_audit`), plus shot-to-shot `multi_cam_consistency` | `flags`, `score` (`0..100`), `profile`, `consistency_score`, outlier cameras & deltas | CPU **~15 ms** (`0 KB` weights, no DINOv2) | **No** (no reference needed) |
+| **Agent Integration (MCP)** | Zero-dependency stdio JSON-RPC 2.0 MCP server (`scene-tone-match-mcp`) exposing 8 CPU auditing tools (`audit_frame`, `scan_folder`, `multi_cam_consistency`, `detect_defects`, `optics_audit`, `color_audit`, `texture_audit`, `tiling_audit`) | Compact `schema_version 1.0` JSON briefs (`-74 %` to `-88 %` tokens) | CPU, zero extra deps | **No** |
 | **Bonus: Art Style & Layout** | 5 engine-ready style settings (`StyleReader`) & 30x48 layout/depth masks (`segment`) | `theme / shading / design / fog / tone` + confidence margins + `godot_job` | GPU `<0.4 s` / CPU | **No** |
 
 ---
@@ -58,8 +59,10 @@ scene-tone-match audit current.png --reference reference.png --cpu-only --compac
 # Individual CPU-only checks (~2-15 ms, no DINOv2 download)
 scene-tone-match detect-defects reference.png current.png
 scene-tone-match texture-audit frame.png
+scene-tone-match tiling-audit frame.png
 scene-tone-match optics-audit frame.png
 scene-tone-match color-audit frame.png
+scene-tone-match consistency showcase_shots/ --compact
 scene-tone-match light-health frame.png
 scene-tone-match recommend-exposure reference.png current.png
 scene-tone-match recommend-contrast reference.png current.png
@@ -104,9 +107,32 @@ Example `audit --cpu-only --compact` Director brief on an out-of-focus frame (ro
  "profile": {
   "lighting_key": "balanced",
   "key_to_fill_ev": 3.48,
-  "subject_separation": 34.3
+  "subject_separation": 34.3,
+  "lr_balance": 98.7
  }
 }
+```
+
+### Zero-dependency MCP server
+
+Connect `scene-tone-match` directly to any MCP-compatible agent or IDE over stdio JSON-RPC 2.0 (zero extra dependencies beyond `numpy` and `Pillow`):
+
+```json
+{
+  "mcpServers": {
+    "scene-tone-match": {
+      "command": "scene-tone-match-mcp"
+    }
+  }
+}
+```
+
+Or run `python -m scene_tone_match.mcp_server`. Exposed CPU tools: `audit_frame`, `scan_folder`, `multi_cam_consistency`, `detect_defects`, `optics_audit`, `color_audit`, `texture_audit`, and `tiling_audit`.
+
+Run the built-in CPU regression test suite (`pytest`, `< 15 s`, zero external assets or GPU required):
+
+```bash
+pytest -v tests/test_scene_tone_match.py
 ```
 
 Example `detect-defects` output on a missing 3D prop:
@@ -143,7 +169,20 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 51-stage history — including every rejected experiment, 30 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 52-stage history — including every rejected experiment, 30 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+
+### 0. Multi-camera continuity, organic UV tiling audit, MCP server & pytest suite (0.21, Stage 52)
+Reference-free shot-to-shot continuity (`multi_cam_consistency` using robust median + MAD thresholds across exposure, Planckian tint, warmth, and saturation), organic UV texture repetition detection (`tiling_audit` via 2D FFT high-pass autocorrelation with half-period prominence guard against straight horizon/wall edges + 2nd-harmonic verification), `lr_balance` in `color_audit` & `director_brief["profile"]`, zero-dependency stdio JSON-RPC 2.0 MCP server (`scene-tone-match-mcp`, 8 CPU tools), and automated CPU `pytest` suite — **`0 B` added weights** (`results/h29_stage52_consistency_tiling_mcp.json`):
+
+| Stage 52 verification (`0.21.0`) | Measured result | Notes |
+|---|---:|---|
+| `tiling_audit` clean precision (15 non-Godot cinematography scenes, Stages 48–49) | **15/15 (100.0 %)** | `0` false alarms (blinds, subway tiles, brick, horizons safe) |
+| `tiling_audit` organic UV-tiled ground recall (7 Stage 49 scenes, 56/72 px tiles) | **7/7 (100.0 %)** | Exact pixel period recovered on `7/7` (`56 -> 56`, `72 -> 72`) |
+| `multi_cam_consistency` real multi-cam builds (`AB_testA` & `AB_testB`) | **2/2 `ok` (100.0)** | Clean continuity verified across 4-camera sets |
+| `multi_cam_consistency` 8 third-party Godot 4 worlds (`Stage 44 + Stage 51`) | **6/8 clean `ok`**, **8/8 (100.0 %) green-cast caught**, **5/8 exposure-outlier caught** | 2 clean worlds flagged real dark-angle cameras (`-2.42 EV`, `-1.06 EV`) |
+| `lr_balance` across 15 clean non-Godot scenes | **min 82.0 / median 94.8 / max 99.8** | Included in `color_audit` & `director_brief["profile"]` |
+| `scene-tone-match-mcp` live stdio JSON-RPC & CLI smoke tests | **8/8 tools, `0.21.0` pass** | Zero external deps; `audit_frame`, `tiling_audit`, `multi_cam_consistency` verified |
+| Automated CPU unit & physics-invariant `pytest` suite (`tests/`) | **9/9 PASS (12.4 s)** | Zero external assets, GPU, or network required |
 
 ### 0a. Director brief (`--compact`), cinematography profile & cross-domain hardening (0.19–0.20, Stage 51)
 Agent-ready `director_brief` (`schema_version 1.0`, `score`, `verdict`, priority `actions` with engine `params` and automatic `suppressed_fallout`, `--compact` CLI cutting tokens by `-74 %` to `-88 %`), cinematography `profile` (`lighting_key`: `high_key` / `balanced` / `low_key` / `flat`, `key_to_fill_ev`, `subject_separation`), bright-sky AgX/Filmic highlight-shoulder `exposure_delta` fix, and sequential 3-gate `texture_audit` micro-detail guard against false `untextured_clay` on clean snow/sci-fi/concrete scenes — **`0 B` added weights**. Validated on **4 never-used third-party Godot 4 worlds** (`ragdoll_physics`, `particles`, `trails`, `sprites`; 240 PNGs; `results/h28_stage51_dop_profile_and_hardening_blind.json`) plus all locked holdouts:
@@ -269,18 +308,23 @@ Passed **6/6** criteria across 558 blind PNGs (`results/h18_stage24_exposure_con
 ```python
 from scene_tone_match import (
     SceneToneMatch, StyleReader,
-    detect_defects, texture_audit, composition_audit, audit_frame,
+    detect_defects, texture_audit, tiling_audit, optics_audit, color_audit,
+    multi_cam_consistency, composition_audit, audit_frame,
     exposure_delta, recommend_exposure, correct_exposure,
     contrast_delta, recommend_contrast, correct_contrast,
     fog_delta, recommend_fog, correct_fog,
     tone_delta, recommend_tone, correct_tone,
+    saturation_delta, recommend_saturation,
+    tint_delta, recommend_tint,
     light_health,
 )
 
 # 1. Pure CPU checks (~2-15 ms, no DINOv2 download, no calibration)
-cpu_report = audit_frame("current.png", reference="reference.png")
+cpu_report = audit_frame("current.png", reference="reference.png", compact=True)
 defects = detect_defects("reference.png", "current.png")
 tex = texture_audit("current.png")
+tile = tiling_audit("current.png")
+continuity = multi_cam_consistency(["cam0.png", "cam1.png", "cam2.png", "cam3.png"], compact=True)
 health = light_health("current.png")
 exp_advice = recommend_exposure("reference.png", "current.png")
 fog_advice = recommend_fog("reference.png", "current.png")
@@ -319,10 +363,11 @@ Frames can be file paths or PIL images (resized internally to `960 x 600`; 16:10
 
 | Path | Content |
 |---|---|
-| [`scene_tone_match/`](scene_tone_match/) | Inference package, CLI (`audit`, `scan`, `detect-defects`, `texture-audit`, `composition`, `visual-match`, `camera-diversity`, `light-health`, `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, `fog-delta`, `recommend-fog`, `tone-delta`, `recommend-tone`, `tone`, `recommend`, `calibrate`, `style`, `segment`), and trained weights (`texture_head.npz` 1.7 KB, `tone.npz`, `head.safetensors`, `style_head.npz`) |
+| [`scene_tone_match/`](scene_tone_match/) | Inference package, CLI (`audit`, `scan`, `consistency`, `detect-defects`, `texture-audit`, `tiling-audit`, `optics-audit`, `color-audit`, `composition`, `visual-match`, `camera-diversity`, `light-health`, `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, `fog-delta`, `recommend-fog`, `tone-delta`, `recommend-tone`, `saturation-delta`, `recommend-saturation`, `tint-delta`, `recommend-tint`, `tone`, `recommend`, `calibrate`, `style`, `segment`), stdio MCP server (`mcp_server.py` / `scene-tone-match-mcp`), and trained weights (`texture_head.npz` 1.7 KB, `tone.npz`, `head.safetensors`, `style_head.npz`) |
+| [`tests/`](tests/) | Fast CPU-only `pytest` unit and physics-invariant regression suite (zero external assets or GPU) |
 | [`godot_world/`](godot_world/) | Procedural Godot 4.6 project generating all 29 worlds, masks, tones, and art styles |
-| [`RESULTS.md`](RESULTS.md) | Complete 42-stage experimental log (accepted and rejected runs, plus 9 third-party worlds) |
-| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h24`) |
+| [`RESULTS.md`](RESULTS.md) | Complete 52-stage experimental log (accepted and rejected runs, 30 third-party Godot 4 worlds, and 15 non-Godot cinematography scenes) |
+| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h29`) |
 | [`research/`](research/) | Original training and evaluation scripts |
 | [`examples/`](examples/) | Bundled sample frames and visual comparisons |
 
