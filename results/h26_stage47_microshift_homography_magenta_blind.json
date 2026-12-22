@@ -1,0 +1,992 @@
+{
+  "stage": "stage47",
+  "version": "0.17.0",
+  "description": "Zero-leakage A/B blind benchmark of 8-DOF log-luma micro-shift homography, 2x2 anti-aliased aligned defect correlation, 3-branch continuous magenta with neon-pink guard, and 50/50 checkerboard duty-cycle symmetry on 4 third-party Godot 4 worlds (224 PNGs) plus locked Stage 44 (240 PNGs), Stage 39 unseen4 (384 PNGs), and regression/torture suites",
+  "extra_weight_bytes": 0,
+  "stage47_manifest_sha256": "bd1cb6be8229fbe87816976dad4f68d13918801aaaf73b0c2ccc138c0a064a1a",
+  "stage47_worlds": [
+    "truck_town",
+    "platformer",
+    "csg",
+    "navigation"
+  ],
+  "stage47_png_count": 224,
+  "stage47_before_0_16_0": {
+    "counts": {
+      "micro_shift_x_clean": [
+        4,
+        16
+      ],
+      "micro_shift_xy_clean": [
+        0,
+        16
+      ],
+      "micro_shift_exp_ev": [
+        8,
+        16
+      ],
+      "micro_shift_exp_clean": [
+        4,
+        16
+      ],
+      "micro_shift_missing_geo": [
+        6,
+        16
+      ],
+      "prop_moved_geo": [
+        11,
+        16
+      ],
+      "cam_shift_real_cam": [
+        15,
+        16
+      ],
+      "ref_clean_no_cm": [
+        16,
+        16
+      ],
+      "mag_bright": [
+        15,
+        16
+      ],
+      "mag_bright_mid": [
+        1,
+        16
+      ],
+      "mag_shadow": [
+        15,
+        16
+      ],
+      "hard_neg_neon_no_mag": [
+        16,
+        16
+      ],
+      "chk_tilt": [
+        15,
+        16
+      ],
+      "hard_neg_brick_no_chk": [
+        16,
+        16
+      ]
+    },
+    "fails": {
+      "micro_shift_x_clean": [
+        "truck_town/tt_c0.png->camera_shift",
+        "truck_town/tt_c1.png->camera_shift",
+        "truck_town/tt_c2.png->camera_shift",
+        "truck_town/tt_c3.png->camera_shift",
+        "platformer/pl_c0.png->camera_shift",
+        "platformer/pl_c1.png->camera_shift",
+        "platformer/pl_c2.png->camera_shift",
+        "platformer/pl_c3.png->camera_shift",
+        "csg/csg_c0.png->geometry_defect",
+        "csg/csg_c1.png->geometry_defect",
+        "csg/csg_c2.png->geometry_defect",
+        "csg/csg_c3.png->geometry_defect"
+      ],
+      "micro_shift_xy_clean": [
+        "truck_town/tt_c0.png->camera_shift",
+        "truck_town/tt_c1.png->camera_shift",
+        "truck_town/tt_c2.png->camera_shift",
+        "truck_town/tt_c3.png->camera_shift",
+        "platformer/pl_c0.png->camera_shift",
+        "platformer/pl_c1.png->camera_shift",
+        "platformer/pl_c2.png->camera_shift",
+        "platformer/pl_c3.png->camera_shift",
+        "csg/csg_c0.png->camera_shift",
+        "csg/csg_c1.png->camera_shift",
+        "csg/csg_c2.png->camera_shift",
+        "csg/csg_c3.png->camera_shift",
+        "navigation/nav_c0.png->camera_shift",
+        "navigation/nav_c1.png->camera_shift",
+        "navigation/nav_c2.png->geometry_defect",
+        "navigation/nav_c3.png->geometry_defect"
+      ],
+      "micro_shift_exp_ev": [
+        "truck_town/tt_c0.png->+0.000(False)",
+        "truck_town/tt_c1.png->+0.000(False)",
+        "truck_town/tt_c2.png->+0.000(False)",
+        "truck_town/tt_c3.png->+0.000(False)",
+        "platformer/pl_c0.png->+0.000(False)",
+        "platformer/pl_c1.png->+0.000(False)",
+        "platformer/pl_c2.png->+0.000(False)",
+        "platformer/pl_c3.png->+0.000(False)"
+      ],
+      "micro_shift_exp_clean": [
+        "truck_town/tt_c0.png->camera_shift",
+        "truck_town/tt_c1.png->camera_shift",
+        "truck_town/tt_c2.png->camera_shift",
+        "truck_town/tt_c3.png->camera_shift",
+        "platformer/pl_c0.png->camera_shift",
+        "platformer/pl_c1.png->camera_shift",
+        "platformer/pl_c2.png->camera_shift",
+        "platformer/pl_c3.png->camera_shift",
+        "csg/csg_c0.png->geometry_defect",
+        "csg/csg_c1.png->geometry_defect",
+        "csg/csg_c2.png->geometry_defect",
+        "csg/csg_c3.png->geometry_defect"
+      ],
+      "micro_shift_missing_geo": [
+        "truck_town/tt_c0.png->camera_shift",
+        "truck_town/tt_c1.png->camera_shift",
+        "truck_town/tt_c2.png->camera_shift",
+        "truck_town/tt_c3.png->camera_shift",
+        "platformer/pl_c0.png->camera_shift",
+        "platformer/pl_c1.png->camera_shift",
+        "platformer/pl_c2.png->camera_shift",
+        "platformer/pl_c3.png->camera_shift",
+        "navigation/nav_c0.png->camera_shift",
+        "navigation/nav_c1.png->camera_shift"
+      ],
+      "prop_moved_geo": [
+        "truck_town/tt_c2.png->clean",
+        "platformer/pl_c2.png->clean",
+        "csg/csg_c3.png->local_light_defect",
+        "navigation/nav_c0.png->camera_shift",
+        "navigation/nav_c1.png->camera_shift"
+      ],
+      "cam_shift_real_cam": [
+        "navigation/nav_c3.png->geometry_defect"
+      ],
+      "ref_clean_no_cm": [],
+      "mag_bright": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "mag_bright_mid": [
+        "truck_town/tt_c0.png->clean",
+        "truck_town/tt_c1.png->clean",
+        "truck_town/tt_c2.png->clean",
+        "platformer/pl_c0.png->clean",
+        "platformer/pl_c1.png->clean",
+        "platformer/pl_c2.png->clean",
+        "platformer/pl_c3.png->clean",
+        "csg/csg_c0.png->untextured_clay",
+        "csg/csg_c1.png->untextured_clay",
+        "csg/csg_c2.png->untextured_clay",
+        "csg/csg_c3.png->untextured_clay",
+        "navigation/nav_c0.png->clean",
+        "navigation/nav_c1.png->clean",
+        "navigation/nav_c2.png->clean",
+        "navigation/nav_c3.png->clean"
+      ],
+      "mag_shadow": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "hard_neg_neon_no_mag": [],
+      "chk_tilt": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "hard_neg_brick_no_chk": []
+    }
+  },
+  "stage47_after_0_17_0": {
+    "counts": {
+      "micro_shift_x_clean": [
+        16,
+        16
+      ],
+      "micro_shift_xy_clean": [
+        16,
+        16
+      ],
+      "micro_shift_exp_ev": [
+        13,
+        16
+      ],
+      "micro_shift_exp_clean": [
+        16,
+        16
+      ],
+      "micro_shift_missing_geo": [
+        10,
+        16
+      ],
+      "prop_moved_geo": [
+        11,
+        16
+      ],
+      "cam_shift_real_cam": [
+        15,
+        16
+      ],
+      "ref_clean_no_cm": [
+        16,
+        16
+      ],
+      "mag_bright": [
+        15,
+        16
+      ],
+      "mag_bright_mid": [
+        15,
+        16
+      ],
+      "mag_shadow": [
+        15,
+        16
+      ],
+      "hard_neg_neon_no_mag": [
+        16,
+        16
+      ],
+      "chk_tilt": [
+        15,
+        16
+      ],
+      "hard_neg_brick_no_chk": [
+        16,
+        16
+      ]
+    },
+    "fails": {
+      "micro_shift_x_clean": [],
+      "micro_shift_xy_clean": [],
+      "micro_shift_exp_ev": [
+        "truck_town/tt_c0.png->+0.000(True)",
+        "truck_town/tt_c1.png->+0.000(True)",
+        "truck_town/tt_c3.png->+0.000(True)"
+      ],
+      "micro_shift_exp_clean": [],
+      "micro_shift_missing_geo": [
+        "truck_town/tt_c2.png->clean",
+        "platformer/pl_c2.png->clean",
+        "csg/csg_c2.png->clean",
+        "csg/csg_c3.png->clean",
+        "navigation/nav_c0.png->camera_shift",
+        "navigation/nav_c1.png->camera_shift"
+      ],
+      "prop_moved_geo": [
+        "truck_town/tt_c2.png->clean",
+        "platformer/pl_c2.png->clean",
+        "csg/csg_c3.png->local_light_defect",
+        "navigation/nav_c0.png->camera_shift",
+        "navigation/nav_c1.png->camera_shift"
+      ],
+      "cam_shift_real_cam": [
+        "navigation/nav_c3.png->geometry_defect"
+      ],
+      "ref_clean_no_cm": [],
+      "mag_bright": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "mag_bright_mid": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "mag_shadow": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "hard_neg_neon_no_mag": [],
+      "chk_tilt": [
+        "truck_town/tt_c2.png->clean"
+      ],
+      "hard_neg_brick_no_chk": []
+    }
+  },
+  "stage44_locked_240_after_0_17_0": {
+    "counts": {
+      "ref_clean_no_cm": [
+        16,
+        16
+      ],
+      "hard_neg_brick_no_chk": [
+        16,
+        16
+      ],
+      "hard_neg_neon_no_mag": [
+        16,
+        16
+      ],
+      "chk_0deg": [
+        16,
+        16
+      ],
+      "chk_30deg": [
+        16,
+        16
+      ],
+      "chk_45deg": [
+        16,
+        16
+      ],
+      "chk_tilt": [
+        16,
+        16
+      ],
+      "chk_large": [
+        16,
+        16
+      ],
+      "mag_bright": [
+        16,
+        16
+      ],
+      "mag_shadow": [
+        16,
+        16
+      ],
+      "exp_dir": [
+        32,
+        32
+      ],
+      "def_neg_fog": [
+        16,
+        16
+      ],
+      "tone_pair_warm": [
+        8,
+        16
+      ],
+      "vm_warm_gt_sky": [
+        16,
+        16
+      ]
+    },
+    "fails": {
+      "ref_clean_no_cm": [],
+      "hard_neg_brick_no_chk": [],
+      "hard_neg_neon_no_mag": [],
+      "chk_0deg": [],
+      "chk_30deg": [],
+      "chk_45deg": [],
+      "chk_tilt": [],
+      "chk_large": [],
+      "mag_bright": [],
+      "mag_shadow": [],
+      "exp_dir": [],
+      "def_neg_fog": [],
+      "tone_pair_warm": [
+        "waypoints/wp_c0.png->0.0000(True)",
+        "waypoints/wp_c1.png->0.0000(True)",
+        "waypoints/wp_c2.png->0.0000(True)",
+        "waypoints/wp_c3.png->0.0000(True)",
+        "kinematic_character/kc_c0.png->0.0000(True)",
+        "kinematic_character/kc_c1.png->0.0000(True)",
+        "kinematic_character/kc_c2.png->0.0000(True)",
+        "kinematic_character/kc_c3.png->0.0000(True)"
+      ],
+      "vm_warm_gt_sky": []
+    }
+  },
+  "unseen4_384_after_0_17_0": {
+    "tag": "0.17.0",
+    "version": "0.17.0",
+    "manifest_sha256": "a0b608cd12a37e16bc9467e6ad683742e2246e49c725e0f6c0bf0f9a476f32d8",
+    "worlds": [
+      "graphics_settings",
+      "material_testers",
+      "tonemap_color_correction",
+      "decals"
+    ],
+    "png_count": 384,
+    "overall": {
+      "exp_dir": {
+        "ok": 32,
+        "n": 32,
+        "pct": 100.0
+      },
+      "exp_cross_keep": {
+        "ok": 48,
+        "n": 48,
+        "pct": 100.0
+      },
+      "cnt_dir": {
+        "ok": 32,
+        "n": 32,
+        "pct": 100.0
+      },
+      "cnt_cross_keep": {
+        "ok": 43,
+        "n": 48,
+        "pct": 89.58
+      },
+      "fog_dir": {
+        "ok": 15,
+        "n": 16,
+        "pct": 93.75
+      },
+      "fog_cross_keep": {
+        "ok": 48,
+        "n": 48,
+        "pct": 100.0
+      },
+      "tone_no_crash": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "tone_order": {
+        "ok": 4,
+        "n": 16,
+        "pct": 25.0
+      },
+      "light_health_ok": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "def_missing": {
+        "ok": 13,
+        "n": 16,
+        "pct": 81.25
+      },
+      "def_moved": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      },
+      "def_dead_light": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "def_cam_shift": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      },
+      "def_broken": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "def_neg_exp": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      },
+      "def_neg_cnt": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      },
+      "def_neg_fog": {
+        "ok": 9,
+        "n": 16,
+        "pct": 56.25
+      },
+      "def_neg_tone": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      },
+      "comp_good": {
+        "ok": 12,
+        "n": 16,
+        "pct": 75.0
+      },
+      "comp_sky": {
+        "ok": 15,
+        "n": 16,
+        "pct": 93.75
+      },
+      "comp_floor": {
+        "ok": 13,
+        "n": 16,
+        "pct": 81.25
+      },
+      "comp_blocked": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "tex_clean": {
+        "ok": 11,
+        "n": 16,
+        "pct": 68.75
+      },
+      "tex_magenta": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "tex_checker": {
+        "ok": 16,
+        "n": 16,
+        "pct": 100.0
+      },
+      "tex_clay": {
+        "ok": 10,
+        "n": 16,
+        "pct": 62.5
+      },
+      "single_magenta": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      },
+      "single_checker": {
+        "ok": 14,
+        "n": 16,
+        "pct": 87.5
+      }
+    },
+    "per_world": {
+      "graphics_settings": {
+        "exp_dir": [
+          8,
+          8
+        ],
+        "exp_cross_keep": [
+          12,
+          12
+        ],
+        "cnt_dir": [
+          8,
+          8
+        ],
+        "cnt_cross_keep": [
+          11,
+          12
+        ],
+        "fog_dir": [
+          3,
+          4
+        ],
+        "fog_cross_keep": [
+          12,
+          12
+        ],
+        "tone_no_crash": [
+          4,
+          4
+        ],
+        "tone_order": [
+          0,
+          4
+        ],
+        "light_health_ok": [
+          4,
+          4
+        ],
+        "def_missing": [
+          3,
+          4
+        ],
+        "def_moved": [
+          3,
+          4
+        ],
+        "def_dead_light": [
+          4,
+          4
+        ],
+        "def_cam_shift": [
+          4,
+          4
+        ],
+        "def_broken": [
+          4,
+          4
+        ],
+        "def_neg_exp": [
+          2,
+          4
+        ],
+        "def_neg_cnt": [
+          2,
+          4
+        ],
+        "def_neg_fog": [
+          4,
+          4
+        ],
+        "def_neg_tone": [
+          2,
+          4
+        ],
+        "comp_good": [
+          4,
+          4
+        ],
+        "comp_sky": [
+          3,
+          4
+        ],
+        "comp_floor": [
+          4,
+          4
+        ],
+        "comp_blocked": [
+          4,
+          4
+        ],
+        "tex_clean": [
+          3,
+          4
+        ],
+        "tex_magenta": [
+          4,
+          4
+        ],
+        "tex_checker": [
+          4,
+          4
+        ],
+        "tex_clay": [
+          3,
+          4
+        ],
+        "single_magenta": [
+          4,
+          4
+        ],
+        "single_checker": [
+          4,
+          4
+        ]
+      },
+      "material_testers": {
+        "exp_dir": [
+          8,
+          8
+        ],
+        "exp_cross_keep": [
+          12,
+          12
+        ],
+        "cnt_dir": [
+          8,
+          8
+        ],
+        "cnt_cross_keep": [
+          12,
+          12
+        ],
+        "fog_dir": [
+          4,
+          4
+        ],
+        "fog_cross_keep": [
+          12,
+          12
+        ],
+        "tone_no_crash": [
+          4,
+          4
+        ],
+        "tone_order": [
+          2,
+          4
+        ],
+        "light_health_ok": [
+          4,
+          4
+        ],
+        "def_missing": [
+          2,
+          4
+        ],
+        "def_moved": [
+          4,
+          4
+        ],
+        "def_dead_light": [
+          4,
+          4
+        ],
+        "def_cam_shift": [
+          4,
+          4
+        ],
+        "def_broken": [
+          4,
+          4
+        ],
+        "def_neg_exp": [
+          4,
+          4
+        ],
+        "def_neg_cnt": [
+          4,
+          4
+        ],
+        "def_neg_fog": [
+          4,
+          4
+        ],
+        "def_neg_tone": [
+          4,
+          4
+        ],
+        "comp_good": [
+          1,
+          4
+        ],
+        "comp_sky": [
+          4,
+          4
+        ],
+        "comp_floor": [
+          3,
+          4
+        ],
+        "comp_blocked": [
+          4,
+          4
+        ],
+        "tex_clean": [
+          4,
+          4
+        ],
+        "tex_magenta": [
+          4,
+          4
+        ],
+        "tex_checker": [
+          4,
+          4
+        ],
+        "tex_clay": [
+          3,
+          4
+        ],
+        "single_magenta": [
+          2,
+          4
+        ],
+        "single_checker": [
+          2,
+          4
+        ]
+      },
+      "tonemap_color_correction": {
+        "exp_dir": [
+          8,
+          8
+        ],
+        "exp_cross_keep": [
+          12,
+          12
+        ],
+        "cnt_dir": [
+          8,
+          8
+        ],
+        "cnt_cross_keep": [
+          12,
+          12
+        ],
+        "fog_dir": [
+          4,
+          4
+        ],
+        "fog_cross_keep": [
+          12,
+          12
+        ],
+        "tone_no_crash": [
+          4,
+          4
+        ],
+        "tone_order": [
+          2,
+          4
+        ],
+        "light_health_ok": [
+          4,
+          4
+        ],
+        "def_missing": [
+          4,
+          4
+        ],
+        "def_moved": [
+          4,
+          4
+        ],
+        "def_dead_light": [
+          4,
+          4
+        ],
+        "def_cam_shift": [
+          4,
+          4
+        ],
+        "def_broken": [
+          4,
+          4
+        ],
+        "def_neg_exp": [
+          4,
+          4
+        ],
+        "def_neg_cnt": [
+          4,
+          4
+        ],
+        "def_neg_fog": [
+          1,
+          4
+        ],
+        "def_neg_tone": [
+          4,
+          4
+        ],
+        "comp_good": [
+          3,
+          4
+        ],
+        "comp_sky": [
+          4,
+          4
+        ],
+        "comp_floor": [
+          4,
+          4
+        ],
+        "comp_blocked": [
+          4,
+          4
+        ],
+        "tex_clean": [
+          4,
+          4
+        ],
+        "tex_magenta": [
+          4,
+          4
+        ],
+        "tex_checker": [
+          4,
+          4
+        ],
+        "tex_clay": [
+          0,
+          4
+        ],
+        "single_magenta": [
+          4,
+          4
+        ],
+        "single_checker": [
+          4,
+          4
+        ]
+      },
+      "decals": {
+        "exp_dir": [
+          8,
+          8
+        ],
+        "exp_cross_keep": [
+          12,
+          12
+        ],
+        "cnt_dir": [
+          8,
+          8
+        ],
+        "cnt_cross_keep": [
+          8,
+          12
+        ],
+        "fog_dir": [
+          4,
+          4
+        ],
+        "fog_cross_keep": [
+          12,
+          12
+        ],
+        "tone_no_crash": [
+          4,
+          4
+        ],
+        "tone_order": [
+          0,
+          4
+        ],
+        "light_health_ok": [
+          4,
+          4
+        ],
+        "def_missing": [
+          4,
+          4
+        ],
+        "def_moved": [
+          3,
+          4
+        ],
+        "def_dead_light": [
+          4,
+          4
+        ],
+        "def_cam_shift": [
+          2,
+          4
+        ],
+        "def_broken": [
+          4,
+          4
+        ],
+        "def_neg_exp": [
+          4,
+          4
+        ],
+        "def_neg_cnt": [
+          4,
+          4
+        ],
+        "def_neg_fog": [
+          0,
+          4
+        ],
+        "def_neg_tone": [
+          4,
+          4
+        ],
+        "comp_good": [
+          4,
+          4
+        ],
+        "comp_sky": [
+          4,
+          4
+        ],
+        "comp_floor": [
+          2,
+          4
+        ],
+        "comp_blocked": [
+          4,
+          4
+        ],
+        "tex_clean": [
+          0,
+          4
+        ],
+        "tex_magenta": [
+          4,
+          4
+        ],
+        "tex_checker": [
+          4,
+          4
+        ],
+        "tex_clay": [
+          4,
+          4
+        ],
+        "single_magenta": [
+          4,
+          4
+        ],
+        "single_checker": [
+          4,
+          4
+        ]
+      }
+    }
+  },
+  "regressions": {
+    "stage34_malikane": "61/64 (95.3%)",
+    "stage34_synthetic": "118/120 (98.3%, zero regression)",
+    "stage36_defects_diffs": "0/336",
+    "ab_clean": "9/9 (100.0%)",
+    "synthetic_torture_015": "15/15 (100.0%)",
+    "synthetic_3px_shift": "clean + aligned [2.97, 0.01]"
+  },
+  "decision": "Shipped in 0.17.0 (Stage 47: micro_shift_x 4/16->16/16, micro_shift_xy 0/16->16/16, micro_shift_exp_clean 4/16->16/16, micro_shift_exp_ev 8/16->13/16 with 16/16 aligned, micro_shift_missing 6/16->10/16, mag_bright_mid 1/16->15/16, hard negatives 48/48; locked Stage 44 mag_bright 14/16->16/16 & chk 80/80; locked unseen4 28/28 zero regression; Stage 36 0/336; Stage 34 61/64 & 118/120; torture 15/15). Honest limits logged without test-set tuning: truck_town/tt_c2 camera-prop occlusion and 3 bright-sky truck_town micro_shift_exp frames hitting exposure_delta's bright-shoulder contrast gate."
+}

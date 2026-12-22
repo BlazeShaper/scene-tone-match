@@ -51,17 +51,294 @@ def grade_frame(path_or_image, g: float) -> Image.Image:
     return Image.fromarray((out * 255 + .5).astype("u1"))
 
 
-def _fog_raw_delta(pil1: Image.Image, pil2: Image.Image, *, patch: int = 12, r_min: float = 0.95,
-                   sd_min: float = 0.003, min_patches: int = 20, clip_lo: float = 0.015,
-                   clip_hi: float = 0.985) -> tuple[float, bool]:
-    im1 = np.asarray(pil1, "f4") / 255.0
-    im2 = np.asarray(pil2, "f4") / 255.0
+_SHIFT_HANN_2X: np.ndarray | None = None
+
+
+def _bilinear_shift(im: np.ndarray, dy: float, dx: float) -> np.ndarray:
+    """Shift `H x W` or `H x W x C` array so `out[y, x] = im[y + dy, x + dx]` using fast edge-padded slices."""
+    h, w = im.shape[:2]
+    iy = int(math.floor(dy))
+    ix = int(math.floor(dx))
+    fy = float(dy - iy)
+    fx = float(dx - ix)
+    pad = max(abs(iy), abs(ix)) + 2
+    if im.ndim == 2:
+        p = np.pad(im, ((pad, pad), (pad, pad)), mode="edge")
+        y0, x0 = pad + iy, pad + ix
+        return ((1.0 - fy) * (1.0 - fx) * p[y0:y0 + h, x0:x0 + w]
+                + (1.0 - fy) * fx * p[y0:y0 + h, x0 + 1:x0 + 1 + w]
+                + fy * (1.0 - fx) * p[y0 + 1:y0 + 1 + h, x0:x0 + w]
+                + fy * fx * p[y0 + 1:y0 + 1 + h, x0 + 1:x0 + 1 + w]).astype("f4")
+    p = np.pad(im, ((pad, pad), (pad, pad), (0, 0)), mode="edge")
+    y0, x0 = pad + iy, pad + ix
+    return ((1.0 - fy) * (1.0 - fx) * p[y0:y0 + h, x0:x0 + w, :]
+            + (1.0 - fy) * fx * p[y0:y0 + h, x0 + 1:x0 + 1 + w, :]
+            + fy * (1.0 - fx) * p[y0 + 1:y0 + 1 + h, x0:x0 + w, :]
+            + fy * fx * p[y0 + 1:y0 + 1 + h, x0 + 1:x0 + 1 + w, :]).astype("f4")
+
+
+def _estimate_micro_shift(l1: np.ndarray, l2: np.ndarray, max_shift: int = 6) -> tuple[float, float, float]:
+    """Estimate subpixel camera translation `(dy, dx)` of `l2` relative to `l1` within `+/-max_shift` px.
+
+    Uses 2x-decimated Hann-windowed 2D phase correlation (immune to global exposure/contrast/fog scale)
+    followed by 1D parabolic subpixel refinement on the interior crop.
+    """
+    global _SHIFT_HANN_2X
+    if _SHIFT_HANN_2X is None:
+        _SHIFT_HANN_2X = (np.hanning(300).astype("f4")[:, None] * np.hanning(480).astype("f4")[None, :])
+    a = (l1.reshape(300, 2, 480, 2).mean((1, 3)) - float(l1.mean())) * _SHIFT_HANN_2X
+    b = (l2.reshape(300, 2, 480, 2).mean((1, 3)) - float(l2.mean())) * _SHIFT_HANN_2X
+    cross = np.fft.rfft2(b) * np.conj(np.fft.rfft2(a))
+    cross /= np.abs(cross) + 1e-8
+    cc = np.fft.fftshift(np.fft.irfft2(cross, s=(300, 480)).astype("f4"))
+    rad = (max_shift + 1) // 2 + 1
+    win = cc[150 - rad:150 + rad + 1, 240 - rad:240 + rad + 1]
+    iy, ix = np.unravel_index(int(np.argmax(win)), win.shape)
+    pk = float(win[iy, ix])
+    sy, sx = float(iy - rad), float(ix - rad)
+    if 0 < iy < win.shape[0] - 1:
+        v0, v1, v2 = float(win[iy - 1, ix]), pk, float(win[iy + 1, ix])
+        den = v0 - 2.0 * v1 + v2
+        if abs(den) > 1e-8:
+            sy += 0.5 * (v0 - v2) / den
+    if 0 < ix < win.shape[1] - 1:
+        v0, v1, v2 = float(win[iy, ix - 1]), pk, float(win[iy, ix + 1])
+        den = v0 - 2.0 * v1 + v2
+        if abs(den) > 1e-8:
+            sx += 0.5 * (v0 - v2) / den
+    dy, dx = 2.0 * sy, 2.0 * sx
+    if abs(dy) > max_shift + 0.5 or abs(dx) > max_shift + 0.5 or pk < 0.06:
+        return 0.0, 0.0, 0.0
+    dy = float(np.clip(dy, -max_shift, max_shift))
+    dx = float(np.clip(dx, -max_shift, max_shift))
+
+    # Fast full-res parabolic refinement on 2x-strided interior slice (~2 ms)
+    m = max_shift + 4
+    h, w = l1.shape
+    ref_c = l1[m:h - m:2, m:w - m:2]
+    rc = ref_c - float(ref_c.mean())
+    rn = float(np.sqrt((rc * rc).sum())) + 1e-12
+    pad = max_shift + 2
+    p2 = np.pad(l2, ((pad, pad), (pad, pad)), mode="edge")
+
+    def score(ty: float, tx: float) -> float:
+        i_y, i_x = int(math.floor(ty)), int(math.floor(tx))
+        f_y, f_x = float(ty - i_y), float(tx - i_x)
+        y0, y1 = pad + m + i_y, pad + h - m + i_y
+        x0, x1 = pad + m + i_x, pad + w - m + i_x
+        s = ((1.0 - f_y) * (1.0 - f_x) * p2[y0:y1:2, x0:x1:2]
+             + (1.0 - f_y) * f_x * p2[y0:y1:2, x0 + 1:x1 + 1:2]
+             + f_y * (1.0 - f_x) * p2[y0 + 1:y1 + 1:2, x0:x1:2]
+             + f_y * f_x * p2[y0 + 1:y1 + 1:2, x0 + 1:x1 + 1:2])
+        sc = s - float(s.mean())
+        return float((rc * sc).sum()) / (rn * (float(np.sqrt((sc * sc).sum())) + 1e-12))
+
+    c0 = score(dy, dx)
+    for step in (0.5, 0.2):
+        cxm, cxp = score(dy, dx - step), score(dy, dx + step)
+        den = cxm - 2.0 * c0 + cxp
+        if den < -1e-8:
+            dx = float(np.clip(dx + step * float(np.clip(0.5 * (cxm - cxp) / den, -1.0, 1.0)), -max_shift, max_shift))
+            c0 = score(dy, dx)
+        cym, cyp = score(dy - step, dx), score(dy + step, dx)
+        den = cym - 2.0 * c0 + cyp
+        if den < -1e-8:
+            dy = float(np.clip(dy + step * float(np.clip(0.5 * (cym - cyp) / den, -1.0, 1.0)), -max_shift, max_shift))
+            c0 = score(dy, dx)
+    return dy, dx, pk
+
+
+def _luma_align_ratio(l1: np.ndarray, l2: np.ndarray, margin: int = 12, patch: int = 12) -> float:
+    """Fraction of interior textured `patch x patch` blocks with Pearson `r >= 0.85`."""
+    c1 = l1[margin:FRAME[1] - margin, margin:FRAME[0] - margin]
+    c2 = l2[margin:FRAME[1] - margin, margin:FRAME[0] - margin]
+    ny, nx = c1.shape[0] // patch, c1.shape[1] // patch
+    a = c1[:ny * patch, :nx * patch].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
+    b = c2[:ny * patch, :nx * patch].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
+    unclip = (a.max(1) > 0.04) & (a.min(1) < 0.96) & (b.max(1) > 0.04) & (b.min(1) < 0.96)
+    a = a - a.mean(1, keepdims=True)
+    b = b - b.mean(1, keepdims=True)
+    sa = np.sqrt(np.einsum("ij,ij->i", a, a) / a.shape[1])
+    sb = np.sqrt(np.einsum("ij,ij->i", b, b) / b.shape[1])
+    cov = np.einsum("ij,ij->i", a, b) / a.shape[1]
+    r = np.divide(cov, sa * sb, out=np.zeros_like(cov), where=(sa * sb > 0))
+    tex = unclip & (np.maximum(sa, sb) >= 0.025)
+    n_tex = int(tex.sum())
+    return float((tex & (r >= 0.85)).sum()) / max(n_tex, 1)
+
+
+_HOMOG_GRIDS: tuple | None = None
+
+
+def _get_homog_grids() -> tuple:
+    global _HOMOG_GRIDS
+    if _HOMOG_GRIDS is None:
+        h, w = FRAME[1], FRAME[0]
+        fx, fy = np.meshgrid(
+            (np.arange(w, dtype="f4") - w * 0.5) / (w * 0.5),
+            (np.arange(h, dtype="f4") - h * 0.5) / (w * 0.5),
+        )
+        m = 6
+        dx, dy = np.meshgrid(
+            (np.arange(m, 240 - m, dtype="f4") - 120.0) / 120.0,
+            (np.arange(m, 150 - m, dtype="f4") - 75.0) / 120.0,
+        )
+        _HOMOG_GRIDS = (fx, fy, dx.ravel(), dy.ravel())
+    return _HOMOG_GRIDS
+
+
+def _warp_homography(im: np.ndarray, p: np.ndarray) -> np.ndarray:
+    """Bilinearly warp `H x W x C` frame using normalized-coordinate 8-DOF homography `p`."""
     h, w = FRAME[1], FRAME[0]
-    ny, nx = h // patch, w // patch
+    fx_g, fy_g, _, _ = _get_homog_grids()
+    tx, ty, a00, a01, a10, a11, px, py = [float(v) for v in p]
+    den = 1.0 + px * fx_g + py * fy_g
+    den = np.where(np.abs(den) < 0.25, 0.25, den)
+    inv_d = (w * 0.5) / den
+    xs = ((1.0 + a00) * fx_g + a01 * fy_g + tx) * inv_d + w * 0.5
+    ys = (a10 * fx_g + (1.0 + a11) * fy_g + ty) * inv_d + h * 0.5
+    np.clip(xs, 0.0, w - 1.0001, out=xs)
+    np.clip(ys, 0.0, h - 1.0001, out=ys)
+    x0 = xs.astype("i4")
+    y0 = ys.astype("i4")
+    fx = (xs - x0)[..., None]
+    fy = (ys - y0)[..., None]
+    w00 = (1.0 - fy) * (1.0 - fx)
+    w01 = (1.0 - fy) * fx
+    w10 = fy * (1.0 - fx)
+    w11 = fy * fx
+    return (w00 * im[y0, x0] + w01 * im[y0, x0 + 1] + w10 * im[y0 + 1, x0] + w11 * im[y0 + 1, x0 + 1]).astype("f4")
+
+
+def _try_micro_align(im1: np.ndarray, im2: np.ndarray, max_shift: int = 6) -> tuple[np.ndarray | None, float, float]:
+    """Attempt safe subpixel micro-shift or small 3D-rotation homography alignment (`<= max_shift` px).
+
+    Initializes from 2D phase correlation, refines a Huber-robust 8-DOF log-luma homography on
+    unclipped pixels (`H = K R K^-1`, exact for pure 3D camera rotations regardless of scene depth),
+    keeps the higher-alignment candidate between homography and pure translation, and accepts only
+    when corner displacement stays bounded and interior patch alignment rises by at least `+0.15`
+    to `>= 0.45` — ensuring fixed-camera moved props and large camera shifts are never absorbed.
+    """
+    l1 = im1 @ _LUMA_709
+    l2 = im2 @ _LUMA_709
+    dy0, dx0, pk = _estimate_micro_shift(l1, l2, max_shift=max_shift)
+    if max(abs(dy0), abs(dx0)) < 0.35 or pk < 0.10:
+        return None, 0.0, 0.0
+
+    # 4x downsampled log-luma Huber Gauss-Newton 8-DOF homography + gain/bias
+    _, _, ds_xf, ds_yf = _get_homog_grids()
+    m = 6
+    a = l1.reshape(150, 4, 240, 4).mean((1, 3)).astype("f4")
+    b = l2.reshape(150, 4, 240, 4).mean((1, 3)).astype("f4")
+    la = np.log(a + 0.05).astype("f4")
+    lb = np.log(b + 0.05).astype("f4")
+    p = np.array([dx0 / 480.0, dy0 / 480.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype="f8")
+    af = la[m:150 - m, m:240 - m].ravel()
+    a_raw = a[m:150 - m, m:240 - m].ravel()
+    unclip_a = (a_raw > 0.03) & (a_raw < 0.94)
+    gain = 1.0
+    bias = (float(np.median(af[unclip_a]) - np.median(lb[m:150 - m, m:240 - m].ravel()[unclip_a]))
+            if unclip_a.any() else 0.0)
+    bx = np.zeros_like(lb)
+    by = np.zeros_like(lb)
+    bx[:, 1:-1] = 60.0 * (lb[:, 2:] - lb[:, :-2])
+    by[1:-1, :] = 60.0 * (lb[2:, :] - lb[:-2, :])
+    jac = np.empty((ds_xf.size, 10), dtype="f4")
+    jac[:, 9] = 1.0
+    for _ in range(5):
+        tx, ty, a00, a01, a10, a11, px, py = p
+        den = 1.0 + px * ds_xf + py * ds_yf
+        den = np.where(np.abs(den) < 0.25, 0.25, den)
+        u = ((1.0 + a00) * ds_xf + a01 * ds_yf + tx) / den
+        v = (a10 * ds_xf + (1.0 + a11) * ds_yf + ty) / den
+        xs = np.clip(u * 120.0 + 120.0, 0.0, 238.999)
+        ys = np.clip(v * 120.0 + 75.0, 0.0, 148.999)
+        x0 = xs.astype("i4")
+        y0 = ys.astype("i4")
+        fx = xs - x0
+        fy = ys - y0
+        w00 = (1.0 - fy) * (1.0 - fx)
+        w01 = (1.0 - fy) * fx
+        w10 = fy * (1.0 - fx)
+        w11 = fy * fx
+        bv_raw = w00 * b[y0, x0] + w01 * b[y0, x0 + 1] + w10 * b[y0 + 1, x0] + w11 * b[y0 + 1, x0 + 1]
+        bv = w00 * lb[y0, x0] + w01 * lb[y0, x0 + 1] + w10 * lb[y0 + 1, x0] + w11 * lb[y0 + 1, x0 + 1]
+        gx = (w00 * bx[y0, x0] + w01 * bx[y0, x0 + 1] + w10 * bx[y0 + 1, x0] + w11 * bx[y0 + 1, x0 + 1]) * (gain / den)
+        gy = (w00 * by[y0, x0] + w01 * by[y0, x0 + 1] + w10 * by[y0 + 1, x0] + w11 * by[y0 + 1, x0 + 1]) * (gain / den)
+        res = (gain * bv + bias) - af
+        valid = unclip_a & (bv_raw > 0.03) & (bv_raw < 0.94)
+        if int(valid.sum()) < 200:
+            break
+        mad = float(np.median(np.abs(res[valid]))) * 1.4826 + 0.01
+        delta = 1.5 * mad
+        abs_r = np.abs(res)
+        wt = np.where(valid, np.where(abs_r <= delta, 1.0, delta / (abs_r + 1e-8)), 0.0).astype("f4")
+        jac[:, 0] = gx
+        jac[:, 1] = gy
+        jac[:, 2] = gx * ds_xf
+        jac[:, 3] = gx * ds_yf
+        jac[:, 4] = gy * ds_xf
+        jac[:, 5] = gy * ds_yf
+        guv = -(gx * u + gy * v)
+        jac[:, 6] = guv * ds_xf
+        jac[:, 7] = guv * ds_yf
+        jac[:, 8] = bv
+        jw = jac * wt[:, None]
+        hess = (jw.T @ jac).astype("f8")
+        hess[np.arange(10), np.arange(10)] += 1e-3
+        try:
+            dp = np.linalg.solve(hess, -(jw.T @ res).astype("f8"))
+        except np.linalg.LinAlgError:
+            break
+        p += dp[:8]
+        gain = float(np.clip(gain + dp[8], 0.35, 2.8))
+        bias = float(np.clip(bias + dp[9], -2.0, 2.0))
+        if float(np.max(np.abs(dp[:8]))) < 1e-5:
+            break
+
+    r0 = _luma_align_ratio(l1, l2)
+    im_t = _bilinear_shift(im2, dy0, dx0)
+    rt = _luma_align_ratio(l1, im_t @ _LUMA_709)
+
+    tx, ty, a00, a01, a10, a11, px, py = p
+    ok_h = True
+    max_corner = 0.0
+    for cxn, cyn in ((-1.0, -0.625), (1.0, -0.625), (-1.0, 0.625), (1.0, 0.625)):
+        den = 1.0 + px * cxn + py * cyn
+        if den < 0.5:
+            ok_h = False
+            break
+        max_corner = max(
+            max_corner,
+            math.hypot(
+                (((1.0 + a00) * cxn + a01 * cyn + tx) / den - cxn) * 480.0,
+                ((a10 * cxn + (1.0 + a11) * cyn + ty) / den - cyn) * 480.0,
+            ),
+        )
+    if ok_h and max_corner <= max_shift + 4.5:
+        im_h = _warp_homography(im2, p)
+        rh = _luma_align_ratio(l1, im_h @ _LUMA_709)
+    else:
+        im_h, rh = None, -1.0
+
+    thr = max(0.45, r0 + 0.15)
+    if rh >= rt and rh >= thr:
+        return im_h, float(p[1] * 480.0), float(p[0] * 480.0)
+    if rt >= thr:
+        return im_t, float(dy0), float(dx0)
+    return None, 0.0, 0.0
+
+
+def _fog_raw_delta_arrays(im1: np.ndarray, im2: np.ndarray, *, patch: int = 12, r_min: float = 0.95,
+                          sd_min: float = 0.003, min_patches: int = 20, clip_lo: float = 0.015,
+                          clip_hi: float = 0.985, margin: int = 0) -> tuple[float, bool]:
+    c1 = im1[margin:FRAME[1] - margin, margin:FRAME[0] - margin] if margin else im1
+    c2 = im2[margin:FRAME[1] - margin, margin:FRAME[0] - margin] if margin else im2
+    ny, nx = c1.shape[0] // patch, c1.shape[1] // patch
     ds, ns = [], []
     for c in range(3):
-        a = im1[:ny * patch, :nx * patch, c].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
-        b = im2[:ny * patch, :nx * patch, c].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
+        a = c1[:ny * patch, :nx * patch, c].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
+        b = c2[:ny * patch, :nx * patch, c].reshape(ny, patch, nx, patch).transpose(0, 2, 1, 3).reshape(-1, patch * patch)
         unclip = (a.min(1) > clip_lo) & (a.max(1) < clip_hi) & (b.min(1) > clip_lo) & (b.max(1) < clip_hi)
         ac = a - a.mean(axis=1, keepdims=True)
         bc = b - b.mean(axis=1, keepdims=True)
@@ -84,6 +361,21 @@ def _fog_raw_delta(pil1: Image.Image, pil2: Image.Image, *, patch: int = 12, r_m
     if min(vd) < 0.0 < max(vd) and (min(abs(min(vd)), abs(max(vd))) > 0.02 or (ds[0] * ds[2] < 0.0 and abs(ds[1]) < 0.025)):
         return 0.0, True
     return float(sum(d * n for d, n in valid) / sum(n for _, n in valid)), True
+
+
+def _fog_raw_delta(pil1: Image.Image, pil2: Image.Image, *, patch: int = 12, r_min: float = 0.95,
+                   sd_min: float = 0.003, min_patches: int = 20, clip_lo: float = 0.015,
+                   clip_hi: float = 0.985) -> tuple[float, bool]:
+    im1 = np.asarray(pil1, "f4") / 255.0
+    im2 = np.asarray(pil2, "f4") / 255.0
+    d, ok = _fog_raw_delta_arrays(im1, im2, patch=patch, r_min=r_min, sd_min=sd_min,
+                                  min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi)
+    if not ok:
+        im2_al, _, _ = _try_micro_align(im1, im2)
+        if im2_al is not None:
+            return _fog_raw_delta_arrays(im1, im2_al, patch=patch, r_min=r_min, sd_min=sd_min,
+                                         min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi, margin=patch)
+    return d, ok
 
 
 def fog_delta(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
@@ -159,16 +451,17 @@ def _srgb_to_linear(x: np.ndarray) -> np.ndarray:
     return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
 
 
-def _patch_light_stats(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
-                       min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
-                       min_align_ratio: float = 0.10) -> list[dict]:
-    im1 = np.asarray(load_frame(before), "f4") / 255.0
-    im2 = np.asarray(load_frame(after), "f4") / 255.0
-    h, w = FRAME[1] // patch, FRAME[0] // patch
+def _patch_light_stats_arrays(im1: np.ndarray, im2: np.ndarray, *, patch: int = 12, r_min: float = 0.95,
+                              sd_min: float = 0.003, min_patches: int = 20, clip_lo: float = 0.015,
+                              clip_hi: float = 0.985, min_align_ratio: float = 0.10,
+                              margin: int = 0) -> list[dict]:
+    c1 = im1[margin:FRAME[1] - margin, margin:FRAME[0] - margin] if margin else im1
+    c2 = im2[margin:FRAME[1] - margin, margin:FRAME[0] - margin] if margin else im2
+    h, w = c1.shape[0] // patch, c1.shape[1] // patch
     out = []
     for c in range(3):
-        a = im1[:h * patch, :w * patch, c].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
-        b = im2[:h * patch, :w * patch, c].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+        a = c1[:h * patch, :w * patch, c].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+        b = c2[:h * patch, :w * patch, c].reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
         unclip = (a.min(1) > clip_lo) & (a.max(1) < clip_hi) & (b.min(1) > clip_lo) & (b.max(1) < clip_hi)
         am, bm = a.mean(1), b.mean(1)
         da, db = a - am[:, None], b - bm[:, None]
@@ -194,6 +487,23 @@ def _patch_light_stats(before, after, *, patch: int = 12, r_min: float = 0.95, s
         out.append(dict(valid=True, n=n, n_cand=n_cand, ls=float(ls), ls_iqr=float(hi - lo),
                         e05=float(e05), resid=float(resid), ml=float(np.median(ml)),
                         sl=float(np.median(sl)), sl_ml=float(np.median(sl - ml))))
+    return out
+
+
+def _patch_light_stats(before, after, *, patch: int = 12, r_min: float = 0.95, sd_min: float = 0.003,
+                       min_patches: int = 20, clip_lo: float = 0.015, clip_hi: float = 0.985,
+                       min_align_ratio: float = 0.10) -> list[dict]:
+    im1 = np.asarray(load_frame(before), "f4") / 255.0
+    im2 = np.asarray(load_frame(after), "f4") / 255.0
+    out = _patch_light_stats_arrays(im1, im2, patch=patch, r_min=r_min, sd_min=sd_min,
+                                    min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                                    min_align_ratio=min_align_ratio)
+    if sum(s["valid"] for s in out) < 2:
+        im2_al, _, _ = _try_micro_align(im1, im2)
+        if im2_al is not None:
+            return _patch_light_stats_arrays(im1, im2_al, patch=patch, r_min=r_min, sd_min=sd_min,
+                                             min_patches=min_patches, clip_lo=clip_lo, clip_hi=clip_hi,
+                                             min_align_ratio=min_align_ratio, margin=patch)
     return out
 
 
@@ -468,6 +778,78 @@ def _defect_finding(kind: str, regions: list[dict] | None = None, patch: int = 1
                 bbox=bbox, affected_pct=pct, regions=regions)
 
 
+def _detect_defects_pair(ref_im: np.ndarray, cur_im: np.ndarray, *, tau_exp: float = 0.15,
+                         tau_cont: float = 0.08, tau_fog: float = 0.15, min_geo_patches: int = 20,
+                         min_light_patches: int = 64, border_mask: bool = False) -> dict:
+    margin = 12 if border_mask else 0
+    ch = _patch_light_stats_arrays(ref_im, cur_im, margin=margin)
+    if sum(s["valid"] for s in ch) < 2:
+        return _defect_finding("camera_shift")
+
+    l1 = ref_im @ _LUMA_709
+    l2 = cur_im @ _LUMA_709
+    if border_mask:
+        # 2x2 anti-aliased block correlation (6x6 sub-cells per 12x12 patch): suppresses 1-px Nyquist
+        # moire / TAA shimmer after micro-alignment while keeping solid 3D geometry defects intact.
+        l1_aa = l1.reshape(300, 2, 480, 2).mean((1, 3))
+        l2_aa = l2.reshape(300, 2, 480, 2).mean((1, 3))
+        a = l1_aa.reshape(50, 6, 80, 6).transpose(0, 2, 1, 3).reshape(4000, 36)
+        b = l2_aa.reshape(50, 6, 80, 6).transpose(0, 2, 1, 3).reshape(4000, 36)
+    else:
+        a, b = _defect_blocks(l1), _defect_blocks(l2)
+    unclip = (a.max(1) > 0.04) & (a.min(1) < 0.96) & (b.max(1) > 0.04) & (b.min(1) < 0.96)
+    a -= a.mean(1, keepdims=True)
+    b -= b.mean(1, keepdims=True)
+    sa = np.sqrt(np.einsum("ij,ij->i", a, a) / a.shape[1])
+    sb = np.sqrt(np.einsum("ij,ij->i", b, b) / b.shape[1])
+    cov = np.einsum("ij,ij->i", a, b) / a.shape[1]
+    r = np.divide(cov, sa * sb, out=np.zeros_like(cov), where=(sa * sb > 0))
+    if border_mask:
+        gh, gw = FRAME[1] // 12, FRAME[0] // 12
+        interior = np.zeros((gh, gw), dtype=bool)
+        interior[2:-2, 2:-2] = True
+        unclip &= interior.ravel()
+    tex = unclip & (np.maximum(sa, sb) >= 0.025)
+    r_thr = 0.55 if border_mask else 0.65
+    broken = tex & (r < r_thr)
+    n_tex = int(tex.sum())
+    luma_aligned = float((tex & (r >= 0.85)).sum()) / max(n_tex, 1)
+    if n_tex >= 40 and float(broken.sum()) / n_tex >= 0.45 and luma_aligned < 0.40:
+        return _defect_finding("camera_shift")
+
+    fd, fd_al = _fog_raw_delta_arrays(ref_im, cur_im, margin=margin)
+    exp_val, _ = _exposure_from_ch(ch)
+    cnt_val, _ = _contrast_from_ch(ch)
+    if fd_al and abs(fd) > 0.0 and (abs(exp_val) >= 0.12 or abs(cnt_val) >= 0.07):
+        fd = 0.0
+    if abs(fd) >= 0.20:
+        # Heavy global fog: ignore fog-faded low-contrast distant sky silhouettes.
+        broken_geo = unclip & (np.maximum(sa, sb) >= 0.05) & (np.minimum(sa, sb) >= 0.015) & (r < 0.55)
+    else:
+        broken_geo = broken
+    regions = _defect_regions(broken_geo, min_geo_patches, r)
+    if regions:
+        return _defect_finding("geometry_defect", regions)
+
+    # Global exposure, contrast, and fog gates before flagging a local light outage.
+    if abs(exp_val) < tau_exp and abs(cnt_val) < tau_cont and abs(fd) < tau_fog:
+        m_ref = _defect_blocks(_srgb_to_linear(ref_im) @ _LUMA_709).mean(1)
+        m_cur = _defect_blocks(_srgb_to_linear(cur_im) @ _LUMA_709).mean(1)
+        ml_p = np.log2((m_cur + 1e-4) / (m_ref + 1e-4))
+        if border_mask:
+            ml_bg = float(np.percentile(ml_p[interior.ravel()], 90))
+        else:
+            ml_bg = float(np.percentile(ml_p, 90))
+        if abs(ml_bg) < 0.25:
+            dark_crater = (m_ref > 0.005) & (ml_p < -0.75) & ((ml_p - ml_bg) < -0.75)
+            if border_mask:
+                dark_crater &= interior.ravel()
+            regions = _defect_regions(dark_crater, min_light_patches)
+            if regions:
+                return _defect_finding("local_light_defect", regions)
+    return _defect_finding("clean", [])
+
+
 def detect_defects(reference, current, *, tau_exp: float = 0.15, tau_cont: float = 0.08,
                    tau_fog: float = 0.15, min_geo_patches: int = 20,
                    min_light_patches: int = 64) -> dict:
@@ -475,7 +857,8 @@ def detect_defects(reference, current, *, tau_exp: float = 0.15, tau_cont: float
 
     Distinguishes `broken_frame`, `camera_shift`, `geometry_defect` (missing/moved 3D objects
     with exact pixel `bbox` and `regions`), and `local_light_defect` (dead local light) while
-    staying immune to global exposure, contrast, fog, and colour-tone shifts.
+    staying immune to global exposure, contrast, fog, colour-tone shifts, and subpixel-to-6 px
+    camera breathing / TAA micro-shifts.
     """
     ref_pil, cur_pil = load_frame(reference), load_frame(current)
     ref_im = np.asarray(ref_pil, "f4") / 255.0
@@ -487,49 +870,16 @@ def detect_defects(reference, current, *, tau_exp: float = 0.15, tau_cont: float
     if (median_luma < 0.015 and std < 0.025) or highlight_clip > 0.70 or std < 0.020:
         return _defect_finding("broken_frame")
 
-    ch = _patch_light_stats(ref_pil, cur_pil)
-    if sum(s["valid"] for s in ch) < 2:
-        return _defect_finding("camera_shift")
-
-    a, b = _defect_blocks(ref_im @ _LUMA_709), _defect_blocks(cur_im @ _LUMA_709)
-    unclip = (a.max(1) > 0.04) & (a.min(1) < 0.96) & (b.max(1) > 0.04) & (b.min(1) < 0.96)
-    a -= a.mean(1, keepdims=True)
-    b -= b.mean(1, keepdims=True)
-    sa = np.sqrt(np.einsum("ij,ij->i", a, a) / a.shape[1])
-    sb = np.sqrt(np.einsum("ij,ij->i", b, b) / b.shape[1])
-    cov = np.einsum("ij,ij->i", a, b) / a.shape[1]
-    r = np.divide(cov, sa * sb, out=np.zeros_like(cov), where=(sa * sb > 0))
-    tex = unclip & (np.maximum(sa, sb) >= 0.025)
-    broken = tex & (r < 0.65)
-    n_tex = int(tex.sum())
-    luma_aligned = float((tex & (r >= 0.85)).sum()) / max(n_tex, 1)
-    if n_tex >= 40 and float(broken.sum()) / n_tex >= 0.45 and luma_aligned < 0.40:
-        return _defect_finding("camera_shift")
-
-    fd, _ = fog_delta(ref_pil, cur_pil)
-    if abs(fd) >= 0.20:
-        # Heavy global fog: ignore fog-faded low-contrast distant sky silhouettes.
-        broken_geo = unclip & (np.maximum(sa, sb) >= 0.05) & (np.minimum(sa, sb) >= 0.015) & (r < 0.55)
-    else:
-        broken_geo = broken
-    regions = _defect_regions(broken_geo, min_geo_patches, r)
-    if regions:
-        return _defect_finding("geometry_defect", regions)
-
-    # Global exposure, contrast, and fog gates before flagging a local light outage.
-    exp_val, _ = _exposure_from_ch(ch)
-    cnt_val, _ = _contrast_from_ch(ch)
-    if abs(exp_val) < tau_exp and abs(cnt_val) < tau_cont and abs(fd) < tau_fog:
-        m_ref = _defect_blocks(_srgb_to_linear(ref_im) @ _LUMA_709).mean(1)
-        m_cur = _defect_blocks(_srgb_to_linear(cur_im) @ _LUMA_709).mean(1)
-        ml_p = np.log2((m_cur + 1e-4) / (m_ref + 1e-4))
-        ml_bg = float(np.percentile(ml_p, 90))
-        if abs(ml_bg) < 0.25:
-            dark_crater = (m_ref > 0.005) & (ml_p < -0.75) & ((ml_p - ml_bg) < -0.75)
-            regions = _defect_regions(dark_crater, min_light_patches)
-            if regions:
-                return _defect_finding("local_light_defect", regions)
-    return _defect_finding("clean", [])
+    res = _detect_defects_pair(ref_im, cur_im, tau_exp=tau_exp, tau_cont=tau_cont, tau_fog=tau_fog,
+                               min_geo_patches=min_geo_patches, min_light_patches=min_light_patches)
+    if res["defect_type"] in ("camera_shift", "geometry_defect"):
+        cur_al, dy, dx = _try_micro_align(ref_im, cur_im)
+        if cur_al is not None:
+            res = _detect_defects_pair(ref_im, cur_al, tau_exp=tau_exp, tau_cont=tau_cont, tau_fog=tau_fog,
+                                       min_geo_patches=min_geo_patches, min_light_patches=min_light_patches,
+                                       border_mask=True)
+            res["micro_shift_px"] = [round(dx, 2), round(dy, 2)]
+    return res
 
 
 def composition_audit(image, seg: dict) -> dict:
@@ -686,7 +1036,7 @@ def _rfft_geom(ws: int, r2_p3: int, r2_pk: int) -> tuple:
 
 def _fft_checker_tiles(y: np.ndarray, ws: int = 64, stride: int = 24,
                        r2_p3: int = 10, r2_pk: int = 13,
-                       peak_frac_thr: float = 0.36, ratio_thr: float = 0.58) -> np.ndarray:
+                       peak_frac_thr: float = 0.36, ratio_thr: float = 0.58) -> tuple[np.ndarray, np.ndarray]:
     """2D Fourier checkerboard theorem on sliding `ws x ws` windows.
 
     Any 2D checkerboard (arbitrary rotation, aspect ratio, perspective tilt, or scale) concentrates
@@ -722,7 +1072,7 @@ def _fft_checker_tiles(y: np.ndarray, ws: int = 64, stride: int = 24,
     otsu = (w0 * w1 * gap * gap) / (var + 1e-8)
     cand = (var >= 0.0036) & (gap >= 0.16) & (otsu >= 0.62)
     if not cand.any():
-        return mask
+        return mask, w1
 
     cand_idx = np.argwhere(cand)
     t = tiles[cand_idx[:, 0], cand_idx[:, 1]]
@@ -746,7 +1096,7 @@ def _fft_checker_tiles(y: np.ndarray, ws: int = 64, stride: int = 24,
     e1 = flat[np.arange(n), idx1]
     keep = (2.0 * e1) >= (peak_frac_thr * tot_ac)
     if not keep.any():
-        return mask
+        return mask, w1
 
     p3_k = p3_pk[keep]
     idx1_k = idx1[keep]
@@ -797,57 +1147,113 @@ def _fft_checker_tiles(y: np.ndarray, ws: int = 64, stride: int = 24,
                 hit[j] = False
     for r, c in cidx_k[hit]:
         mask[r, c] = True
-    return mask
+    return mask, w1
 
 
-def _checker_fft_mask(y: np.ndarray) -> np.ndarray:
+def _checker_fft_mask(y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """3-scale (`1x / 2x / 4x`) 2D Fourier checkerboard detector mapped onto the `25 x 40` tile grid."""
     y1 = np.ascontiguousarray(y, dtype="f4")
     out = np.zeros((25, 40), dtype=bool)
-    m1 = _fft_checker_tiles(y1, 64, 24, r2_p3=10, r2_pk=13, peak_frac_thr=0.36, ratio_thr=0.58)
+    w_sum = np.zeros((25, 40), dtype="f4")
+    w_cnt = np.zeros((25, 40), dtype="f4")
+    m1, w1_1 = _fft_checker_tiles(y1, 64, 24, r2_p3=10, r2_pk=13, peak_frac_thr=0.36, ratio_thr=0.58)
     for r, c in np.argwhere(m1):
-        out[min(24, r + 1), min(39, c + 1)] = True
+        tr, tc = min(24, r + 1), min(39, c + 1)
+        out[tr, tc] = True
+        w_sum[tr, tc] += float(w1_1[r, c])
+        w_cnt[tr, tc] += 1.0
     y2 = np.ascontiguousarray(y1.reshape(300, 2, 480, 2).mean((1, 3)), dtype="f4")
-    m2 = _fft_checker_tiles(y2, 64, 12, r2_p3=10, r2_pk=13, peak_frac_thr=0.36, ratio_thr=0.58)
+    m2, w1_2 = _fft_checker_tiles(y2, 64, 12, r2_p3=10, r2_pk=13, peak_frac_thr=0.36, ratio_thr=0.58)
     for r, c in np.argwhere(m2):
-        out[min(24, r + 2), min(39, c + 2)] = True
+        tr, tc = min(24, r + 2), min(39, c + 2)
+        out[tr, tc] = True
+        w_sum[tr, tc] += float(w1_2[r, c])
+        w_cnt[tr, tc] += 1.0
     y4 = np.ascontiguousarray(y2.reshape(150, 2, 240, 2).mean((1, 3)), dtype="f4")
-    m3 = _fft_checker_tiles(y4, 64, 6, r2_p3=8, r2_pk=12, peak_frac_thr=0.42, ratio_thr=0.70)
+    m3, w1_3 = _fft_checker_tiles(y4, 64, 6, r2_p3=8, r2_pk=12, peak_frac_thr=0.42, ratio_thr=0.70)
     for r, c in np.argwhere(m3):
         tr = min(24, int(round((r * 6 + 32) * 4 / 24)))
         tc = min(39, int(round((c * 6 + 32) * 4 / 24)))
         out[tr, tc] = True
-    return out
+        w_sum[tr, tc] += float(w1_3[r, c])
+        w_cnt[tr, tc] += 1.0
+    w_mean = np.divide(w_sum, w_cnt, out=np.full_like(w_sum, 0.5), where=(w_cnt > 0))
+    return out, w_mean
 
 
-def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int, int, list[int] | None]:
-    """Detect localized single-prop `missing_magenta` (shadow + AgX aware, neon-pink safe)
-    or rotation/scale/perspective-invariant 2D Fourier `checkerboard_uv` on a 25x40 tile grid.
+def _largest_balanced_checker_component(mask2d: np.ndarray, w1_map: np.ndarray, tile: int = 24,
+                                        w_lo: float = 0.40, w_hi: float = 0.60,
+                                        min_balanced: int = 2) -> tuple[int, list[int] | None]:
+    """Largest 4-connected checkerboard component containing at least `min_balanced` interior
+    50/50 duty-cycle tiles (`w_lo <= w1 <= w_hi`).
+
+    Rejects asymmetric 2D periodic grids such as ceramic grout tiles (`w1 ~ 0.65`) and hollow
+    window frames (`w1 ~ 0.35`) while preserving tilted/rotated checkerboards whose outer edge
+    tiles may partially overlap bright sky or dark background.
+    """
+    h, w = mask2d.shape
+    rem = mask2d.copy()
+    best_n, best_box = 0, None
+    for idx in np.flatnonzero(mask2d).tolist():
+        r0, c0 = divmod(idx, w)
+        if not rem[r0, c0]:
+            continue
+        rem[r0, c0] = False
+        stack = [(r0, c0)]
+        cells = []
+        x0 = x1 = c0
+        y0 = y1 = r0
+        while stack:
+            y, x = stack.pop()
+            cells.append((y, x))
+            x0, x1 = min(x0, x), max(x1, x)
+            y0, y1 = min(y0, y), max(y1, y)
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and rem[ny, nx]:
+                    rem[ny, nx] = False
+                    stack.append((ny, nx))
+        n_bal = sum(1 for cy, cx in cells if w_lo <= float(w1_map[cy, cx]) <= w_hi)
+        if n_bal < min_balanced:
+            continue
+        if len(cells) > best_n:
+            best_n = len(cells)
+            best_box = [x0 * tile, y0 * tile, (x1 + 1) * tile, (y1 + 1) * tile]
+    return best_n, best_box
+
+
+def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int, int, list[int] | None, int, float]:
+    """Detect localized single-prop `missing_magenta` (zero-green, symmetric shadow/mid, and AgX
+    highlight aware, neon-pink safe) or rotation/scale/perspective-invariant 2D Fourier
+    `checkerboard_uv` (with 50/50 duty-cycle symmetry guard) on a 25x40 tile grid.
     """
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     y = 0.299 * r + 0.587 * g + 0.114 * b
-    chk_mask = _checker_fft_mask(y)
-    n_chk, box_chk = _largest_tile_component(chk_mask)
+    chk_mask, chk_w1 = _checker_fft_mask(y)
+    n_chk, box_chk = _largest_balanced_checker_component(chk_mask, chk_w1)
     mx = np.maximum(r, b)
     mn = np.minimum(r, b)
-    mag_pure = (r > 0.28) & (b > 0.24) & (mn >= 0.76 * mx) & (g <= 0.52 * mn) & ((mn - g) >= 0.18)
-    mag_agx = (r > 0.86) & (b > 0.75) & (b >= 0.76 * r) & ((r - g) > 0.20) & ((b - g) > 0.09)
-    t_mag = (mag_pure | mag_agx).reshape(25, 24, 40, 24).mean((1, 3))
+    mag_zero_g = (r > 0.35) & (b > 0.30) & (g <= 0.15 * mn) & ((mn - g) >= 0.25)
+    mag_sym = (r > 0.28) & (b > 0.24) & (mn >= 0.85 * mx) & ((mn - g) >= 0.18)
+    mag_pure = (r > 0.28) & (b > 0.24) & (mn >= 0.82 * mx) & (g <= 0.68 * mn) & ((mn - g) >= 0.18)
+    mag_agx = (r > 0.80) & (b > 0.75) & (b >= 0.80 * r) & ((r - g) > 0.20) & ((b - g) > 0.09)
+    mag_pix = mag_zero_g | mag_sym | mag_pure | mag_agx
+    mag_frac = float(mag_pix.mean())
+    t_mag = mag_pix.reshape(25, 24, 40, 24).mean((1, 3))
     n_mag, box_mag = _largest_tile_component((t_mag >= 0.65) & (~chk_mask))
     if n_mag >= 6:
-        return "missing_magenta", box_mag, n_mag, n_chk, box_chk
+        return "missing_magenta", box_mag, n_mag, n_chk, box_chk, n_mag, mag_frac
     if n_chk >= 3:
-        return "checkerboard_uv", box_chk, n_chk, n_chk, box_chk
-    return None, None, 0, n_chk, box_chk
+        return "checkerboard_uv", box_chk, n_chk, n_chk, box_chk, n_mag, mag_frac
+    return None, None, 0, n_chk, box_chk, n_mag, mag_frac
 
 
 def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     """Reference-free material/texture defect audit on CPU (1.7 KB trained head).
 
-    Classifies full-scene and single-prop `clean`, `missing_magenta` (shadowed non-emissive
-    & AgX bright, neon-pink safe), `checkerboard_uv` (3-scale 2D Fourier theorem with
-    even-harmonic guard against masonry, brick, railings, and window grids), and
-    `untextured_clay`, with `0..100` `quality_score` and pixel `bbox`.
+    Classifies full-scene and single-prop `clean`, `missing_magenta` (shadowed, mid-tone,
+    warm-lit, and AgX bright, neon-pink safe), `checkerboard_uv` (3-scale 2D Fourier theorem
+    with even-harmonic and 50/50 duty-cycle guards against masonry, brick, ceramic tiles,
+    railings, and window grids), and `untextured_clay`, with `0..100` `quality_score` and pixel `bbox`.
     """
     pil = load_frame(image)
     im = np.asarray(pil, "f4") / 255.0
@@ -861,8 +1267,10 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     pred = classes[int(order[0])]
     clean_idx = classes.index("clean") if "clean" in classes else 0
     q_score = round(float(100.0 * probs[clean_idx]), 2)
-    loc_cls, bbox, _, n_chk, box_chk = _localize_texture_defect(im)
+    loc_cls, bbox, _, n_chk, box_chk, n_mag, mag_frac = _localize_texture_defect(im)
     if pred == "checkerboard_uv" and n_chk < 2:
+        pred = classes[int(order[1])]
+    if pred == "missing_magenta" and n_mag < 2 and mag_frac < 0.005:
         pred = classes[int(order[1])]
     if loc_cls is not None and pred in ("clean", "untextured_clay"):
         return dict(

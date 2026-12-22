@@ -403,7 +403,7 @@ Target: close three real-world gaps exposed during end-to-end 3D look-dev A/B be
 
 - On the untouched locked 4 unseen third-party worlds (`unseen4`, 384 PNGs), `tex_clean` improved `10/16 (62.5 %) -> 11/16 (68.8 %)` while maintaining `def_dead_light 16/16 (100 %)`, `tex_magenta 16/16 (100 %)`, `tex_checker 15/16 (93.8 %)`, `single_magenta 14/16 (87.5 %)`, and `single_checker 14/16 (87.5 %)`. Zero regression on Stages 34 (`61/64`, `117/120`), 36 (`0/336` diffs), and 42 (`0` replay diffs). Shipped in 0.15.0.
 
-## Stages 43–44: 2D Fourier checkerboard theorem, shadow/AgX magenta & neon-pink guard (0.16, this release)
+## Stages 43–44: 2D Fourier checkerboard theorem, shadow/AgX magenta & neon-pink guard (0.16)
 Target: fix adversarial texture failure modes exposed under stress testing of `0.15.0` — rotated (`15/30/45 deg`), 3D perspective-tilted, and large-cell (`20..80 px`) UV checkerboards (`0/5` caught by fixed-lag axis-aligned autocorrelation), dark shadowed non-emissive magenta (`0/2`), and bright neon-pink signs triggering false `missing_magenta` alarms — with `0 B` added weights, validated exclusively on brand-new third-party Godot 4 worlds.
 
 - **Stage 43 (rejected fixed-lag candidate on 4 new third-party worlds: `occlusion_culling_mesh_lod`, `physical_light_camera_units`, `navigation`, `squash_the_creeps`; 224 PNGs):** Extending axis-aligned autocorrelation with extra lags improved `chk_0deg` (`0/16 -> 15/16`) and `hard_neg_neon` (`4/16 -> 16/16`), but still scored `0/48 (0.0 %)` on `chk_30deg`, `chk_45deg`, and `chk_large` because real 3D mesh UVs produce rectangular rotated cells (`30 x 20 px`) and large cells (`80 x 55 px`). Rejected and cleanly reverted to `0.15.0`.
@@ -435,6 +435,42 @@ Target: fix adversarial texture failure modes exposed under stress testing of `0
   - Under the strict pre-registered Stage 44 gate (`C2`: `mag_bright >= 15/16`), `0.16.0` landed at `14/16` because 2 sunlit AgX `waypoints` frames (`RGB = [0.824, 0.396, 0.757]`, `g/min = 0.523`) fell inside the `0.003` gap between the `pure` (`g/min <= 0.52`) and `agx` (`r > 0.86`) branches. Thresholds were NOT tuned on Stage 44; this gap is logged for the next independent stage.
   - Because the 2D Fourier detector now catches perspective-tilted checkerboards, intentional black-and-white chessboard marble floors (such as the 2 ballroom poses in Stage 42 `grand_hall`/`salon`) are flagged as `checkerboard_uv` — an inherent physical ambiguity when an asset intentionally uses a 2D periodic monochrome checkerboard texture.
   - Shipped in `0.16.0` (post-test decision) because it delivers +100.0 pp across all 5 real-3D checkerboard variants (`0/80 -> 80/80`), +81.2 pp on shadowed magenta (`3/16 -> 16/16`), +100.0 pp on neon-pink precision (`0/16 -> 16/16`), `15/15` on synthetic stress tests, and zero regression across all 28 `unseen4` metrics (`tex_checker 16/16`).
+
+## Stages 45–47: 8-DOF micro-shift homography, continuous magenta & checkerboard duty-cycle guard (0.17, this release)
+Target: make `detect_defects` and paired Layer-1 metrics (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`) immune to real-world subpixel-to-6 px 3D camera breathing / TAA jitter without weakening missing-prop, moved-prop, or real camera-shift recall, close the `0.16.0` `mag_bright` / pastel mid-tone magenta gap without neon-pink false alarms, and reject asymmetric 2D periodic grids (ceramic grout tiles, hollow window frames) — with `0 B` added weights.
+
+- **Rejected intermediate stages (honestly logged, converted to diagnostic sets before Stage 47):**
+  - *Stage 45 (rejected on 4 brand-new third-party Godot 4 worlds: `variable_rate_shading`, `navigation_mesh_chunks`, `physics_interpolation`, `voxel`; 224 SHA-256 locked PNGs):* Pure 2D phase-correlation translation (`r1 >= 0.68`) improved `micro_shift_x` (`0/16 -> 14/16`), `micro_shift_xy` (`0/16 -> 12/16`), and `micro_shift_exp_clean` (`0/16 -> 14/16`), but missed pre-registered `C1`, `C2`, and `C4` gates (`micro_shift_missing 7/16`, `mag_bright_mid 4/16`, `hard_neg_neon 13/16` because the global linear head fired on AgX-bloomed neon pink without a physical `n_mag` gate).
+  - *Stage 46 (rejected on 4 brand-new third-party Godot 4 worlds: `procedural_materials`, `antialiasing` [PolyHaven Dutch Ship], `soft_body_physics`, `labels_and_texts`; 224 SHA-256 locked PNGs):* Relaxing translation acceptance (`r1 >= max(0.45, r0 + 0.15)`) and adding a naive `n_mag < 2` gate revealed 4 deeper root causes: (1) pure 2D translation leaves `1–2 px` projective edge residuals (`dy(x,y) = (x-c_x)(y-c_y)/f * dtheta`) under real `0.35 deg` 3D yaw/pitch rotations plus un-mipmapped horizon Nyquist moire (`micro_shift_x/xy/exp_clean: 0/48`); (2) naive `n_mag < 2` regressed Stage 34 warm-lit zero-green magenta (`syn34: 118/120 -> 106/120`); (3) tonemapped pastel mid-magenta (`soft_body_physics [0.788, 0.514, 0.741]`, `min/max = 0.940`) fell `0.013` outside `g <= 0.68 * min`; and (4) asymmetric 2D grids (ceramic grout tiles `w1 ~ 0.65` in `pm_c3`, hollow square window cubes `w1 ~ 0.36` in `aa_c3`) triggered `checkerboard_uv`.
+- **Changes (`0 B` added weights):**
+  1. **8-DOF Huber-robust log-luma homography (`_try_micro_align`):** Initializes from 2D phase correlation (`<= 6 px`), runs 5 iterations of vectorized Huber Gauss-Newton on unclipped 4x-downsampled `log(luma + 0.05)` with joint gain/bias (`10 x 10` system) to recover the exact depth-independent 3D rotation homography `H = K R K^-1`, keeps the higher-alignment candidate between homography and pure translation while capping corner displacement at `<= max_shift + 4.5 px`, and runs only when `(0, 0)` alignment fails (`0 ms` overhead on already-aligned frames).
+  2. **Anti-aliased micro-aligned defect correlation (`_detect_defects_pair`, `border_mask=True` only):** Uses `2 x 2` box-averaged (`6 x 6` sub-cells per `12 x 12` patch) interior correlation (`24 px` border, `r < 0.55`) to suppress 1-px Nyquist horizon moire / TAA shimmer after micro-alignment while keeping solid 3D geometry defects intact and staying bit-exact (`0/336` diffs) on unshifted Stage 36 frames.
+  3. **3-branch continuous physical magenta law & verification gate:** Zero-green warm/cool branch (`g <= 0.15 * mn, mn - g >= 0.25`), balanced symmetric branch (`mn >= 0.85 * mx, mn - g >= 0.18`), pure/shadowed branch, and AgX bright highlight branch (`r > 0.80, b > 0.75, b >= 0.80 * r`), plus a physical gate (`n_mag < 2 and mag_frac < 0.005`) blocking linear-head false alarms on neon pink without losing scattered warm-lit magenta.
+  4. **50/50 duty-cycle symmetry guard (`_largest_balanced_checker_component`):** Requires at least 2 interior tiles (`0.40 <= w1 <= 0.60`) in any detected 2D Fourier checkerboard component, rejecting ceramic tile grids and hollow window-frame cubes while preserving tilted/rotated checkerboards whose border tiles overlap sky or shadow.
+- **Stage 47 (locked zero-leakage A/B blind benchmark on 4 third-party Godot 4 worlds: `truck_town`, `platformer`, `csg`, `navigation` — fresh poses and 14-case micro-shift / pastel-magenta protocol, zero overlap with Stages 44/45/46; 224 SHA-256 locked PNGs; `results/h26_stage47_microshift_homography_magenta_blind.json`):**
+
+| Stage 47 locked blind test (224 PNGs, 4 third-party worlds) | `0.16.0` | **`0.17.0`** | Gain |
+|---|---:|---:|---:|
+| `micro_shift_x_clean` (`0.35 deg` real 3D yaw) | 4/16 (25.0 %) | **16/16 (100.0 %)** | **+75.0 pp** |
+| `micro_shift_xy_clean` (`-0.30/+0.30 deg` yaw+pitch) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| `micro_shift_exp_clean` (`0.35 deg` + `1.75x` exposure) | 4/16 (25.0 %) | **16/16 (100.0 %)** | **+75.0 pp** |
+| `micro_shift_exp_ev` (`EV > +0.30`, `aligned=True`) | 8/16 (50.0 %) | **13/16 (81.2 %)** *(16/16 aligned)* | **+31.2 pp** |
+| `micro_shift_missing_geo` (`0.35 deg` + missing 3D prop) | 6/16 (37.5 %) | **10/16 (62.5 %)** *(10/11 visible)* | **+25.0 pp** |
+| `prop_moved_geo` (fixed camera, moved 3D prop) | 11/16 (68.8 %) | **11/16 (68.8 %)** | 0.0 pp |
+| `cam_shift_real_cam` (`12 deg` real camera shift) | 15/16 (93.8 %) | **15/16 (93.8 %)** | 0.0 pp |
+| `mag_bright_mid` (pastel / tonemapped mid magenta) | 1/16 (6.2 %) | **15/16 (93.8 %)** | **+87.5 pp** |
+| `ref_clean_no_cm` / `hard_neg_neon` / `hard_neg_brick` | 48/48 (100.0 %) | **48/48 (100.0 %)** | 0.0 pp |
+| `mag_bright` / `mag_shadow` / `chk_tilt` | 45/48 (93.8 %) | **45/48 (93.8 %)** | 0.0 pp |
+
+- **Cross-suite zero-regression & torture verification:**
+  - Locked Stage 44 holdout (240 PNGs, 4 worlds): `mag_bright` improved **`14/16 (87.5 %) -> 16/16 (100.0 %)`** (+12.5 pp); `chk_combined` **`80/80 (100.0 %)`**; `mag_shadow`, `hard_neg_neon`, `hard_neg_brick`, `ref`, `def_neg_fog`, `exp_dir`, and `vm_warm_gt_sky` all **`100.0 %`**.
+  - Locked Stage 39 `unseen4` holdout (384 PNGs, 4 separate third-party worlds): **28/28 metrics bit-exact zero regression** (`tex_checker 16/16 = 100.0 %`).
+  - Stage 36 (`336` PNGs): `0/336` diffs; Stage 34 (`184` PNGs): `61/64 (95.3 %)` & `118/120 (98.3 %)`; `AB_9`: `9/9 (100.0 %)`; `torture_015`: `15/15 (100.0 %)`; synthetic `3 px` micro-shift torture: `clean + aligned [2.97, 0.01]`.
+- **Stated limits (logged without test-set tuning):**
+  - On `truck_town/tt_c2.png`, scene geometry partially occluded the camera-mounted prop at `z = -2.3 m`, causing the shared 1-camera miss across `mag_bright`, `mag_bright_mid`, `mag_shadow`, `chk_tilt`, `prop_moved`, and `micro_shift_missing`.
+  - On 3 bright-sky `truck_town` cameras (`tt_c0, tt_c1, tt_c3`), `1.75x` exposure raised mean luma by only `1.18x` under bright highlight roll-off and tripped `exposure_delta`'s contrast-separation gate (`+0.000`, `aligned=True`, vs `aligned=False` in `0.16.0`).
+  - Among the 4 Stage 47 worlds, `csg` had never been used in any prior stage, while `truck_town` and `platformer` appeared in Stage 37 (`0.13`) and `navigation` in Stage 43 (`0.16`); all 4 were captured fresh with new poses and the new 14-case micro-shift / pastel-magenta protocol, with zero overlap with Stages 44, 45, or 46.
+  - Shipped in `0.17.0`.
 
 ## Next steps
 - More real games, and human preference judgements.

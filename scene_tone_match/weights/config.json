@@ -88,7 +88,8 @@
   "min_light_patches": 64,
   "tau_exp": 0.15,
   "tau_cont": 0.08,
-  "tau_fog": 0.15
+  "tau_fog": 0.15,
+  "micro_shift_max_px": 6
  },
  "composition": {
   "method": "segment_framing_and_edge_balance",

@@ -30,9 +30,9 @@ We ran two real A/B benchmarks comparing a multimodal workflow against `scene-to
 | Layer | Capability | Output | Hardware / Speed | Calibration? |
 |---|---|---|---|---|
 | **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health (`black_floor`), calibration-free pairwise tone (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`, `light_health`, `correct_*`) | EV / contrast / fog / R-B tone deltas, steps (`-1/0/+1`), single-frame `median_ev`, `black_floor` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); single-frame `tone()` GPU `<0.3 s` | **No** for all paired CPU checks (`exp/cnt/fog/tone`) & `light_health` |
-| **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects`), plus cross-domain 3x3 reference layout match (`visual_match`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`; cross-domain `match_score` (`0..100`) & 3x3 `weakest_regions` diff | CPU **~8 ms** (`detect_defects`); GPU `<0.3 s` (`visual_match`, `0 KB` extra weights) | **No** |
+| **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects` — immune to `<= 6 px` 3D camera breathing / TAA micro-shifts via 8-DOF log-luma homography), plus cross-domain 3x3 reference layout match (`visual_match`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`, optional `micro_shift_px`; cross-domain `match_score` (`0..100`) & 3x3 `weakest_regions` diff | CPU **~8 ms** (`detect_defects`); GPU `<0.3 s` (`visual_match`, `0 KB` extra weights) | **No** |
 | **3. Framing & Camera Diversity** | Reference-free framing & depth layering (`composition_audit`) + multi-camera viewpoint redundancy (`camera_diversity`) | `score` (`0..100`), `flags` (`blocked_camera`, `sky_heavy`, `floor_heavy`, `flat_depth`), `diversity_score` & `redundant_pairs` | GPU `<0.3 s` / CPU (`0 KB` extra weights over `segment`) | **No** (no reference needed) |
-| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (shadowed & AgX bright, neon-pink safe), 3-scale 2D Fourier UV checkerboards (rotation, perspective & scale invariant; brick/window-grid/railing safe), untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
+| **4. Material & Texture Quality** | Full-scene & single-prop missing textures (shadowed, mid-tone, warm-lit & AgX bright; neon-pink safe), 3-scale 2D Fourier UV checkerboards (rotation, perspective & scale invariant with 50/50 duty-cycle guard against ceramic tile/window/brick grids), untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
 | **Bonus: Art Style & Layout** | 5 engine-ready style settings (`StyleReader`) & 30x48 layout/depth masks (`segment`) | `theme / shading / design / fog / tone` + confidence margins + `godot_job` | GPU `<0.4 s` / CPU | **No** |
 
 ---
@@ -111,9 +111,23 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 44-stage history — including every rejected experiment and 17 third-party Godot 4 cross-world tests — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 47-stage history — including every rejected experiment and 26 third-party Godot 4 cross-world evaluations — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
 
-### 0a. Invariant 2D Fourier checkerboard, shadowed magenta & neon-pink guard (0.16, Stage 44)
+### 0a. 8-DOF micro-shift homography, continuous magenta & tile-grid guard (0.17, Stage 47)
+2D phase-correlation + Huber-robust unclipped log-luma 8-DOF homography (`H = K R K^-1`, exact for small 3D camera rotations up to `<= 6 px`) with `2x2` anti-aliased aligned defect correlation, 3-branch continuous magenta detection (warm/shadowed/pastel/AgX with physical neon-pink verification gate), and 50/50 duty-cycle symmetry filtering on 2D Fourier checkerboards — **`0 B` added weights**. Locked zero-leakage A/B test on **4 third-party Godot 4 worlds** (`truck_town`, `platformer`, `csg`, `navigation`; 224 PNGs; `results/h26_stage47_microshift_homography_magenta_blind.json`):
+
+| Stage 47 locked blind test (224 PNGs, 4 third-party worlds) | `0.16.0` | **`0.17.0`** | Gain |
+|---|---:|---:|---:|
+| Real 3D camera breathing: `0.35 deg` yaw (`detect_defects == clean`) | 4/16 (25.0 %) | **16/16 (100.0 %)** | **+75.0 pp** |
+| Real 3D camera breathing: `-0.30/+0.30 deg` yaw+pitch (`clean`) | 0/16 (0.0 %) | **16/16 (100.0 %)** | **+100.0 pp** |
+| Breathing + `1.75x` exposure (`clean` / `EV > +0.30`) | 4/16 / 8/16 | **16/16 (100.0 %) / 13/16 (81.2 %)** | **+75.0 / +31.2 pp** |
+| Missing 3D prop under `0.35 deg` breathing (`geometry_defect`) | 6/16 (37.5 %) | **10/16 (62.5 %)** *(10/11 visible)* | **+25.0 pp** |
+| Pastel / tonemapped mid-bright `missing_magenta` | 1/16 (6.2 %) | **15/16 (93.8 %)** | **+87.5 pp** |
+| Clean refs, neon-pink & brick hard negatives (`0` false alarms) | 48/48 (100.0 %) | **48/48 (100.0 %)** | 0.0 pp |
+| Locked Stage 44 `mag_bright` / `chk` (240 PNGs) | 14/16 / 80/80 | **16/16 (100.0 %) / 80/80 (100.0 %)** | **+12.5 pp / 0.0 pp** |
+| Locked `unseen4` holdout (384 PNGs, 28 metrics) | 28/28 baseline | **28/28 bit-exact zero regression** | 0.0 pp |
+
+### 0b. Invariant 2D Fourier checkerboard, shadowed magenta & neon-pink guard (0.16, Stage 44)
 3-scale (`1x / 2x / 4x`) 2D Fourier checkerboard theorem with even-harmonic / cross-peak rejection of window grids and brick mortar, dual-branch shadowed + AgX magenta detection with neon-pink rejection, and `tau_fog = 0.15` defect gating — **`0 B` added weights**. Locked zero-leakage A/B test on **4 brand-new never-seen third-party Godot 4 worlds** (`visibility_ranges`, `rigidbody_character`, `waypoints`, `kinematic_character`; 240 PNGs; `results/h25_stage44_fft_checker_shadow_magenta_blind.json`):
 
 | Stage 44 locked blind test (240 PNGs, 4 new third-party worlds) | `0.15.0` | **`0.16.0`** | Gain |
@@ -125,7 +139,7 @@ Every result below was pre-registered, SHA-256 locked, and scored **once** on un
 | Bright emissive AgX `missing_magenta` | 16/16 (100.0 %) | 14/16 (87.5 %) | -12.5 pp |
 | Locked `unseen4` holdout (384 PNGs, 28 metrics) | `tex_checker` 15/16 | **28/28 zero regression; `tex_checker` 16/16 (100 %)** | **+6.2 pp** |
 
-### 0b. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
+### 0c. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
 2D checkerboard phase autocorrelation (`min(-r_x, -r_y, r_d1, r_d2) >= 0.35`, zero false alarms on cobblestones/stone masonry/railings), cross-domain 3x3 layout match (`visual_match`), and multi-camera viewpoint redundancy (`camera_diversity`) — **`0 B` added weights**. Passed **6/6** criteria across 310 brand-new blind PNGs (`results/h24_stage42_geometry_material_camera_blind.json`):
 
 | Stage 42 locked blind test (310 PNGs) | Real PBR game (20 new poses, 160 PNGs) | Synthetic hard-masonry (`w24/25/26`, 150 PNGs) |
