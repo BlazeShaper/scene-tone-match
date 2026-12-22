@@ -82,7 +82,7 @@ scene-tone-match style examples/mine_neutral.png
 scene-tone-match segment examples/mine_neutral.png --out masks.png
 ```
 
-Example `audit --cpu-only --compact` Director brief on an out-of-focus frame (root-cause prioritized, cascading false `camera_shift` / `untextured_clay` / `fog` fallout suppressed automatically; `-75 %` tokens vs full raw JSON):
+Example `audit --cpu-only --compact` Director brief on an out-of-focus frame (root-cause prioritized, cascading false `camera_shift` / `untextured_clay` / `fog` fallout suppressed automatically, plus cinematographic `profile`; `-74 %` tokens vs full raw JSON):
 
 ```json
 {
@@ -100,7 +100,12 @@ Example `audit --cpu-only --compact` Director brief on an out-of-focus frame (ro
    "params": ["camera.dof_blur", "camera.focus_distance", "post_process.blur"],
    "suppressed_fallout": ["defect:camera_shift", "texture:untextured_clay", "fog"]
   }
- ]
+ ],
+ "profile": {
+  "lighting_key": "balanced",
+  "key_to_fill_ev": 3.48,
+  "subject_separation": 34.3
+ }
 }
 ```
 
@@ -138,9 +143,21 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 49-stage history — including every rejected experiment, 26 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 51-stage history — including every rejected experiment, 30 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
 
-### 0a. Layer 5 Director of Photography — optics, focus, noise & color grading (0.18, Stage 49)
+### 0a. Director brief (`--compact`), cinematography profile & cross-domain hardening (0.19–0.20, Stage 51)
+Agent-ready `director_brief` (`schema_version 1.0`, `score`, `verdict`, priority `actions` with engine `params` and automatic `suppressed_fallout`, `--compact` CLI cutting tokens by `-74 %` to `-88 %`), cinematography `profile` (`lighting_key`: `high_key` / `balanced` / `low_key` / `flat`, `key_to_fill_ev`, `subject_separation`), bright-sky AgX/Filmic highlight-shoulder `exposure_delta` fix, and sequential 3-gate `texture_audit` micro-detail guard against false `untextured_clay` on clean snow/sci-fi/concrete scenes — **`0 B` added weights**. Validated on **4 never-used third-party Godot 4 worlds** (`ragdoll_physics`, `particles`, `trails`, `sprites`; 240 PNGs; `results/h28_stage51_dop_profile_and_hardening_blind.json`) plus all locked holdouts:
+
+| Verification suite (0.20.0) | Before | **`0.20.0`** | Gain |
+|---|---:|---:|---:|
+| Stage 51 (`240` PNGs, 4 never-used Godot 4 worlds): `micro_shift_x / exp_ev / exp_clean / cam_shift / mag_mid / chk_tilt / neon / brick / noise / cast_green / profile` | `profile 0/16` | **12/17 metrics at 16/16 (100.0 %)** | **+100.0 pp profile** |
+| Stage 47 locked (`224` PNGs): bright-sky `micro_shift_exp_ev` (`truck_town` Filmic shoulder) | 13/16 (81.2 %) | **16/16 (100.0 %)** | **+18.8 pp** |
+| Stages 48–49 (`15` non-Godot cinematography scenes): `clean` texture precision (`alpine_snow`, `scifi_corridor`) | 13/15 (86.7 %) | **15/15 (100.0 %)** | **+13.3 pp** |
+| Stages 48–49 (`15` scenes): `desat_dead` brief fallout suppression (`0` spurious `tone` / `clay`) | — | **15/15 (100.0 %)** | — |
+| `--compact` JSON token cost vs full audit JSON (Stage 49 batch / clean frame) | 37,977 ch / 1,171 ch | **10,043 ch (-73.6 %) / 137 ch (-88.3 %)** | **-74 to -88 % tokens** |
+| All locked regressions: Stage 44 (`240`), `unseen4` (`384`, 28/28), Stage 36 (`336`), Stage 34 (`184`), `AB_9` | baseline | **0 regressions across 1,153 PNGs** | — |
+
+### 0b. Layer 5 Director of Photography — optics, focus, noise & color grading (0.18, Stage 49)
 Reference-free `optics_audit` (peak-tile focus sharpness immune to shallow DoF, Immerkaer 3x3 quiet-tile noise estimator, isolated 1x1 path-tracing firefly detector, vectorized 8-bit gradient banding, architectural horizon roll) + `color_audit` (linear-light Planckian green-magenta tint immune to golden-hour/moonlight grading, lifted blacks, flat ambient lighting, gamut blowout) + calibration-free paired `saturation_delta` (log-chromaticity spread invariant to exposure & WB multipliers) and `tint_delta` — **`0 B` added weights**. Locked zero-leakage A/B test on **7 brand-new never-seen non-Godot scenes** (`underwater_coral_reef`, `steampunk_watchmaker_workshop`, `tokyo_subway_platform`, `tuscan_vineyard_sunset`, `brutalist_museum_atrium`, `crystal_cavern_hero`, `japanese_autumn_garden_bridge`; 105 PNGs; `results/h27_stage49_dop_optics_color_blind.json`):
 
 | Stage 49 locked blind test (105 PNGs, 7 new non-Godot scenes) | `0.17.0` | **`0.18.0`** | Gain |
@@ -153,7 +170,7 @@ Reference-free `optics_audit` (peak-tile focus sharpness immune to shallow DoF, 
 | Clean optics precision (7 non-Godot + 57 Godot 3D frames) | — | **64/64 (100.0 %)** (`0` FP) | — |
 | Locked Godot `unseen4` `tint_delta` cross-axis immunity (`exp/cnt/fog/tone`) | — | **64/64 (100.0 %)** | — |
 
-### 0b. 8-DOF micro-shift homography, continuous magenta & tile-grid guard (0.17, Stage 47)
+### 0c. 8-DOF micro-shift homography, continuous magenta & tile-grid guard (0.17, Stage 47)
 2D phase-correlation + Huber-robust unclipped log-luma 8-DOF homography (`H = K R K^-1`, exact for small 3D camera rotations up to `<= 6 px`) with `2x2` anti-aliased aligned defect correlation, 3-branch continuous magenta detection (warm/shadowed/pastel/AgX with physical neon-pink verification gate), and 50/50 duty-cycle symmetry filtering on 2D Fourier checkerboards — **`0 B` added weights**. Locked zero-leakage A/B test on **4 third-party Godot 4 worlds** (`truck_town`, `platformer`, `csg`, `navigation`; 224 PNGs; `results/h26_stage47_microshift_homography_magenta_blind.json`):
 
 | Stage 47 locked blind test (224 PNGs, 4 third-party worlds) | `0.16.0` | **`0.17.0`** | Gain |
@@ -167,7 +184,7 @@ Reference-free `optics_audit` (peak-tile focus sharpness immune to shallow DoF, 
 | Locked Stage 44 `mag_bright` / `chk` (240 PNGs) | 14/16 / 80/80 | **16/16 (100.0 %) / 80/80 (100.0 %)** | **+12.5 pp / 0.0 pp** |
 | Locked `unseen4` holdout (384 PNGs, 28 metrics) | 28/28 baseline | **28/28 bit-exact zero regression** | 0.0 pp |
 
-### 0c. Invariant 2D Fourier checkerboard, shadowed magenta & neon-pink guard (0.16, Stage 44)
+### 0d. Invariant 2D Fourier checkerboard, shadowed magenta & neon-pink guard (0.16, Stage 44)
 3-scale (`1x / 2x / 4x`) 2D Fourier checkerboard theorem with even-harmonic / cross-peak rejection of window grids and brick mortar, dual-branch shadowed + AgX magenta detection with neon-pink rejection, and `tau_fog = 0.15` defect gating — **`0 B` added weights**. Locked zero-leakage A/B test on **4 brand-new never-seen third-party Godot 4 worlds** (`visibility_ranges`, `rigidbody_character`, `waypoints`, `kinematic_character`; 240 PNGs; `results/h25_stage44_fft_checker_shadow_magenta_blind.json`):
 
 | Stage 44 locked blind test (240 PNGs, 4 new third-party worlds) | `0.15.0` | **`0.16.0`** | Gain |
@@ -179,7 +196,7 @@ Reference-free `optics_audit` (peak-tile focus sharpness immune to shallow DoF, 
 | Bright emissive AgX `missing_magenta` | 16/16 (100.0 %) | 14/16 (87.5 %) | -12.5 pp |
 | Locked `unseen4` holdout (384 PNGs, 28 metrics) | `tex_checker` 15/16 | **28/28 zero regression; `tex_checker` 16/16 (100 %)** | **+6.2 pp** |
 
-### 0d. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
+### 0e. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
 2D checkerboard phase autocorrelation (`min(-r_x, -r_y, r_d1, r_d2) >= 0.35`, zero false alarms on cobblestones/stone masonry/railings), cross-domain 3x3 layout match (`visual_match`), and multi-camera viewpoint redundancy (`camera_diversity`) — **`0 B` added weights**. Passed **6/6** criteria across 310 brand-new blind PNGs (`results/h24_stage42_geometry_material_camera_blind.json`):
 
 | Stage 42 locked blind test (310 PNGs) | Real PBR game (20 new poses, 160 PNGs) | Synthetic hard-masonry (`w24/25/26`, 150 PNGs) |

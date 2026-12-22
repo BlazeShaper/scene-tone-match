@@ -42,4 +42,4 @@ __all__ = [
     "texture_features", "texture_audit", "optics_audit", "color_audit",
     "director_brief", "audit_frame",
 ]
-__version__ = "0.19.0"
+__version__ = "0.20.0"

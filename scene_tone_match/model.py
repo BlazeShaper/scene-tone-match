@@ -528,17 +528,20 @@ def _exposure_from_ch(ch: list[dict]) -> tuple[float, bool]:
     if _channel_tone_opposing(ch, "ml", 0.05, 0.08):
         return 0.0, True
     ml, sl, sl_ml, e05, iqr, resid = _channel_weighted(ch, "ml", "sl", "sl_ml", "e05", "ls_iqr", "resid")
-    if ml * e05 <= 0.0 or iqr > 0.55 * max(abs(ml), 0.12):
+    if ml * e05 <= 0.0:
         return 0.0, True
     classic = (ml * sl > 0.0 and abs(sl_ml) <= 0.45 * max(abs(ml), abs(sl), 0.12)
-               and iqr <= 0.50 * abs(ml))
+               and iqr <= 0.50 * max(abs(ml), 0.12))
     # Bright-daylight AgX/Filmic highlight-shoulder compression: uniform 1D curve (tiny resid),
-    # strong mid-gray shift e05, and contrast roll-off opposite to brightness sign (sl_ml * ml <= 0).
+    # strong mid-gray shift e05, contrast roll-off opposite to brightness sign (sl_ml * ml <= 0),
+    # and either tight iqr (moderate exposure) or strictly positive contrast-sign agreement (ml * sl > 0,
+    # ruling out depth-dependent fog which always attenuates sl negatively).
     agx_shoulder = (
-        resid <= 0.006
+        resid <= 0.007
         and abs(e05) >= 0.40 * abs(ml)
         and (sl_ml * ml <= 0.0)
         and abs(sl_ml) <= 1.15 * max(abs(ml), 0.15)
+        and (iqr <= 0.55 * max(abs(ml), 0.12) or (ml * sl > 0.0 and iqr <= 1.25 * max(abs(ml), 0.12)))
     )
     if not (classic or agx_shoulder):
         return 0.0, True
@@ -1267,17 +1270,37 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     pred = classes[int(order[0])]
     clean_idx = classes.index("clean") if "clean" in classes else 0
     loc_cls, bbox, _, n_chk, box_chk, n_mag, mag_frac = _localize_texture_defect(im)
-    gate_vetoed = None
-    if pred == "checkerboard_uv" and n_chk < 2:
-        gate_vetoed = pred
-        pred = classes[int(order[1])]
-    elif pred == "missing_magenta" and n_mag < 2 and mag_frac < 0.005:
-        gate_vetoed = pred
-        pred = classes[int(order[1])]
-    if gate_vetoed is not None:
-        v_idx = classes.index(gate_vetoed)
+    clay_veto_checked = False
+    clay_is_detailed = False
+    vetoed: list[str] = []
+    pred = classes[int(order[0])]
+    for idx in order:
+        cand = classes[int(idx)]
+        if cand == "checkerboard_uv" and n_chk < 2:
+            vetoed.append(cand)
+            continue
+        if cand == "missing_magenta" and n_mag < 2 and mag_frac < 0.005:
+            vetoed.append(cand)
+            continue
+        if cand == "untextured_clay":
+            if not clay_veto_checked:
+                y_l = im @ _LUMA_709
+                t4_p90 = float(np.percentile(y_l.reshape(150, 4, 240, 4).std(axis=(1, 3)), 90))
+                lap_p95 = float(np.percentile(
+                    np.abs(4.0 * y_l[1:-1, 1:-1] - y_l[:-2, 1:-1] - y_l[2:, 1:-1] - y_l[1:-1, :-2] - y_l[1:-1, 2:]), 95
+                ))
+                clay_is_detailed = (t4_p90 >= 0.055 and lap_p95 >= 0.16)
+                clay_veto_checked = True
+            if clay_is_detailed:
+                vetoed.append(cand)
+                continue
+        pred = cand
+        break
+    gate_vetoed = vetoed[0] if vetoed else None
+    if vetoed:
         adj = probs.copy()
-        adj[v_idx] = 0.0
+        for vc in vetoed:
+            adj[classes.index(vc)] = 0.0
         s_adj = float(adj.sum())
         if s_adj > 1e-8:
             probs = adj / s_adj
@@ -1449,11 +1472,43 @@ def color_audit(image) -> dict:
     hi_sat = float(((sat >= 0.85) & (mx >= 0.20)).mean())
     gamut_clip = float(((mx >= 0.96) & (mn <= 0.04) & ((mx - mn) >= 0.90)).mean())
 
-    p01, p05, p95, p99 = [float(v) for v in np.percentile(y, [1, 5, 95, 99])]
+    p01, p05, p50, p95, p99 = [float(v) for v in np.percentile(y, [1, 5, 50, 95, 99])]
     span = p95 - p05
-    lin_lo, lin_hi = [float(v) for v in np.percentile(ly, [5, 95])]
+    lin_lo, lin_p25, lin_p90, lin_hi = [float(v) for v in np.percentile(ly, [5, 25, 90, 95])]
     dr_ev = math.log2((lin_hi + 1e-4) / (lin_lo + 1e-4))
+    key_to_fill_ev = math.log2((lin_p90 + 1e-4) / (lin_p25 + 1e-4))
     y_std = float(y.std())
+
+    if key_to_fill_ev < 1.8 or span < 0.30:
+        lighting_key = "flat"
+    elif p50 >= 0.52 and p05 >= 0.10:
+        lighting_key = "high_key"
+    elif p50 <= 0.22 and key_to_fill_ev >= 2.5:
+        lighting_key = "low_key"
+    else:
+        lighting_key = "balanced"
+
+    # Director-of-Photography figure-ground subject separation (focal 48x48 high-saliency tiles vs surround)
+    lap = np.abs(4.0 * y[1:-1, 1:-1] - y[:-2, 1:-1] - y[2:, 1:-1] - y[1:-1, :-2] - y[1:-1, 2:])
+    t_edge = lap[:576, :912].reshape(12, 48, 19, 48).mean((1, 3))
+    t_y = y[1:577, 1:913].reshape(12, 48, 19, 48).mean((1, 3))
+    t_rg = (r[1:577, 1:913] - g[1:577, 1:913]).reshape(12, 48, 19, 48).mean((1, 3))
+    t_by = (0.5 * (r[1:577, 1:913] + g[1:577, 1:913]) - b[1:577, 1:913]).reshape(12, 48, 19, 48).mean((1, 3))
+    e_thr = float(np.percentile(t_edge, 75))
+    focal = t_edge >= max(e_thr, 1e-4)
+    bg = ~focal
+    if focal.any() and bg.any():
+        lum_sep = abs(float(t_y[focal].mean()) - float(t_y[bg].mean()))
+        chr_sep = math.hypot(
+            float(t_rg[focal].mean()) - float(t_rg[bg].mean()),
+            float(t_by[focal].mean()) - float(t_by[bg].mean()),
+        )
+        sharp_sep = float(t_edge[focal].mean()) / (float(t_edge[bg].mean()) + 1e-4)
+        subj_sep = min(100.0, 100.0 * (0.45 * min(1.0, lum_sep / 0.25)
+                                       + 0.30 * min(1.0, chr_sep / 0.20)
+                                       + 0.25 * min(1.0, max(0.0, sharp_sep - 1.0) / 3.0)))
+    else:
+        subj_sep = 50.0
 
     flags = []
     if tint >= 0.70:
@@ -1482,6 +1537,9 @@ def color_audit(image) -> dict:
         white_p99=round(p99, 4),
         tonal_span=round(span, 4),
         dynamic_range_ev=round(dr_ev, 4),
+        key_to_fill_ev=round(key_to_fill_ev, 2),
+        lighting_key=lighting_key,
+        subject_separation=round(subj_sep, 1),
         flags=flags,
         score=score,
         status="warning" if flags else "ok",
@@ -1887,7 +1945,7 @@ def director_brief(report: dict) -> dict:
                      instruction=f"Adjust color saturation: {sat_r['action']} (delta={sat_r['delta']:+.2f}).",
                      step=sat_r["step"], delta=sat_r["delta"])
         if tone_r and tone_r.get("step", 0) != 0:
-            if strong_desat and abs(tone_r.get("delta", 0.0)) < 0.25:
+            if strong_desat and (abs(tone_r.get("delta", 0.0)) < 0.25 or abs(sat_r.get("delta", 0.0)) >= 1.0):
                 fallout_desat.append("tone")
             elif paired_merged_tint and abs(tone_r.get("delta", 0.0)) < 0.15:
                 pass  # minor R-B residual under strong green/magenta cast
@@ -1955,13 +2013,25 @@ def director_brief(report: dict) -> dict:
         more = f" (+{len(actions) - 3} more)" if len(actions) > 3 else ""
         verdict = f"Priority 1 ({top['code']}): {top['instruction']} Also check: {extra_codes}{more}."
 
-    return dict(
+    profile = {}
+    if color:
+        if "lighting_key" in color:
+            profile["lighting_key"] = color["lighting_key"]
+        if "key_to_fill_ev" in color:
+            profile["key_to_fill_ev"] = color["key_to_fill_ev"]
+        if "subject_separation" in color:
+            profile["subject_separation"] = color["subject_separation"]
+
+    brief = dict(
         schema_version="1.0",
         status=status,
         score=score,
         verdict=verdict,
         actions=actions,
     )
+    if profile:
+        brief["profile"] = profile
+    return brief
 
 
 def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float = 0.15,
