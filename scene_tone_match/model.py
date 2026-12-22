@@ -1291,17 +1291,334 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     )
 
 
+def optics_audit(image) -> dict:
+    """Reference-free optical, focus, noise, and signal integrity audit on CPU (~15 ms, 0 B weights).
+
+    Distinguishes full-frame `defocus_blur` from intentional shallow depth-of-field bokeh using
+    peak-tile focus sharpness, detects `high_noise` (Immerkaer 3x3 quiet-tile estimator),
+    path-tracing `fireflies` (isolated 1x1 bright spikes), 8-bit gradient `banding`, and
+    architectural `horizon_tilt`.
+    """
+    im = np.asarray(load_frame(image), "f4") / 255.0
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    y = im @ _LUMA_709
+
+    y4 = y.reshape(150, 4, 240, 4).mean((1, 3))
+    g4 = np.hypot(np.abs(y4[:, 2:] - y4[:, :-2])[1:-1, :], np.abs(y4[2:, :] - y4[:-2, :])[:, 1:-1])
+    lap = np.abs(4.0 * y[1:-1, 1:-1] - y[:-2, 1:-1] - y[2:, 1:-1] - y[1:-1, :-2] - y[1:-1, 2:])
+    t_lap = lap[:576, :912].reshape(12, 48, 19, 48).mean((1, 3))
+    t_g4 = g4[:144, :228].reshape(12, 12, 19, 12).mean((1, 3))
+    active = t_g4 >= 0.04
+    if int(active.sum()) >= 3:
+        sharp_ratio = float(np.percentile(t_lap[active] / (t_g4[active] + 1e-4), 90))
+        lap_p95 = float(np.percentile(t_lap[active], 95))
+    else:
+        sharp_ratio = float(np.percentile(t_lap / (t_g4 + 1e-4), 90))
+        lap_p95 = float(np.percentile(t_lap, 95))
+
+    k_scale = math.sqrt(math.pi / 2.0) / 6.0
+    sigmas = []
+    for ch in (r, g, b):
+        imm = np.abs(
+            ch[:-2, :-2] - 2.0 * ch[:-2, 1:-1] + ch[:-2, 2:]
+            - 2.0 * ch[1:-1, :-2] + 4.0 * ch[1:-1, 1:-1] - 2.0 * ch[1:-1, 2:]
+            + ch[2:, :-2] - 2.0 * ch[2:, 1:-1] + ch[2:, 2:]
+        )
+        t_imm = imm[:576, :936].reshape(24, 24, 39, 24).mean((1, 3)) * k_scale
+        t_mu = ch[1:577, 1:937].reshape(24, 24, 39, 24).mean((1, 3))
+        valid_t = (t_mu > 0.04) & (t_mu < 0.96)
+        vals = t_imm[valid_t] if int(valid_t.sum()) >= 10 else t_imm.ravel()
+        sigmas.append(float(np.percentile(vals, 20)))
+    noise_sigma = float(np.median(sigmas))
+
+    nb_max = np.maximum.reduce([
+        y[:-2, :-2], y[:-2, 1:-1], y[:-2, 2:],
+        y[1:-1, :-2],              y[1:-1, 2:],
+        y[2:, :-2],  y[2:, 1:-1],  y[2:, 2:],
+    ])
+    yc = y[1:-1, 1:-1]
+    ff_frac = float(((yc >= 0.70) & ((yc - nb_max) >= 0.22)).mean())
+
+    y8 = np.rint(y[:576, :960] * 255.0).astype("i2")
+    blks = y8.reshape(18, 32, 30, 32).transpose(0, 2, 1, 3).reshape(540, 32, 32)
+    d_adj = np.abs(blks[:, :, 1:] - blks[:, :, :-1])
+    zero_f = (d_adj == 0).mean((1, 2))
+    big_f = (d_adj >= 8).mean((1, 2))
+    small_f = ((d_adj >= 1) & (d_adj <= 3)).mean((1, 2))
+    flat_b = blks.reshape(540, 1024)
+    sd_b = flat_b.std(axis=1) / 255.0
+    cand = (sd_b >= 0.018) & (sd_b <= 0.14) & (zero_f >= 0.55) & (big_f >= 0.015)
+    uniq_dens, small_step = 1.0, 0.25
+    if int(cand.sum()) >= 6:
+        sub_b = np.sort(flat_b[cand], axis=1)
+        span = (sub_b[:, 972] - sub_b[:, 51]).astype("f4")
+        ok_s = span >= 18.0
+        if int(ok_s.sum()) >= 6:
+            sb = sub_b[ok_s, 51:973]
+            uniq = 1 + (sb[:, 1:] != sb[:, :-1]).sum(axis=1)
+            uniq_dens = float(np.percentile(uniq.astype("f4") / span[ok_s], 20))
+            small_step = float(np.percentile(small_f[cand][ok_s], 20))
+
+    y2 = y.reshape(300, 2, 480, 2).mean((1, 3))
+    gx2 = y2[1:-1, 2:] - y2[1:-1, :-2]
+    gy2 = y2[2:, 1:-1] - y2[:-2, 1:-1]
+    mag2 = np.hypot(gx2, gy2)
+    thr2 = float(np.percentile(mag2, 92))
+    strong = mag2 >= max(thr2, 0.06)
+    roll_deg, roll_prom, roll_vs0 = 0.0, 1.0, 1.0
+    if int(strong.sum()) >= 200:
+        ang = np.degrees(np.arctan2(gy2[strong], gx2[strong]))
+        folded = ((ang + 45.0) % 90.0) - 45.0
+        near_hv = np.abs(folded) <= 26.0
+        if int(near_hv.sum()) >= 120:
+            hist, edges = np.histogram(folded[near_hv], bins=52, range=(-26.0, 26.0), weights=mag2[strong][near_hv])
+            hs = np.convolve(np.pad(hist, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+            pk_i = int(np.argmax(hs))
+            roll_deg = float(edges[pk_i] + 0.5)
+            roll_prom = float(hs[pk_i] / (np.median(hs) + 1e-8))
+            zero_pk = float(hs[24:29].max())
+            roll_vs0 = float(hs[pk_i] / (zero_pk + 1e-8))
+
+    flags = []
+    if sharp_ratio < 0.25 and lap_p95 < 0.025:
+        flags.append("defocus_blur")
+    if noise_sigma >= 0.028:
+        flags.append("high_noise")
+    if ff_frac >= 0.0005:
+        flags.append("fireflies")
+    if uniq_dens <= 0.42 and small_step <= 0.10:
+        flags.append("banding")
+    if 5.5 <= abs(roll_deg) <= 22.0 and roll_prom >= 1.8 and roll_vs0 >= 1.55:
+        flags.append("horizon_tilt")
+
+    penalties = {"defocus_blur": 40, "high_noise": 35, "fireflies": 30, "banding": 25, "horizon_tilt": 20}
+    score = float(np.clip(100.0 - sum(penalties[f] for f in flags), 0.0, 100.0))
+    defect = any(f in flags for f in ("defocus_blur", "high_noise", "fireflies", "banding"))
+    return dict(
+        sharpness_ratio=round(sharp_ratio, 3),
+        focus_peak=round(lap_p95, 4),
+        noise_sigma=round(noise_sigma, 4),
+        firefly_frac=round(ff_frac, 5),
+        banding_density=round(uniq_dens, 3),
+        roll_deg=round(roll_deg, 1),
+        flags=flags,
+        score=score,
+        status="defect" if defect else ("warning" if flags else "ok"),
+    )
+
+
+def color_audit(image) -> dict:
+    """Reference-free color grading, white-balance tint, and tonal modeling audit on CPU (~5 ms, 0 B weights).
+
+    Uses linear-light Planckian green-magenta tint `log2(G / sqrt(R*B))` to flag unnatural
+    `green_cast` / `purple_cast` while staying immune to intentional golden-hour warm and
+    moonlight cool grading, plus `flat_lighting`, `lifted_blacks`, `oversaturated`, and `desaturated`.
+    """
+    im = np.asarray(load_frame(image), "f4") / 255.0
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    y = im @ _LUMA_709
+    lin = _srgb_to_linear(im)
+    lr, lg, lb = lin[..., 0], lin[..., 1], lin[..., 2]
+    ly = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+
+    mid = (y > 0.12) & (y < 0.88) & (r > 0.04) & (g > 0.04) & (b > 0.04)
+    if int(mid.sum()) >= 500:
+        tint = float(np.median(np.log2((lg[mid] + 1e-4) / (np.sqrt(lr[mid] * lb[mid]) + 1e-4))))
+    else:
+        tint = 0.0
+
+    mx = np.maximum(np.maximum(r, g), b)
+    mn = np.minimum(np.minimum(r, g), b)
+    sat = np.divide(mx - mn, mx + 1e-6)
+    lit = mx > 0.12
+    sat_med = float(np.median(sat[lit])) if lit.any() else 0.0
+    sat_p90 = float(np.percentile(sat[lit], 90)) if lit.any() else 0.0
+    hi_sat = float(((sat >= 0.85) & (mx >= 0.20)).mean())
+    gamut_clip = float(((mx >= 0.96) & (mn <= 0.04) & ((mx - mn) >= 0.90)).mean())
+
+    p01, p05, p95, p99 = [float(v) for v in np.percentile(y, [1, 5, 95, 99])]
+    span = p95 - p05
+    lin_lo, lin_hi = [float(v) for v in np.percentile(ly, [5, 95])]
+    dr_ev = math.log2((lin_hi + 1e-4) / (lin_lo + 1e-4))
+    y_std = float(y.std())
+
+    flags = []
+    if tint >= 0.70:
+        flags.append("green_cast")
+    elif tint <= -0.75:
+        flags.append("purple_cast")
+    if (span < 0.30 and dr_ev < 2.6) or y_std < 0.095:
+        flags.append("flat_lighting")
+    if p01 >= 0.15 and p99 <= 0.85 and span < 0.53:
+        flags.append("lifted_blacks")
+    if (hi_sat >= 0.10 and sat_p90 >= 0.88) or gamut_clip >= 0.005:
+        flags.append("oversaturated")
+    elif sat_med < 0.065 and sat_p90 < 0.155:
+        flags.append("desaturated")
+
+    penalties = {"green_cast": 35, "purple_cast": 35, "flat_lighting": 30,
+                 "lifted_blacks": 25, "oversaturated": 25, "desaturated": 20}
+    score = float(np.clip(100.0 - sum(penalties[f] for f in flags), 0.0, 100.0))
+    return dict(
+        tint_ev=round(tint, 4),
+        sat_median=round(sat_med, 4),
+        sat_p90=round(sat_p90, 4),
+        high_sat_frac=round(hi_sat, 4),
+        gamut_clip=round(gamut_clip, 4),
+        black_p01=round(p01, 4),
+        white_p99=round(p99, 4),
+        tonal_span=round(span, 4),
+        dynamic_range_ev=round(dr_ev, 4),
+        flags=flags,
+        score=score,
+        status="warning" if flags else "ok",
+    )
+
+
+def _aligned_color_patches(im1: np.ndarray, im2: np.ndarray, *, patch: int = 12,
+                           r_min: float = 0.90, sd_min: float = 0.003,
+                           min_patches: int = 20, margin: int = 0):
+    c1 = im1[margin:FRAME[1] - margin, margin:FRAME[0] - margin] if margin else im1
+    c2 = im2[margin:FRAME[1] - margin, margin:FRAME[0] - margin] if margin else im2
+    h, w = c1.shape[0] // patch, c1.shape[1] // patch
+    y1 = (c1[:h * patch, :w * patch] @ _LUMA_709).reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+    y2 = (c2[:h * patch, :w * patch] @ _LUMA_709).reshape(h, patch, w, patch).transpose(0, 2, 1, 3).reshape(h * w, patch * patch)
+    unclip = (y1.min(1) > 0.02) & (y1.max(1) < 0.96) & (y2.min(1) > 0.02) & (y2.max(1) < 0.96)
+    dy1, dy2 = y1 - y1.mean(1, keepdims=True), y2 - y2.mean(1, keepdims=True)
+    sy1 = np.sqrt((dy1 * dy1).mean(1))
+    sy2 = np.sqrt((dy2 * dy2).mean(1))
+    r = (dy1 * dy2).mean(1) / (sy1 * sy2 + 1e-12)
+    cand = unclip & (sy1 >= sd_min) & (sy2 >= sd_min)
+    ok = cand & (r >= r_min)
+    if int(ok.sum()) < min_patches or int(ok.sum()) < 0.10 * int(cand.sum()):
+        return None
+    s1 = c1[:h * patch, :w * patch].reshape(h, patch, w, patch, 3).mean((1, 3)).reshape(h * w, 3)[ok]
+    s2 = c2[:h * patch, :w * patch].reshape(h, patch, w, patch, 3).mean((1, 3)).reshape(h * w, 3)[ok]
+    l1 = _srgb_to_linear(c1[:h * patch, :w * patch]).reshape(h, patch, w, patch, 3).mean((1, 3)).reshape(h * w, 3)[ok]
+    l2 = _srgb_to_linear(c2[:h * patch, :w * patch]).reshape(h, patch, w, patch, 3).mean((1, 3)).reshape(h * w, 3)[ok]
+    return s1, s2, l1, l2
+
+
+def _tint_from_patches(s1: np.ndarray, s2: np.ndarray, l1: np.ndarray, l2: np.ndarray) -> float:
+    sat1 = (s1.max(1) - s1.min(1)) / (s1.max(1) + 1e-5)
+    sat2 = (s2.max(1) - s2.min(1)) / (s2.max(1) + 1e-5)
+    mid = ((s1.min(1) > 0.05) & (s2.min(1) > 0.05) & (s1.max(1) < 0.92) & (s2.max(1) < 0.92)
+           & (sat1 < 0.65) & (sat2 < 0.65))
+    if int(mid.sum()) < 10:
+        mid = (l1.min(1) > 0.005) & (l2.min(1) > 0.005)
+    if int(mid.sum()) < 10:
+        return 0.0
+    t1 = np.log2((l1[mid, 1] + 1e-4) / (np.sqrt(l1[mid, 0] * l1[mid, 2]) + 1e-4))
+    t2 = np.log2((l2[mid, 1] + 1e-4) / (np.sqrt(l2[mid, 0] * l2[mid, 2]) + 1e-4))
+    return float(np.median(t2 - t1))
+
+
+def tint_delta(before, after, *, patch: int = 12, r_min: float = 0.90,
+               sd_min: float = 0.003, min_patches: int = 20) -> tuple[float, bool]:
+    """Compare green-magenta Planckian white-balance tint between two same-camera frames (0 B weights).
+
+    Positive delta means `after` is greener than `before`; negative means more magenta/purple.
+    Invariant to exposure, contrast, fog, and blue-amber warm/cool colour-temperature shifts.
+    """
+    im1 = np.asarray(load_frame(before), "f4") / 255.0
+    im2 = np.asarray(load_frame(after), "f4") / 255.0
+    p = _aligned_color_patches(im1, im2, patch=patch, r_min=r_min, sd_min=sd_min, min_patches=min_patches)
+    if p is None:
+        im2_al, _, _ = _try_micro_align(im1, im2)
+        if im2_al is not None:
+            p = _aligned_color_patches(im1, im2_al, patch=patch, r_min=r_min, sd_min=sd_min,
+                                       min_patches=min_patches, margin=patch)
+    if p is None:
+        return 0.0, False
+    return _tint_from_patches(*p), True
+
+
+def recommend_tint(reference, current, tau: float = 0.18, **kw) -> dict:
+    """One-shot green-magenta white-balance tint advice for a same-camera pair (CPU-only)."""
+    d, aligned = tint_delta(current, reference, **kw)
+    step = 0 if (not aligned or abs(d) < tau) else (1 if d > 0 else -1)
+    return dict(delta=round(d, 4), aligned=aligned, step=step,
+                action={0: "keep", 1: "one step greener", -1: "one step more magenta"}[step])
+
+
+def saturation_delta(before, after, *, patch: int = 12, r_min: float = 0.90,
+                     sd_min: float = 0.003, min_patches: int = 20) -> tuple[float, bool]:
+    """Compare colour saturation between two same-camera frames without weights or calibration.
+
+    Measures the log2 spread ratio of linear log-chromaticity `(log(R/G), log(B/G))`, which is
+    mathematically invariant to multiplicative exposure and white-balance multipliers, gated
+    against contrast, fog desaturation, and strong white-balance cast leakage.
+    Positive delta means `after` is more saturated than `before`.
+    """
+    pil1, pil2 = load_frame(before), load_frame(after)
+    im1 = np.asarray(pil1, "f4") / 255.0
+    im2 = np.asarray(pil2, "f4") / 255.0
+    p = _aligned_color_patches(im1, im2, patch=patch, r_min=r_min, sd_min=sd_min, min_patches=min_patches)
+    if p is None:
+        im2_al, _, _ = _try_micro_align(im1, im2)
+        if im2_al is not None:
+            p = _aligned_color_patches(im1, im2_al, patch=patch, r_min=r_min, sd_min=sd_min,
+                                       min_patches=min_patches, margin=patch)
+    if p is None:
+        return 0.0, False
+    s1, s2, l1, l2 = p
+    valid = (s1.min(1) > 0.03) & (s2.min(1) > 0.03) & (s1.max(1) < 0.96) & (s2.max(1) < 0.96)
+    if int(valid.sum()) < 16:
+        valid = (l1.min(1) > 0.002) & (l2.min(1) > 0.002)
+    if int(valid.sum()) < 16:
+        return 0.0, True
+    u1 = np.log((l1[valid, 0] + 1e-4) / (l1[valid, 1] + 1e-4))
+    v1 = np.log((l1[valid, 2] + 1e-4) / (l1[valid, 1] + 1e-4))
+    u2 = np.log((l2[valid, 0] + 1e-4) / (l2[valid, 1] + 1e-4))
+    v2 = np.log((l2[valid, 2] + 1e-4) / (l2[valid, 1] + 1e-4))
+    d1 = np.hypot(u1 - np.median(u1), v1 - np.median(v1))
+    d2 = np.hypot(u2 - np.median(u2), v2 - np.median(v2))
+    s_uv1, s_uv2 = float(np.percentile(d1, 75)), float(np.percentile(d2, 75))
+    if max(s_uv1, s_uv2) < 0.08:
+        return 0.0, True
+    sd = float(np.log2((s_uv2 + 0.03) / (s_uv1 + 0.03)))
+    if abs(sd) > 0.0:
+        cd, cal = contrast_delta(pil1, pil2)
+        if cal and abs(cd) >= 0.08:
+            return 0.0, True
+        if sd < 0.0:
+            fd, fal = fog_delta(pil1, pil2)
+            if fal and fd >= 0.05:
+                return 0.0, True
+        if abs(sd) < 0.70:
+            td, tal = tone_delta(pil1, pil2)
+            tint_d = _tint_from_patches(s1, s2, l1, l2)
+            if (tal and abs(td) >= 0.18) or abs(tint_d) >= 0.30:
+                return 0.0, True
+    return sd, True
+
+
+def recommend_saturation(reference, current, tau: float = 0.30, **kw) -> dict:
+    """One-shot saturation advice for a same-camera reference and current frame (CPU-only)."""
+    d, aligned = saturation_delta(current, reference, **kw)
+    step = 0 if (not aligned or abs(d) < tau) else (1 if d > 0 else -1)
+    return dict(delta=round(d, 4), aligned=aligned, step=step,
+                action={0: "keep", 1: "more saturated", -1: "less saturated"}[step])
+
+
 def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float = 0.15,
                 contrast_tau: float = 0.08, tone_tau: float = 0.08,
+                sat_tau: float = 0.30, tint_tau: float = 0.18,
                 weights: str | Path = WEIGHTS) -> dict:
-    """CPU-only multi-layer scene audit (lighting health + texture; + defects/exposure/contrast/fog/tone with reference)."""
+    """CPU-only multi-layer scene audit (lighting health + optics + color + texture; + paired checks with reference)."""
     cur = load_frame(frame)
     health = light_health(cur)
+    optics = optics_audit(cur)
+    color = color_audit(cur)
     tex = texture_audit(cur, weights=weights)
     issues = []
-    out = dict(light_health=health, texture=tex)
+    out = dict(light_health=health, optics=optics, color=color, texture=tex)
     if health["status"] != "ok":
         issues.append("light_health")
+    for fl in optics["flags"]:
+        issues.append(f"optics:{fl}")
+    for fl in color["flags"]:
+        issues.append(f"color:{fl}")
     if tex["status"] != "ok":
         issues.append(f"texture:{tex['predicted']}")
     if reference is not None:
@@ -1311,7 +1628,10 @@ def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float
         cnt = recommend_contrast(ref, cur, tau=contrast_tau)
         fog = recommend_fog(ref, cur, tau=fog_tau)
         tone_r = recommend_tone(ref, cur, tau=tone_tau)
-        out.update(defects=defects, exposure=exp, contrast=cnt, fog=fog, tone=tone_r)
+        sat_r = recommend_saturation(ref, cur, tau=sat_tau)
+        tint_r = recommend_tint(ref, cur, tau=tint_tau)
+        out.update(defects=defects, exposure=exp, contrast=cnt, fog=fog,
+                   tone=tone_r, saturation=sat_r, tint=tint_r)
         if defects["status"] != "ok":
             issues.insert(0, f"defect:{defects['defect_type']}")
         if exp["step"] != 0:
@@ -1322,7 +1642,15 @@ def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float
             issues.append("fog")
         if tone_r["step"] != 0:
             issues.append("tone")
-    has_defect = any(i.startswith(("defect:", "texture:")) for i in issues)
+        if sat_r["step"] != 0:
+            issues.append("saturation")
+        if tint_r["step"] != 0:
+            issues.append("tint")
+    has_defect = any(
+        i.startswith(("defect:", "texture:"))
+        or (i.startswith("optics:") and i != "optics:horizon_tilt")
+        for i in issues
+    )
     out["issues"] = issues
     out["status"] = "defect" if has_defect else ("warning" if issues else "ok")
     return out

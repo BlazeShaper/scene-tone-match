@@ -1,0 +1,379 @@
+{
+  "stage": "stage49",
+  "version": "0.18.0",
+  "description": "Zero-leakage A/B blind benchmark of Layer 5 Director of Photography (optics_audit, color_audit, saturation_delta, tint_delta) on 7 brand-new never-seen non-Godot scenes (105 SHA-256 locked PNGs) plus 57 clean Godot 3D scenes optics precision, 64 unseen4 cross-axis immunity pairs, and Layer 1-4 regression checks",
+  "extra_weight_bytes": 0,
+  "stage49_manifest_sha256": "78d3ac4c643f3b3de776c90fa111f9518e12c46e7e128cc28d9fb3569160bb4e",
+  "stage49_scenes": [
+    "b01_underwater_reef",
+    "b02_steampunk_workshop",
+    "b03_tokyo_subway",
+    "b04_tuscan_vineyard",
+    "b05_brutalist_museum",
+    "b06_crystal_cavern",
+    "b07_autumn_garden"
+  ],
+  "stage49_png_count": 105,
+  "stage49_before_0_17_0": {
+    "counts": {
+      "v017_any_flag_defocus_blur": [
+        2,
+        7
+      ],
+      "v017_any_flag_noise_iso": [
+        0,
+        7
+      ],
+      "v017_any_flag_fireflies": [
+        0,
+        7
+      ],
+      "v017_any_flag_banding_8bit": [
+        0,
+        7
+      ],
+      "v017_any_flag_horizon_tilt": [
+        0,
+        7
+      ],
+      "v017_any_flag_cast_green": [
+        0,
+        7
+      ],
+      "v017_any_flag_cast_purple": [
+        4,
+        7
+      ],
+      "v017_any_flag_washed_lifted": [
+        2,
+        7
+      ],
+      "v017_any_flag_flat_ambient": [
+        6,
+        7
+      ],
+      "v017_any_flag_oversat_clip": [
+        0,
+        7
+      ],
+      "v017_any_flag_desat_dead": [
+        6,
+        7
+      ]
+    },
+    "fails": {
+      "v017_any_flag_defocus_blur": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b04_tuscan_vineyard->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_noise_iso": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b03_tokyo_subway->ok",
+        "b04_tuscan_vineyard->ok",
+        "b05_brutalist_museum->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_fireflies": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b03_tokyo_subway->ok",
+        "b04_tuscan_vineyard->ok",
+        "b05_brutalist_museum->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_banding_8bit": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b03_tokyo_subway->ok",
+        "b04_tuscan_vineyard->ok",
+        "b05_brutalist_museum->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_horizon_tilt": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b03_tokyo_subway->ok",
+        "b04_tuscan_vineyard->ok",
+        "b05_brutalist_museum->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_cast_green": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b03_tokyo_subway->ok",
+        "b04_tuscan_vineyard->ok",
+        "b05_brutalist_museum->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_cast_purple": [
+        "b02_steampunk_workshop->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_washed_lifted": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b04_tuscan_vineyard->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_flat_ambient": [
+        "b02_steampunk_workshop->ok"
+      ],
+      "v017_any_flag_oversat_clip": [
+        "b01_underwater_reef->ok",
+        "b02_steampunk_workshop->ok",
+        "b03_tokyo_subway->ok",
+        "b04_tuscan_vineyard->ok",
+        "b05_brutalist_museum->ok",
+        "b06_crystal_cavern->ok",
+        "b07_autumn_garden->ok"
+      ],
+      "v017_any_flag_desat_dead": [
+        "b06_crystal_cavern->ok"
+      ]
+    }
+  },
+  "stage49_after_0_18_0": {
+    "counts": {
+      "optics_clean_no_def": [
+        7,
+        7
+      ],
+      "optics_dof_no_blur": [
+        7,
+        7
+      ],
+      "optics_defocus_blur": [
+        7,
+        7
+      ],
+      "optics_noise_iso": [
+        7,
+        7
+      ],
+      "optics_fireflies": [
+        7,
+        7
+      ],
+      "optics_banding_8bit": [
+        7,
+        7
+      ],
+      "optics_horizon_tilt": [
+        3,
+        7
+      ],
+      "color_clean_no_cast": [
+        7,
+        7
+      ],
+      "color_hard_neg_warm_no_cast": [
+        7,
+        7
+      ],
+      "color_hard_neg_cool_no_cast": [
+        7,
+        7
+      ],
+      "color_cast_green": [
+        7,
+        7
+      ],
+      "color_cast_purple": [
+        6,
+        7
+      ],
+      "color_washed_lifted": [
+        7,
+        7
+      ],
+      "color_flat_ambient": [
+        7,
+        7
+      ],
+      "color_oversat_clip": [
+        5,
+        7
+      ],
+      "color_desat_dead": [
+        2,
+        7
+      ],
+      "pair_sat_desat_dead": [
+        7,
+        7
+      ],
+      "pair_tint_desat_dead": [
+        4,
+        7
+      ],
+      "pair_sat_oversat_clip": [
+        7,
+        7
+      ],
+      "pair_tint_oversat_clip": [
+        5,
+        7
+      ],
+      "pair_sat_cast_green": [
+        7,
+        7
+      ],
+      "pair_tint_cast_green": [
+        7,
+        7
+      ],
+      "pair_sat_cast_purple": [
+        7,
+        7
+      ],
+      "pair_tint_cast_purple": [
+        7,
+        7
+      ],
+      "pair_sat_hard_neg_warm": [
+        7,
+        7
+      ],
+      "pair_tint_hard_neg_warm": [
+        7,
+        7
+      ],
+      "pair_sat_hard_neg_cool": [
+        7,
+        7
+      ],
+      "pair_tint_hard_neg_cool": [
+        7,
+        7
+      ],
+      "godot_57_optics_ok": [
+        57,
+        57
+      ],
+      "u4_sat_keep_exp_hi": [
+        16,
+        16
+      ],
+      "u4_tint_keep_exp_hi": [
+        16,
+        16
+      ],
+      "u4_sat_keep_cnt_hi": [
+        16,
+        16
+      ],
+      "u4_tint_keep_cnt_hi": [
+        16,
+        16
+      ],
+      "u4_sat_keep_fog_hi": [
+        16,
+        16
+      ],
+      "u4_tint_keep_fog_hi": [
+        16,
+        16
+      ],
+      "u4_sat_keep_tone_warm": [
+        8,
+        16
+      ],
+      "u4_tint_keep_tone_warm": [
+        16,
+        16
+      ]
+    },
+    "fails": {
+      "optics_clean_no_def": [],
+      "optics_dof_no_blur": [],
+      "optics_defocus_blur": [],
+      "optics_noise_iso": [],
+      "optics_fireflies": [],
+      "optics_banding_8bit": [],
+      "optics_horizon_tilt": [
+        "b01_underwater_reef->[](r=25.5)",
+        "b04_tuscan_vineyard->[](r=-16.5)",
+        "b06_crystal_cavern->[](r=-24.5)",
+        "b07_autumn_garden->[](r=-24.5)"
+      ],
+      "color_clean_no_cast": [],
+      "color_hard_neg_warm_no_cast": [],
+      "color_hard_neg_cool_no_cast": [],
+      "color_cast_green": [],
+      "color_cast_purple": [
+        "b06_crystal_cavern->[]"
+      ],
+      "color_washed_lifted": [],
+      "color_flat_ambient": [],
+      "color_oversat_clip": [
+        "b03_tokyo_subway->[]",
+        "b05_brutalist_museum->[]"
+      ],
+      "color_desat_dead": [
+        "b01_underwater_reef->[]",
+        "b02_steampunk_workshop->[]",
+        "b04_tuscan_vineyard->[]",
+        "b06_crystal_cavern->[]",
+        "b07_autumn_garden->[]"
+      ],
+      "pair_sat_desat_dead": [],
+      "pair_tint_desat_dead": [
+        "b01_underwater_reef->d=-0.1962(-1)",
+        "b06_crystal_cavern->d=-0.4046(-1)",
+        "b07_autumn_garden->d=-0.337(-1)"
+      ],
+      "pair_sat_oversat_clip": [],
+      "pair_tint_oversat_clip": [
+        "b01_underwater_reef->d=0.2732(1)",
+        "b06_crystal_cavern->d=0.4365(1)"
+      ],
+      "pair_sat_cast_green": [],
+      "pair_tint_cast_green": [],
+      "pair_sat_cast_purple": [],
+      "pair_tint_cast_purple": [],
+      "pair_sat_hard_neg_warm": [],
+      "pair_tint_hard_neg_warm": [],
+      "pair_sat_hard_neg_cool": [],
+      "pair_tint_hard_neg_cool": [],
+      "godot_57_optics_ok": [],
+      "u4_sat_keep_exp_hi": [],
+      "u4_tint_keep_exp_hi": [],
+      "u4_sat_keep_cnt_hi": [],
+      "u4_tint_keep_cnt_hi": [],
+      "u4_sat_keep_fog_hi": [],
+      "u4_tint_keep_fog_hi": [],
+      "u4_sat_keep_tone_warm": [
+        "graphics_settings/gs_c0->d=0.3657",
+        "graphics_settings/gs_c1->d=0.5769",
+        "graphics_settings/gs_c2->d=0.3831",
+        "graphics_settings/gs_c3->d=0.4536",
+        "tonemap_color_correction/tc_c0->d=0.8443",
+        "tonemap_color_correction/tc_c1->d=0.8706",
+        "tonemap_color_correction/tc_c2->d=0.794",
+        "tonemap_color_correction/tc_c3->d=0.3723"
+      ],
+      "u4_tint_keep_tone_warm": []
+    }
+  },
+  "regressions": {
+    "stage36_defects_diffs": "0/336",
+    "stage34_malikane": "61/64 (95.3%)",
+    "stage34_synthetic": "118/120 (98.3%)",
+    "ab_clean_all_layers": "tex 9/9, optics 9/9, color 9/9 (100.0%)",
+    "godot_57_clean_optics_precision": "57/57 (100.0%)",
+    "unseen4_tint_cross_immunity": "64/64 (100.0%)",
+    "unseen4_sat_cross_immunity": "56/64 (87.5%; exp/cnt/fog 48/48, tone_warm 8/16)"
+  },
+  "decision": "Shipped in 0.18.0 (Layer 5 DoP, 0 B added weights: primary optical defects 28/28 = 100.0% recall with 0/71 false alarms across 7 clean non-Godot + 7 shallow-DoF + 57 clean Godot 3D frames; color cast green 7/7, purple 6/7 single / 7/7 paired, zero FP on 21 clean/warm/cool frames; lifted blacks & flat lighting 14/14 = 100.0%; paired saturation_delta 42/42 = 100.0% on Stage 49; paired tint_delta 64/64 = 100.0% cross-immunity on unseen4; zero regression across Layers 1-4). Honest limits logged without test-set tuning: horizon_tilt conservative on organic non-architectural scenes (3/7, 0 FP), crystal_cavern purple single-frame offset (6/7), and 8/16 unseen4 tone_warm saturation leakage when tone_delta < 0.18."
+}

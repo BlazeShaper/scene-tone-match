@@ -436,7 +436,7 @@ Target: fix adversarial texture failure modes exposed under stress testing of `0
   - Because the 2D Fourier detector now catches perspective-tilted checkerboards, intentional black-and-white chessboard marble floors (such as the 2 ballroom poses in Stage 42 `grand_hall`/`salon`) are flagged as `checkerboard_uv` — an inherent physical ambiguity when an asset intentionally uses a 2D periodic monochrome checkerboard texture.
   - Shipped in `0.16.0` (post-test decision) because it delivers +100.0 pp across all 5 real-3D checkerboard variants (`0/80 -> 80/80`), +81.2 pp on shadowed magenta (`3/16 -> 16/16`), +100.0 pp on neon-pink precision (`0/16 -> 16/16`), `15/15` on synthetic stress tests, and zero regression across all 28 `unseen4` metrics (`tex_checker 16/16`).
 
-## Stages 45–47: 8-DOF micro-shift homography, continuous magenta & checkerboard duty-cycle guard (0.17, this release)
+## Stages 45–47: 8-DOF micro-shift homography, continuous magenta & checkerboard duty-cycle guard (0.17)
 Target: make `detect_defects` and paired Layer-1 metrics (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`) immune to real-world subpixel-to-6 px 3D camera breathing / TAA jitter without weakening missing-prop, moved-prop, or real camera-shift recall, close the `0.16.0` `mag_bright` / pastel mid-tone magenta gap without neon-pink false alarms, and reject asymmetric 2D periodic grids (ceramic grout tiles, hollow window frames) — with `0 B` added weights.
 
 - **Rejected intermediate stages (honestly logged, converted to diagnostic sets before Stage 47):**
@@ -471,6 +471,39 @@ Target: make `detect_defects` and paired Layer-1 metrics (`exposure_delta`, `con
   - On 3 bright-sky `truck_town` cameras (`tt_c0, tt_c1, tt_c3`), `1.75x` exposure raised mean luma by only `1.18x` under bright highlight roll-off and tripped `exposure_delta`'s contrast-separation gate (`+0.000`, `aligned=True`, vs `aligned=False` in `0.16.0`).
   - Among the 4 Stage 47 worlds, `csg` had never been used in any prior stage, while `truck_town` and `platformer` appeared in Stage 37 (`0.13`) and `navigation` in Stage 43 (`0.16`); all 4 were captured fresh with new poses and the new 14-case micro-shift / pastel-magenta protocol, with zero overlap with Stages 44, 45, or 46.
   - Shipped in `0.17.0`.
+
+## Stages 48–49: Layer 5 Director of Photography — optics, focus, noise & color grading (0.18, this release)
+Target: stress-test `0.17.0` outside Godot on radically diverse photorealistic and stylized cinematography scenes, uncover every Director-of-Photography blind spot, and add pure-CPU, zero-weight (`0 B`) optical signal integrity and color-grading diagnostics (`optics_audit`, `color_audit`, `saturation_delta`, `recommend_saturation`, `tint_delta`, `recommend_tint`) with zero regression across Layers 1–4.
+
+- **Stage 48 (diagnostic discovery across 8 diverse non-Godot scenes: `cyberpunk_neon`, `baroque_cathedral`, `alpine_snow`, `anime_coastal`, `noir_diner`, `desert_bazaar`, `scifi_corridor`, `misty_forest`; 120 PNGs):**
+  - Clean baselines verified `light_health` `8/8 ok`, `composition_audit` `8/8 ok`, and `texture_audit` `6/8 clean` (zero false magenta on neon cyberpunk, zero false checker on Berber rugs/cathedral tiles; smooth alpine snow and white sci-fi panels flagged `untextured_clay`).
+  - Exposed critical DoP blind spots in `0.17.0`: `noise_iso` (`0/8`), `oversat_clip` (`0/8`), `banding_8bit` (`0/8`), `fireflies` (`1/8`), `cast_green` (`2/8`), `defocus_blur` (`3/8`), `washed_lifted` (`3/8`), and `horizon_tilt` (`2/8`), plus paired `detect_defects` mislabeling full-frame blur and noise as `camera_shift` (`8/8` each) and no paired saturation or green-magenta tint metric.
+- **Changes (`0 B` added weights, pure NumPy CPU):**
+  1. **`optics_audit(image)` (~15 ms):** Peak-tile (`48 x 48`, `P90/P95`) Laplacian-to-4x-coarse sharpness ratio (`defocus_blur`, separating accidental full-frame defocus from intentional shallow-DoF bokeh), Immerkaer 3x3 quiet-tile (`P20` RGB) noise estimator (`high_noise`), isolated 1x1 bright spike over 8-neighbor max (`fireflies`), vectorized smooth `32 x 32` tile unique 8-bit level density (`banding`), and `[-26, +26]` deg strong-edge architectural roll histogram (`horizon_tilt`).
+  2. **`color_audit(image)` (~5 ms):** Linear-light Planckian green-magenta tint `log2(G / sqrt(R*B))` on midtones (`green_cast >= +0.70`, `purple_cast <= -0.75`, naturally invariant to golden-hour warm and moonlight cool grading), tonal anchor (`lifted_blacks`: `p01 >= 0.15, p99 <= 0.85, span < 0.53`), key-to-fill modeling (`flat_lighting`), and conservative saturation/gamut checks (`oversaturated`, `desaturated`).
+  3. **Paired `saturation_delta` / `recommend_saturation` & `tint_delta` / `recommend_tint` (~5 ms, micro-shift aligned):** Log-chromaticity `(log(R/G), log(B/G))` spread ratio (mathematically invariant to exposure and multiplicative white-balance shifts, gated against contrast, fog desaturation, and strong cast leakage) and moderate-chroma unclipped Planckian tint shift. Integrated into `audit_frame` and CLI (`optics-audit`, `color-audit`, `saturation-delta`, `recommend-saturation`, `tint-delta`, `recommend-tint`).
+- **Stage 49 (locked zero-leakage A/B blind benchmark on 7 brand-new never-seen non-Godot scenes: `underwater_coral_reef`, `steampunk_watchmaker_workshop`, `tokyo_subway_platform`, `tuscan_vineyard_sunset`, `brutalist_museum_atrium`, `crystal_cavern_hero`, `japanese_autumn_garden_bridge`; 105 SHA-256 locked PNGs; `results/h27_stage49_dop_optics_color_blind.json`):**
+
+| Stage 49 locked blind test (105 PNGs, 7 new non-Godot scenes) | `0.17.0` (any flag) | **`0.18.0` (Layer 5 DoP)** | Gain |
+|---|---:|---:|---:|
+| `defocus_blur` (`optics_audit`; shallow-DoF bokeh `0/7` FP) | 2/7 (28.6 %) | **7/7 (100.0 %)** | **+71.4 pp** |
+| `noise_iso` (High-ISO / Monte Carlo noise) | 0/7 (0.0 %) | **7/7 (100.0 %)** | **+100.0 pp** |
+| `fireflies` (path-tracing hot-pixel spikes) | 0/7 (0.0 %) | **7/7 (100.0 %)** | **+100.0 pp** |
+| `banding_8bit` (8-bit gradient posterization) | 0/7 (0.0 %) | **7/7 (100.0 %)** | **+100.0 pp** |
+| `cast_green` / `cast_purple` (`color_audit`; `0/21` FP on clean/warm/cool) | 4/14 (28.6 %) | **13/14 (92.9 %)** *(paired: 14/14)* | **+64.3 pp** |
+| `washed_lifted` (`lifted_blacks`) / `flat_ambient` (`flat_lighting`) | 8/14 (57.1 %) | **14/14 (100.0 %)** | **+42.9 pp** |
+| `oversat_clip` / `desat_dead` (single-frame / paired `saturation_delta`) | 0/7 / — | **7/14 (50.0 %) / 14/14 (100.0 %)** | **+100.0 pp paired** |
+| `horizon_tilt` (`9 deg` roll, advisory; `0/7` FP on clean) | 0/7 (0.0 %) | **3/7 (42.9 %)** | **+42.9 pp** |
+| Paired `saturation_delta` cross-talk immunity (`cast/warm/cool`, 28 pairs) | — | **28/28 (100.0 %)** *(42/42 total)* | — |
+| Clean optics precision (7 non-Godot + 57 Godot 3D frames) | — | **64/64 (100.0 %)** (`0` FP) | — |
+| Locked Godot `unseen4` `tint_delta` / `saturation_delta` immunity (64 pairs) | — | **64/64 (100.0 %) / 56/64 (87.5 %)** | — |
+
+- **Zero-regression verification:** Stage 36 (`336` PNGs): `0/336` diffs; Stage 34 (`184` PNGs): `61/64 (95.3 %)` & `118/120 (98.3 %)`; `AB_9`: `tex 9/9`, `optics 9/9`, `color 9/9 (100.0 %)`; `audit_frame(self, self)`: `status=ok`, `issues=[]`.
+- **Stated limits (logged without test-set tuning):**
+  - `horizon_tilt` intentionally triggers only on scenes with strong near-vertical/horizontal architectural lines (`3/7` on Stage 49, `0` false positives across `64/64` clean scenes); organic landscapes (coral reef, rolling hills, caves, autumn trees) are conservatively skipped.
+  - On `crystal_cavern` (inherently bright cyan-green bioluminescence), a single-frame purple tint shifted pixels back toward neutral (`color_cast_purple 6/7`), while paired `tint_delta` caught `7/7 (100.0 %)`.
+  - On locked Godot `unseen4`, `saturation_delta` kept `48/48 (100.0 %)` on `exp_hi`, `cnt_hi`, and `fog_hi`, and `8/16` on `tone_warm` where mild sunlight warmth stayed below the `|tone_delta| >= 0.18` veto; logged honestly without tuning on Stage 49.
+  - Shipped in `0.18.0`.
 
 ## Next steps
 - More real games, and human preference judgements.

@@ -19,6 +19,12 @@ from .model import (
     composition_audit,
     texture_features,
     texture_audit,
+    optics_audit,
+    color_audit,
+    saturation_delta,
+    recommend_saturation,
+    tint_delta,
+    recommend_tint,
     audit_frame,
 )
 from .style import StyleReader, SETTINGS
@@ -29,7 +35,9 @@ __all__ = [
     "exposure_delta", "recommend_exposure", "correct_exposure",
     "contrast_delta", "recommend_contrast", "correct_contrast",
     "tone_delta", "recommend_tone", "correct_tone",
+    "saturation_delta", "recommend_saturation",
+    "tint_delta", "recommend_tint",
     "light_health", "detect_defects", "composition_audit",
-    "texture_features", "texture_audit", "audit_frame",
+    "texture_features", "texture_audit", "optics_audit", "color_audit", "audit_frame",
 ]
-__version__ = "0.17.0"
+__version__ = "0.18.0"

@@ -10,7 +10,13 @@ python -m scene_tone_match contrast-delta BEFORE AFTER
 python -m scene_tone_match recommend-contrast REFERENCE CURRENT [--contrast-tau 0.08]
 python -m scene_tone_match tone-delta BEFORE AFTER
 python -m scene_tone_match recommend-tone REFERENCE CURRENT [--tone-tau 0.08]
+python -m scene_tone_match saturation-delta BEFORE AFTER
+python -m scene_tone_match recommend-saturation REFERENCE CURRENT [--sat-tau 0.30]
+python -m scene_tone_match tint-delta BEFORE AFTER
+python -m scene_tone_match recommend-tint REFERENCE CURRENT [--tint-tau 0.18]
 python -m scene_tone_match light-health FRAME
+python -m scene_tone_match optics-audit FRAME
+python -m scene_tone_match color-audit FRAME
 python -m scene_tone_match detect-defects REFERENCE CURRENT
 python -m scene_tone_match texture-audit FRAME
 python -m scene_tone_match composition FRAME
@@ -38,7 +44,13 @@ from .model import (
     recommend_contrast,
     tone_delta,
     recommend_tone,
+    saturation_delta,
+    recommend_saturation,
+    tint_delta,
+    recommend_tint,
     light_health,
+    optics_audit,
+    color_audit,
     detect_defects,
     texture_audit,
     audit_frame,
@@ -68,7 +80,15 @@ def main():
     td = sub.add_parser("tone-delta"); td.add_argument("before"); td.add_argument("after")
     rt = sub.add_parser("recommend-tone"); rt.add_argument("reference"); rt.add_argument("current")
     rt.add_argument("--tone-tau", type=float, default=0.08)
+    sd_p = sub.add_parser("saturation-delta"); sd_p.add_argument("before"); sd_p.add_argument("after")
+    rs_p = sub.add_parser("recommend-saturation"); rs_p.add_argument("reference"); rs_p.add_argument("current")
+    rs_p.add_argument("--sat-tau", type=float, default=0.30)
+    ti_p = sub.add_parser("tint-delta"); ti_p.add_argument("before"); ti_p.add_argument("after")
+    rti_p = sub.add_parser("recommend-tint"); rti_p.add_argument("reference"); rti_p.add_argument("current")
+    rti_p.add_argument("--tint-tau", type=float, default=0.18)
     lh = sub.add_parser("light-health"); lh.add_argument("frame")
+    oa = sub.add_parser("optics-audit"); oa.add_argument("frame")
+    ca = sub.add_parser("color-audit"); ca.add_argument("frame")
     dd = sub.add_parser("detect-defects"); dd.add_argument("reference"); dd.add_argument("current")
     ta = sub.add_parser("texture-audit"); ta.add_argument("frame")
     co = sub.add_parser("composition"); co.add_argument("frame")
@@ -122,8 +142,28 @@ def main():
     if a.cmd == "recommend-tone":
         print(json.dumps(recommend_tone(a.reference, a.current, tau=a.tone_tau), indent=1))
         return
+    if a.cmd == "saturation-delta":
+        d, aligned = saturation_delta(a.before, a.after)
+        print(json.dumps(dict(delta=round(d, 4), aligned=aligned), indent=1))
+        return
+    if a.cmd == "recommend-saturation":
+        print(json.dumps(recommend_saturation(a.reference, a.current, tau=a.sat_tau), indent=1))
+        return
+    if a.cmd == "tint-delta":
+        d, aligned = tint_delta(a.before, a.after)
+        print(json.dumps(dict(delta=round(d, 4), aligned=aligned), indent=1))
+        return
+    if a.cmd == "recommend-tint":
+        print(json.dumps(recommend_tint(a.reference, a.current, tau=a.tint_tau), indent=1))
+        return
     if a.cmd == "light-health":
         print(json.dumps(light_health(a.frame), indent=1))
+        return
+    if a.cmd == "optics-audit":
+        print(json.dumps(optics_audit(a.frame), indent=1))
+        return
+    if a.cmd == "color-audit":
+        print(json.dumps(color_audit(a.frame), indent=1))
         return
     if a.cmd == "detect-defects":
         print(json.dumps(detect_defects(a.reference, a.current), indent=1))

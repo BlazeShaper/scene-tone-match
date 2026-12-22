@@ -118,6 +118,16 @@
   "threshold": 0.72,
   "extra_weight_bytes": 0
  },
+ "optics": {
+  "method": "peak_focus_immerkaer_firefly_banding_roll",
+  "extra_weight_bytes": 0
+ },
+ "color": {
+  "method": "planckian_tint_log_chroma_spread_and_tonal_anchor",
+  "sat_tau": 0.3,
+  "tint_tau": 0.18,
+  "extra_weight_bytes": 0
+ },
  "classes": [
   "ground",
   "prop",

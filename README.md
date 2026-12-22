@@ -1,8 +1,8 @@
 # scene-tone-match
 
-Four-layer local 3D visual quality auditor for game frames: lighting/atmosphere, 3D scene defects, framing composition, and material/texture quality.
+Five-layer local 3D & cinematography visual quality auditor for game and render frames: lighting/atmosphere, 3D scene defects, framing composition, material/texture quality, and optics/focus/color grading.
 
-Audit 3D scenes across dozens of cameras at **$0 API cost**: catch missing or floating 3D objects, dead local lights, missing-magenta / UV-checkerboard / untextured-clay materials, blocked or tilted cameras, and exposure / contrast / fog / tone regressions locally in milliseconds.
+Audit 3D scenes and renders across dozens of cameras at **$0 API cost**: catch missing or floating 3D objects, dead local lights, missing-magenta / UV-checkerboard / untextured-clay materials, out-of-focus blur, high-ISO noise, path-tracing fireflies, 8-bit gradient banding, broken green/magenta white-balance casts, milky lifted blacks, saturation drift, blocked or tilted cameras, and exposure / contrast / fog / tone regressions locally in milliseconds.
 
 ![closed-loop tone and fog correction](examples/closed_loop_demo.png)
 *Left: target reference. Middle: cold, low-fog initial Godot 4.6 render. Right: after 2 JSON-only steps driven solely by `scene-tone-match` (`tone: 0.566 -> 1.350`, fog gap cut by 94 %, zero intermediate image inspection).*
@@ -25,14 +25,15 @@ We ran two real A/B benchmarks comparing a multimodal workflow against `scene-to
 
 ---
 
-## Four-layer architecture
+## Five-layer architecture
 
 | Layer | Capability | Output | Hardware / Speed | Calibration? |
 |---|---|---|---|---|
-| **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health (`black_floor`), calibration-free pairwise tone (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`, `light_health`, `correct_*`) | EV / contrast / fog / R-B tone deltas, steps (`-1/0/+1`), single-frame `median_ev`, `black_floor` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); single-frame `tone()` GPU `<0.3 s` | **No** for all paired CPU checks (`exp/cnt/fog/tone`) & `light_health` |
+| **1. Lighting & Atmosphere** | Exposure, contrast, fog, lighting health (`black_floor`), calibration-free pairwise tone, saturation & green-magenta tint (`exposure_delta`, `contrast_delta`, `fog_delta`, `tone_delta`, `saturation_delta`, `tint_delta`, `light_health`, `correct_*`) | EV / contrast / fog / R-B tone / saturation / tint deltas, steps (`-1/0/+1`), single-frame `median_ev`, `black_floor` & `dynamic_range_ev` | CPU **~2–6 ms** (`0 KB` weights); single-frame `tone()` GPU `<0.3 s` | **No** for all paired CPU checks & `light_health` |
 | **2. 3D Scene & Geometry Defects** | Missing/moved 3D props, dead local lights, camera shift, broken frames (`detect_defects` — immune to `<= 6 px` 3D camera breathing / TAA micro-shifts via 8-DOF log-luma homography), plus cross-domain 3x3 reference layout match (`visual_match`) | `defect_type`, exact pixel `bbox`, `affected_pct`, `regions`, optional `micro_shift_px`; cross-domain `match_score` (`0..100`) & 3x3 `weakest_regions` diff | CPU **~8 ms** (`detect_defects`); GPU `<0.3 s` (`visual_match`, `0 KB` extra weights) | **No** |
 | **3. Framing & Camera Diversity** | Reference-free framing & depth layering (`composition_audit`) + multi-camera viewpoint redundancy (`camera_diversity`) | `score` (`0..100`), `flags` (`blocked_camera`, `sky_heavy`, `floor_heavy`, `flat_depth`), `diversity_score` & `redundant_pairs` | GPU `<0.3 s` / CPU (`0 KB` extra weights over `segment`) | **No** (no reference needed) |
 | **4. Material & Texture Quality** | Full-scene & single-prop missing textures (shadowed, mid-tone, warm-lit & AgX bright; neon-pink safe), 3-scale 2D Fourier UV checkerboards (rotation, perspective & scale invariant with 50/50 duty-cycle guard against ceramic tile/window/brick grids), untextured clay (`texture_audit`) | `predicted`, `localized`, exact pixel `bbox`, `quality_score` (`0..100`) | CPU (`1.7 KB` trained head, no DINOv2) | **No** (no reference needed) |
+| **5. Optics, Focus & Color Director** | Full-frame `defocus_blur` (shallow-DoF bokeh safe), `high_noise` (Immerkaer 3x3), path-tracing `fireflies`, 8-bit `banding`, `horizon_tilt` (`optics_audit`), plus off-Planckian `green_cast`/`purple_cast` (warm/cool grading safe), `lifted_blacks`, `flat_lighting`, `oversaturated`/`desaturated` (`color_audit`) | `flags`, `score` (`0..100`), `sharpness_ratio`, `noise_sigma`, `firefly_frac`, `tint_ev`, `tonal_span`, `roll_deg` | CPU **~15 ms** (`0 KB` weights, no DINOv2) | **No** (no reference needed) |
 | **Bonus: Art Style & Layout** | 5 engine-ready style settings (`StyleReader`) & 30x48 layout/depth masks (`segment`) | `theme / shading / design / fog / tone` + confidence margins + `godot_job` | GPU `<0.4 s` / CPU | **No** |
 
 ---
@@ -54,14 +55,18 @@ pip install git+https://github.com/BlazeShaper/scene-tone-match
 scene-tone-match audit current.png --reference reference.png
 scene-tone-match audit current.png --reference reference.png --cpu-only
 
-# Individual CPU-only checks (~2-12 ms, no DINOv2 download)
+# Individual CPU-only checks (~2-15 ms, no DINOv2 download)
 scene-tone-match detect-defects reference.png current.png
 scene-tone-match texture-audit frame.png
+scene-tone-match optics-audit frame.png
+scene-tone-match color-audit frame.png
 scene-tone-match light-health frame.png
 scene-tone-match recommend-exposure reference.png current.png
 scene-tone-match recommend-contrast reference.png current.png
 scene-tone-match recommend-fog reference.png current.png
 scene-tone-match recommend-tone reference.png current.png
+scene-tone-match recommend-saturation reference.png current.png
+scene-tone-match recommend-tint reference.png current.png
 
 # Reference-free framing, cross-domain geometry match & camera diversity
 scene-tone-match composition frame.png
@@ -111,9 +116,22 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds or unseen real-game camera poses. Full 47-stage history — including every rejected experiment and 26 third-party Godot 4 cross-world evaluations — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 49-stage history — including every rejected experiment, 26 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
 
-### 0a. 8-DOF micro-shift homography, continuous magenta & tile-grid guard (0.17, Stage 47)
+### 0a. Layer 5 Director of Photography — optics, focus, noise & color grading (0.18, Stage 49)
+Reference-free `optics_audit` (peak-tile focus sharpness immune to shallow DoF, Immerkaer 3x3 quiet-tile noise estimator, isolated 1x1 path-tracing firefly detector, vectorized 8-bit gradient banding, architectural horizon roll) + `color_audit` (linear-light Planckian green-magenta tint immune to golden-hour/moonlight grading, lifted blacks, flat ambient lighting, gamut blowout) + calibration-free paired `saturation_delta` (log-chromaticity spread invariant to exposure & WB multipliers) and `tint_delta` — **`0 B` added weights**. Locked zero-leakage A/B test on **7 brand-new never-seen non-Godot scenes** (`underwater_coral_reef`, `steampunk_watchmaker_workshop`, `tokyo_subway_platform`, `tuscan_vineyard_sunset`, `brutalist_museum_atrium`, `crystal_cavern_hero`, `japanese_autumn_garden_bridge`; 105 PNGs; `results/h27_stage49_dop_optics_color_blind.json`):
+
+| Stage 49 locked blind test (105 PNGs, 7 new non-Godot scenes) | `0.17.0` | **`0.18.0`** | Gain |
+|---|---:|---:|---:|
+| Full-frame `defocus_blur` (vs shallow-DoF bokeh `0/7` FP) | 2/7 (28.6 %) | **7/7 (100.0 %)** | **+71.4 pp** |
+| High-ISO `noise_iso` / `fireflies` / `banding_8bit` | 0/21 (0.0 %) | **21/21 (100.0 %)** | **+100.0 pp** |
+| Broken `cast_green` / `cast_purple` (vs warm/cool `0/21` FP) | 4/14 (28.6 %) | **13/14 (92.9 %)** *(paired: 14/14)* | **+64.3 pp** |
+| Milky `lifted_blacks` & `flat_lighting` | 8/14 (57.1 %) | **14/14 (100.0 %)** | **+42.9 pp** |
+| Paired `saturation_delta` (`desat`, `oversat`, `0` cast/WB cross-talk) | — | **42/42 (100.0 %)** | **+100.0 pp** |
+| Clean optics precision (7 non-Godot + 57 Godot 3D frames) | — | **64/64 (100.0 %)** (`0` FP) | — |
+| Locked Godot `unseen4` `tint_delta` cross-axis immunity (`exp/cnt/fog/tone`) | — | **64/64 (100.0 %)** | — |
+
+### 0b. 8-DOF micro-shift homography, continuous magenta & tile-grid guard (0.17, Stage 47)
 2D phase-correlation + Huber-robust unclipped log-luma 8-DOF homography (`H = K R K^-1`, exact for small 3D camera rotations up to `<= 6 px`) with `2x2` anti-aliased aligned defect correlation, 3-branch continuous magenta detection (warm/shadowed/pastel/AgX with physical neon-pink verification gate), and 50/50 duty-cycle symmetry filtering on 2D Fourier checkerboards — **`0 B` added weights**. Locked zero-leakage A/B test on **4 third-party Godot 4 worlds** (`truck_town`, `platformer`, `csg`, `navigation`; 224 PNGs; `results/h26_stage47_microshift_homography_magenta_blind.json`):
 
 | Stage 47 locked blind test (224 PNGs, 4 third-party worlds) | `0.16.0` | **`0.17.0`** | Gain |
@@ -127,7 +145,7 @@ Every result below was pre-registered, SHA-256 locked, and scored **once** on un
 | Locked Stage 44 `mag_bright` / `chk` (240 PNGs) | 14/16 / 80/80 | **16/16 (100.0 %) / 80/80 (100.0 %)** | **+12.5 pp / 0.0 pp** |
 | Locked `unseen4` holdout (384 PNGs, 28 metrics) | 28/28 baseline | **28/28 bit-exact zero regression** | 0.0 pp |
 
-### 0b. Invariant 2D Fourier checkerboard, shadowed magenta & neon-pink guard (0.16, Stage 44)
+### 0c. Invariant 2D Fourier checkerboard, shadowed magenta & neon-pink guard (0.16, Stage 44)
 3-scale (`1x / 2x / 4x`) 2D Fourier checkerboard theorem with even-harmonic / cross-peak rejection of window grids and brick mortar, dual-branch shadowed + AgX magenta detection with neon-pink rejection, and `tau_fog = 0.15` defect gating — **`0 B` added weights**. Locked zero-leakage A/B test on **4 brand-new never-seen third-party Godot 4 worlds** (`visibility_ranges`, `rigidbody_character`, `waypoints`, `kinematic_character`; 240 PNGs; `results/h25_stage44_fft_checker_shadow_magenta_blind.json`):
 
 | Stage 44 locked blind test (240 PNGs, 4 new third-party worlds) | `0.15.0` | **`0.16.0`** | Gain |
@@ -139,7 +157,7 @@ Every result below was pre-registered, SHA-256 locked, and scored **once** on un
 | Bright emissive AgX `missing_magenta` | 16/16 (100.0 %) | 14/16 (87.5 %) | -12.5 pp |
 | Locked `unseen4` holdout (384 PNGs, 28 metrics) | `tex_checker` 15/16 | **28/28 zero regression; `tex_checker` 16/16 (100 %)** | **+6.2 pp** |
 
-### 0c. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
+### 0d. 3D geometry match, masonry-safe texture v2 & camera diversity (0.15, Stage 42)
 2D checkerboard phase autocorrelation (`min(-r_x, -r_y, r_d1, r_d2) >= 0.35`, zero false alarms on cobblestones/stone masonry/railings), cross-domain 3x3 layout match (`visual_match`), and multi-camera viewpoint redundancy (`camera_diversity`) — **`0 B` added weights**. Passed **6/6** criteria across 310 brand-new blind PNGs (`results/h24_stage42_geometry_material_camera_blind.json`):
 
 | Stage 42 locked blind test (310 PNGs) | Real PBR game (20 new poses, 160 PNGs) | Synthetic hard-masonry (`w24/25/26`, 150 PNGs) |
