@@ -519,7 +519,7 @@ Target: make `scene-tone-match` JSON output frictionless and token-efficient for
   - Honest limits noted on Stage 51: freezing `trails` at `t = 0` left an empty uniform grey test room (`defocus_p1_no_cam 12/16`, `desat_brief 6/16` on already-monochrome `particles`/`trails` rooms), and wide `ragdoll_physics` framing blended the small stone cube into grey space (`micro_shift_missing 8/16`).
 - **Locked-suite verification (zero regression across `1,153+` PNGs):** Stage 47 (`micro_shift_exp_ev 13/16 -> 16/16`), Stages 48–49 (`clean_tex 13/15 -> 15/15`, `desat_brief 15/15`), Stage 44 (`240` PNGs: `80/80` checker, `16/16` mag_bright), Stage 39 `unseen4` (`384` PNGs: `28/28` bit-exact), Stage 36 (`336` PNGs: `0/336`), Stage 34 (`184` PNGs: `61/64` & `118/120`), `AB_9` (`9/9`). Shipped in `0.20.0`.
 
-## Stage 52: Multi-camera continuity, organic UV tiling audit, zero-dep MCP server & pytest suite (0.21, this release)
+## Stage 52: Multi-camera continuity, organic UV tiling audit, zero-dep MCP server & pytest suite (0.21)
 Target: add reference-free shot-to-shot continuity auditing (`multi_cam_consistency`), reference-free organic UV texture repetition detection (`tiling_audit`), CPU left-right visual balance (`lr_balance`), a zero-dependency native stdio JSON-RPC 2.0 MCP server (`scene-tone-match-mcp`), and a fast standalone CPU `pytest` suite (`tests/test_scene_tone_match.py`) — with `0 B` added weights.
 
 - **Changes (`0.21.0`, `0 B` added weights):**
@@ -534,7 +534,22 @@ Target: add reference-free shot-to-shot continuity auditing (`multi_cam_consiste
   - `lr_balance`: `min 82.0 / median 94.8 / max 99.8` across 15 clean non-Godot scenes.
   - CLI & live stdio `scene-tone-match-mcp` subprocess smoke tests: **8/8 tools** verified (`0.21.0`).
   - `pytest -v tests/test_scene_tone_match.py`: **9/9 PASS** (`12.4 s` CPU).
-  - Locked zero-regression replay: Stage 34 (`61/64` real, `118/120` syn), Stage 36 (`0/336` diffs), Stages 48–49 clean texture (`15/15`), `AB_9` (`9/9`). Shipped in `0.21.0`.
+  - Locked zero-regression replay: Stage 34 (`61/64` real, `118/120` syn), Stage 36 (`0/336` diffs), Stages 48–49 clean texture (`15/15`), `AB_9` (`9/9`). Shipped in `0.21.0` (+ `289ca37` hotfix removing a stray block in `composition_audit`).
+
+## Stage 53: Thin-prop magenta, ACES highlight plateau, highlight continuity & concept audit (0.22, this release)
+Target: close 4 real-world failure modes exposed by a live 4-camera Godot 4.6 closed-loop build (distant thin missing-magenta posts missed by 24x24 tile voting, ACES/Filmic upper-tone shoulder plateaus missed by `y > 0.98` clipping, single-camera highlight spikes masked by shadow medians in `multi_cam_consistency`, and disconnected `visual_match` scores absent from `director_brief`) — with `0 B` added weights.
+
+- **Changes (`0.22.0`, `0 B` added weights):**
+  1. **Thin/distant single-prop `missing_magenta` (`_localize_thin_magenta`):** 2x-downsampled (`300x480`) 4-connected pixel component detector (`>= 60 px` = `>= 240 px` at `960x600`, neon-pink safe physical color law) emitting exact pixel `bbox`.
+  2. **ACES/Filmic `highlight_compression` (`light_health` & `director_brief`):** Computes `highlight_headroom_ev = p95_ev - p90_ev` and flags flat tonemapper shoulder plateaus (`p90_y >= 0.74`, `p95_ev - p90_ev <= 0.035 EV`, `p99_ev - p90_ev <= 0.22 EV`) without disturbing `blown_highlights` (`0/72` FP across non-Godot, `AB_9`, Stage 44, `unseen4`, and Stage 51 clean refs).
+  3. **`multi_cam_consistency` highlight continuity (`p90_ev` + same-sign exposure guard):** Tracks `p90_ev` alongside `median_ev` and requires same-sign shift (`d_ev * d_hi > 0 and |d_ev| >= 0.35`) when flagging highlight outliers so a ceiling lamp leaving an indoor frame cannot trigger a false exposure alarm.
+  4. **Concept-reference audit (`SceneToneMatch.audit(..., concept_reference=...)`, CLI `audit --concept`):** Feeds `visual_match < 60` directly into `director_brief` as `concept_layout_mismatch` with the weakest regions' `bbox` and dominant class differences.
+- **Stage 53 verification (`results/h30_stage53_thin_magenta_highlight_concept.json`):**
+  - Brand-new 4 never-used third-party Godot 4 worlds (`occlusion_culling_mesh_lod`, `physical_light_camera_units`, `sky_shaders`, `squash_the_creeps`; 96 SHA-256 locked PNGs): `thin_magenta_post` **`4/16 -> 9/16 (+31.2 pp)`**, `ref_clean_no_mag` **`16/16 (100.0 %)`**, `hard_neg_neon_no_mag` **`16/16 (100.0 %)`**, `aces_plateau_caught` **`8/16 -> 9/16 (+6.2 pp)`**.
+  - Honest transparency note: the initial `p90_ev` check without a same-sign guard regressed Stage 53 `mc_clean_ok` from `4/4 -> 2/4` on two indoor scenes where an overhead light left the frame (`d_ev` and `d_hi` had opposite signs); adding the same-sign exposure physics guard (`d_ev * d_hi > 0 and |d_ev| >= 0.35`) restored `4/4` while preserving Stage 52's full gain (`8` Godot 4 worlds `exp_under` **`5/8 -> 8/8 (100.0 %)`**, `exp_over` **`5/8 -> 8/8 (100.0 %)`**, `clean_ok 6/8` unchanged).
+  - Live 4-camera Godot 4.6 closed-loop showcase (`Tur 0 -> Tur 1 -> Tur 2`): `0.22.0` caught `4/4` thin magenta posts (vs `1/4` in `0.21.0`), `cam3` `+0.82 EV` highlight outlier (missed in `0.21.0`), `4/4` `Tur 1` ACES `highlight_compression`, and `concept_layout_mismatch`; applying its directives produced `Tur 2` (`0/4` highlight compression, `multi_cam_consistency ok 100.0`, `visual_match 47.6 -> 48.2 -> 52.0`).
+  - Honest remaining limit: `tiling_audit` remains conservative on heavily perspective-foreshortened small-period (`~18 px`) ground tiling (a local `80x80` window was tested and rejected because it false-triggered on clean architectural blinds and sci-fi wall panels).
+  - `pytest -v`: **11/11 PASS (15.5 s)**; locked regressions **0 regressions** (Stage 34 `61/64` & `118/120`, Stage 44 `neon/mag/lh 48/48`, Stage 47 `neon 16/16` & `mag_mid 15/16`, Stages 48–49 `15/15`, `unseen4 + Stage 51` `32/32`, `AB_9` `9/9`). Shipped in `0.22.0`.
 
 ## Next steps
 - More real games, and human preference judgements.

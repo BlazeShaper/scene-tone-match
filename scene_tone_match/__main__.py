@@ -104,6 +104,7 @@ def main():
     cv.add_argument("--threshold", type=float, default=0.72)
     au = sub.add_parser("audit"); au.add_argument("frame")
     au.add_argument("--reference", help="optional same-camera reference frame")
+    au.add_argument("--concept", help="optional cross-domain concept art / photo reference for layout match")
     au.add_argument("--cpu-only", action="store_true", help="CPU-only audit (skip composition)")
     au.add_argument("--compact", action="store_true", help="emit concise agent-ready Director brief (~75% fewer tokens)")
     au.add_argument("--fog-tau", type=float, default=0.035)
@@ -259,7 +260,7 @@ def main():
         m.set_exposure_tau(a.exp_tau)
         m.set_contrast_tau(a.contrast_tau)
         m.set_pairwise_tone_tau(a.tone_tau)
-        print(json.dumps(m.audit(a.frame, a.reference, compact=a.compact), indent=1))
+        print(json.dumps(m.audit(a.frame, a.reference, concept_reference=a.concept, compact=a.compact), indent=1))
     elif a.cmd == "calibrate":
         fs = sorted(f for f in Path(a.folder).iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg"))
         r = m.calibrate(fs)

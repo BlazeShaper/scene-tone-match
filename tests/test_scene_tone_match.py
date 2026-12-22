@@ -292,3 +292,38 @@ def test_composition_audit_framing_flags():
     # Blocked camera (near >= 0.72) -> warning
     r_blk = composition_audit(pil, {"classes": classes, "depth": np.zeros((30, 48), dtype="i4")})
     assert r_blk["status"] == "warning" and "blocked_camera" in r_blk["flags"]
+
+
+def test_thin_magenta_highlight_plateau_and_p90_consistency():
+    base = _make_scene(30)
+    # Thin narrow vertical missing-magenta post (10x70 px — too thin for 24x24 tile majority)
+    im_thin = base.copy()
+    im_thin[220:290, 470:480] = [0.95, 0.02, 0.92]
+    r_thin = texture_audit(_to_pil(im_thin))
+    assert r_thin["predicted"] == "missing_magenta"
+    assert r_thin["bbox"] is not None
+
+    # ACES/Filmic highlight compression plateau (top 15% clamped onto flat 0.86 shoulder)
+    im_hl = base.copy()
+    im_hl[:110, :] = 0.86
+    assert "highlight_compression" in light_health(_to_pil(im_hl))["flags"]
+
+    # Multi-cam p90 highlight outlier when shadow/ground softens median EV (both shift same direction)
+    cams = [_to_pil(_make_scene(40 + i)) for i in range(4)]
+    names = [f"c{i}.png" for i in range(4)]
+    bad_hi = _lin_srgb(_srgb_lin(_make_scene(43)) * 1.65)
+    mc = multi_cam_consistency([cams[0], cams[1], cams[2], _to_pil(bad_hi)], names=names, compact=True)
+    assert any(o["camera"] == "c3.png" and "exposure_outlier" in o["flags"] for o in mc["outliers"])
+
+    # Director brief surfaces concept_layout_mismatch when visual_match < 60
+    rep = audit_frame(_to_pil(base))
+    rep["visual_match"] = {
+        "match_score": 45.0,
+        "weakest_regions": [{
+            "name": "mid-right", "score": 32.0, "bbox": [640, 200, 960, 400],
+            "ref_dominant": {"class": "structure", "depth": "mid"},
+            "cur_dominant": {"class": "ground", "depth": "mid"},
+        }],
+    }
+    br = director_brief(rep)
+    assert any(a["code"] == "concept_layout_mismatch" for a in br["actions"])

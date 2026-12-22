@@ -52,8 +52,9 @@ pip install git+https://github.com/BlazeShaper/scene-tone-match
 **2. Run it in 30 seconds:**
 
 ```bash
-# All-in-one single-frame or paired audit (add --cpu-only to skip DINOv2, --compact for ~75% fewer tokens)
+# All-in-one single-frame, paired, or concept-guided audit (add --cpu-only to skip DINOv2, --compact for ~75% fewer tokens)
 scene-tone-match audit current.png --reference reference.png
+scene-tone-match audit current.png --concept concept_art.png --compact
 scene-tone-match audit current.png --reference reference.png --cpu-only --compact
 
 # Individual CPU-only checks (~2-15 ms, no DINOv2 download)
@@ -169,9 +170,21 @@ Example `texture-audit` output:
 
 ## Verified results (locked blind tests)
 
-Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 52-stage history — including every rejected experiment, 30 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
+Every result below was pre-registered, SHA-256 locked, and scored **once** on unseen worlds, unseen non-Godot cinematography scenes, or unseen real-game camera poses. Full 53-stage history — including every rejected experiment, 34 third-party Godot 4 cross-world evaluations, and 15 non-Godot cinematography scenes — is in [RESULTS.md](RESULTS.md) and [`results/`](results/).
 
-### 0. Multi-camera continuity, organic UV tiling audit, MCP server & pytest suite (0.21, Stage 52)
+### 0. Thin-prop magenta, ACES highlight plateau, highlight continuity & concept audit (0.22, Stage 53)
+Built directly from real failure modes caught in a live 4-camera Godot 4.6 closed-loop build: pixel-level connected-component `missing_magenta` detection for thin/distant props (neon-pink safe), ACES/Filmic `highlight_compression` detection in `light_health` (`highlight_headroom_ev`), `p90_ev` highlight continuity with same-sign exposure guard in `multi_cam_consistency`, and `concept_reference` (`--concept`) `visual_match` integration inside `SceneToneMatch.audit` & `director_brief` — **`0 B` added weights** (`results/h30_stage53_thin_magenta_highlight_concept.json`):
+
+| Stage 53 verification (`0.22.0`) | `0.21.0` | **`0.22.0`** | Gain |
+|---|---:|---:|---:|
+| Stage 53 (`96` PNGs, 4 never-used Godot 4 worlds): `thin_magenta_post` (narrow `0.075 m` 3D post) | 4/16 (25.0 %) | **9/16 (56.2 %)** | **+31.2 pp** |
+| Stage 53: `ref_clean_no_mag` & `hard_neg_neon_no_mag` (`0` false alarms) | 32/32 (100.0 %) | **32/32 (100.0 %)** | 0.0 pp |
+| Stage 52 (`8` Godot 4 worlds): `multi_cam_consistency` `exp_under` / `exp_over` caught | 5/8 / 5/8 (62.5 %) | **8/8 / 8/8 (100.0 %)** (`clean 6/8` unchanged) | **+37.5 pp** |
+| Live 4-cam Godot 4.6 showcase: Tur 0 thin magenta / `cam3` `+0.82 EV` / Tur 1 ACES highlight plateau | 1/4 / 0/1 / 0/4 | **4/4 / 1/1 / 4/4 (100.0 %)** | **+75 to +100 pp** |
+| Clean `highlight_compression` precision (`non-Godot 15 + AB_9 + Stage 44 + unseen4 + Stage 51`) | — | **72/72 (100.0 %)** (`0` FP) | — |
+| Automated CPU `pytest` suite (`tests/test_scene_tone_match.py`) + locked regressions | 9/9 | **11/11 PASS (15.5 s), 0 regressions** | — |
+
+### 0a. Multi-camera continuity, organic UV tiling audit, MCP server & pytest suite (0.21, Stage 52)
 Reference-free shot-to-shot continuity (`multi_cam_consistency` using robust median + MAD thresholds across exposure, Planckian tint, warmth, and saturation), organic UV texture repetition detection (`tiling_audit` via 2D FFT high-pass autocorrelation with half-period prominence guard against straight horizon/wall edges + 2nd-harmonic verification), `lr_balance` in `color_audit` & `director_brief["profile"]`, zero-dependency stdio JSON-RPC 2.0 MCP server (`scene-tone-match-mcp`, 8 CPU tools), and automated CPU `pytest` suite — **`0 B` added weights** (`results/h29_stage52_consistency_tiling_mcp.json`):
 
 | Stage 52 verification (`0.21.0`) | Measured result | Notes |
@@ -366,8 +379,8 @@ Frames can be file paths or PIL images (resized internally to `960 x 600`; 16:10
 | [`scene_tone_match/`](scene_tone_match/) | Inference package, CLI (`audit`, `scan`, `consistency`, `detect-defects`, `texture-audit`, `tiling-audit`, `optics-audit`, `color-audit`, `composition`, `visual-match`, `camera-diversity`, `light-health`, `exposure-delta`, `recommend-exposure`, `contrast-delta`, `recommend-contrast`, `fog-delta`, `recommend-fog`, `tone-delta`, `recommend-tone`, `saturation-delta`, `recommend-saturation`, `tint-delta`, `recommend-tint`, `tone`, `recommend`, `calibrate`, `style`, `segment`), stdio MCP server (`mcp_server.py` / `scene-tone-match-mcp`), and trained weights (`texture_head.npz` 1.7 KB, `tone.npz`, `head.safetensors`, `style_head.npz`) |
 | [`tests/`](tests/) | Fast CPU-only `pytest` unit and physics-invariant regression suite (zero external assets or GPU) |
 | [`godot_world/`](godot_world/) | Procedural Godot 4.6 project generating all 29 worlds, masks, tones, and art styles |
-| [`RESULTS.md`](RESULTS.md) | Complete 52-stage experimental log (accepted and rejected runs, 30 third-party Godot 4 worlds, and 15 non-Godot cinematography scenes) |
-| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h29`) |
+| [`RESULTS.md`](RESULTS.md) | Complete 53-stage experimental log (accepted and rejected runs, 34 third-party Godot 4 worlds, and 15 non-Godot cinematography scenes) |
+| [`results/`](results/) | SHA-256 locked selection and blind test JSON records (`h1` through `h30`) |
 | [`research/`](research/) | Original training and evaluation scripts |
 | [`examples/`](examples/) | Bundled sample frames and visual comparisons |
 

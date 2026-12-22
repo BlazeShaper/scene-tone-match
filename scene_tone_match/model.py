@@ -704,12 +704,17 @@ def light_health(image) -> dict:
     median = float(np.median(lum))
     shadows = float((lum < 0.02).mean())
     highlights = float((lum > 0.98).mean())
-    low, mid, high = np.percentile(lin, [5, 50, 95])
+    low, mid, p90_l, high, p99_l = np.percentile(lin, [5, 50, 90, 95, 99])
     black_floor = float(np.percentile(lum, 5))
+    p90_y = float(np.percentile(lum, 90))
+    d95_ev = math.log2((float(high) + 1e-4) / (float(p90_l) + 1e-4))
+    d99_ev = math.log2((float(p99_l) + 1e-4) / (float(p90_l) + 1e-4))
+    hl_compressed = (p90_y >= 0.74 and d95_ev <= 0.035 and d99_ev <= 0.22)
     std = float(lum.std())
     flags = [name for name, active in (
         ("crushed_shadows", shadows >= 0.25),
         ("blown_highlights", highlights >= 0.10),
+        ("highlight_compression", hl_compressed and highlights < 0.10),
         ("underexposed", median < 0.06),
         ("overexposed", median > 0.82),
         ("flat_contrast", std < 0.05),
@@ -720,6 +725,7 @@ def light_health(image) -> dict:
         black_floor=round(black_floor, 4),
         shadow_crush=round(shadows, 4),
         highlight_clip=round(highlights, 4),
+        highlight_headroom_ev=round(d95_ev, 4),
         dynamic_range_ev=round(math.log2((float(high) + 1e-4) / (float(low) + 1e-4)), 4),
         contrast_std=round(std, 4),
         flags=flags,
@@ -1224,10 +1230,54 @@ def _largest_balanced_checker_component(mask2d: np.ndarray, w1_map: np.ndarray, 
     return best_n, best_box
 
 
+def _localize_thin_magenta(im: np.ndarray, min_pixels: int = 60) -> tuple[int, list[int] | None]:
+    """Pixel-level 2x-downsampled (`300x480`) connected-component detector for thin or distant
+    single-prop `missing_magenta` (e.g. a narrow fence post or small missing prop too thin to fill
+    two 24x24 tiles) while staying strictly immune to neon-pink signage (`R >> B` or lifted green).
+    """
+    im2 = im.reshape(300, 2, 480, 2, 3).mean((1, 3))
+    r, g, b = im2[..., 0], im2[..., 1], im2[..., 2]
+    mn, mx = np.minimum(r, b), np.maximum(r, b)
+    pure = (mn >= 0.42) & (g <= 0.18 * mn) & (mn >= 0.78 * mx) & ((mn - g) >= 0.34)
+    bright = (r >= 0.78) & (b >= 0.72) & (mn >= 0.82 * mx) & ((mn - g) >= 0.30) & (g <= 0.58 * mn)
+    mask = pure | bright
+    if int(mask.sum()) < min_pixels:
+        return 0, None
+    ys, xs = np.nonzero(mask)
+    vis = np.zeros_like(mask, dtype=bool)
+    best_n, best_box = 0, None
+    h, w = mask.shape
+    for y0, x0 in zip(ys.tolist(), xs.tolist()):
+        if vis[y0, x0]:
+            continue
+        stack = [(y0, x0)]
+        vis[y0, x0] = True
+        cnt = 0
+        min_y = max_y = y0
+        min_x = max_x = x0
+        while stack:
+            cy, cx = stack.pop()
+            cnt += 1
+            if cy < min_y: min_y = cy
+            if cy > max_y: max_y = cy
+            if cx < min_x: min_x = cx
+            if cx > max_x: max_x = cx
+            for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not vis[ny, nx]:
+                    vis[ny, nx] = True
+                    stack.append((ny, nx))
+        if cnt > best_n:
+            best_n = cnt
+            best_box = [min_x * 2, min_y * 2, (max_x + 1) * 2, (max_y + 1) * 2]
+    if best_n >= min_pixels:
+        return best_n, best_box
+    return 0, None
+
+
 def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | None, int, int, list[int] | None, int, float]:
-    """Detect localized single-prop `missing_magenta` (zero-green, symmetric shadow/mid, and AgX
-    highlight aware, neon-pink safe) or rotation/scale/perspective-invariant 2D Fourier
-    `checkerboard_uv` (with 50/50 duty-cycle symmetry guard) on a 25x40 tile grid.
+    """Detect localized single-prop `missing_magenta` (zero-green, symmetric shadow/mid, AgX
+    highlight, and thin/distant pixel-blob aware; neon-pink safe) or rotation/scale/perspective-
+    invariant 2D Fourier `checkerboard_uv` (with 50/50 duty-cycle symmetry guard).
     """
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     y = 0.299 * r + 0.587 * g + 0.114 * b
@@ -1245,6 +1295,9 @@ def _localize_texture_defect(im: np.ndarray) -> tuple[str | None, list[int] | No
     n_mag, box_mag = _largest_tile_component((t_mag >= 0.65) & (~chk_mask))
     if n_mag >= 6:
         return "missing_magenta", box_mag, n_mag, n_chk, box_chk, n_mag, mag_frac
+    thin_n, thin_box = _localize_thin_magenta(im)
+    if thin_n >= 60:
+        return "missing_magenta", thin_box, thin_n, n_chk, box_chk, max(n_mag, 2), mag_frac
     if n_chk >= 3:
         return "checkerboard_uv", box_chk, n_chk, n_chk, box_chk, n_mag, mag_frac
     return None, None, 0, n_chk, box_chk, n_mag, mag_frac
@@ -1781,6 +1834,11 @@ _ACTION_HINTS = {
         ["environment.tonemap_exposure", "environment.tonemap_mode", "light.light_energy"],
         "Lower exposure or switch to AgX/ACES tonemapping to recover clipped highlights.",
     ),
+    "highlight_compression": (
+        "light_health", "warning", 41,
+        ["light.light_energy", "environment.tonemap_exposure", "environment.tonemap_white"],
+        "Highlights are compressed onto a flat tonemapper plateau; lower key light energy or exposure to restore upper-tone roll-off.",
+    ),
     "underexposed": (
         "light_health", "warning", 42,
         ["environment.tonemap_exposure", "light.light_energy"],
@@ -1974,7 +2032,7 @@ def director_brief(report: dict) -> dict:
             if r_obj and r_obj.get("step", 0) != 0:
                 fallout_cam.append(nm)
 
-    # 6. Remaining single-frame lighting health & color advisories (not already merged)
+    # 6. Remaining single-frame lighting health, color & concept-layout advisories (not already merged)
     for fl in hl_flags:
         if fl in _ACTION_HINTS:
             add_item(fl)
@@ -1985,6 +2043,23 @@ def director_brief(report: dict) -> dict:
             continue
         if fl in _ACTION_HINTS:
             add_item(fl)
+    vm = report.get("visual_match")
+    if vm and float(vm.get("match_score", 100.0)) < 60.0:
+        weak = vm.get("weakest_regions") or []
+        w_desc = ", ".join(
+            f"{w['name']} (ref={w['ref_dominant']['class']} vs cur={w['cur_dominant']['class']})"
+            for w in weak[:2]
+        )
+        add_item(
+            "concept_layout_mismatch",
+            layer="geometry",
+            severity="warning",
+            rank=34,
+            params=["scene.geometry_layout", "scene.props", "camera.position"],
+            instruction=f"Scene layout diverges from concept reference (visual_match={vm['match_score']:.1f}/100); rework {w_desc}.",
+            bbox=weak[0]["bbox"] if weak else None,
+            delta=round(float(vm["match_score"]), 1),
+        )
 
     # Attach suppressed fallout notes onto the responsible root-cause action
     items.sort(key=lambda x: x["_rank"])
@@ -2151,6 +2226,7 @@ def multi_cam_consistency(frames, names: list[str] | None = None, *, compact: bo
         lr, lg, lb = lin[..., 0], lin[..., 1], lin[..., 2]
         ly = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
         med_ev = math.log2((float(np.median(ly)) + 1e-4) / 0.18)
+        p90_ev = math.log2((float(np.percentile(ly, 90)) + 1e-4) / 0.18)
         mid = (y > 0.10) & (y < 0.90) & (r > 0.03) & (g > 0.03) & (b > 0.03)
         if int(mid.sum()) >= 300:
             tint = float(np.median(np.log2((lg[mid] + 1e-4) / (np.sqrt(lr[mid] * lb[mid]) + 1e-4))))
@@ -2167,18 +2243,20 @@ def multi_cam_consistency(frames, names: list[str] | None = None, *, compact: bo
         per_cam.append(dict(
             camera=nm,
             median_ev=round(med_ev, 3),
+            p90_ev=round(p90_ev, 3),
             tint_ev=round(tint, 3),
             warmth_ev=round(warm, 3),
             sat_median=round(sat_med, 3),
             dynamic_range_ev=round(dr_ev, 3),
         ))
 
-    keys = ("median_ev", "tint_ev", "warmth_ev", "sat_median", "dynamic_range_ev")
+    keys = ("median_ev", "p90_ev", "tint_ev", "warmth_ev", "sat_median", "dynamic_range_ev")
     medians = {k: round(float(np.median([c[k] for c in per_cam])), 3) for k in keys}
     mads = {k: float(np.median([abs(c[k] - medians[k]) for c in per_cam])) for k in keys}
 
     # Adaptive thresholds: tight when other cameras agree (small MAD), conservative when scene naturally varies
     exp_thr = max(0.85, min(1.60, 0.85 + 2.5 * mads["median_ev"]))
+    hi_thr = max(0.65, min(1.15, 0.50 + 2.0 * mads["p90_ev"]))
     tint_thr = max(0.35, 0.35 + 2.5 * mads["tint_ev"])
     warm_thr = max(0.45, 0.45 + 2.5 * mads["warmth_ev"])
     sat_thr = max(0.20, 0.20 + 2.5 * mads["sat_median"])
@@ -2186,15 +2264,19 @@ def multi_cam_consistency(frames, names: list[str] | None = None, *, compact: bo
     outliers = []
     for c in per_cam:
         d_ev = round(c["median_ev"] - medians["median_ev"], 3)
+        d_hi = round(c["p90_ev"] - medians["p90_ev"], 3)
         d_ti = round(c["tint_ev"] - medians["tint_ev"], 3)
         d_wa = round(c["warmth_ev"] - medians["warmth_ev"], 3)
         d_sa = round(c["sat_median"] - medians["sat_median"], 3)
         flags = []
         hints = []
         params = []
-        if abs(d_ev) >= exp_thr:
+        if abs(d_ev) >= exp_thr or (abs(d_hi) >= hi_thr and d_ev * d_hi > 0 and abs(d_ev) >= 0.35):
             flags.append("exposure_outlier")
-            hints.append(f"exposure {'brighter' if d_ev > 0 else 'darker'} by {d_ev:+.2f} EV vs scene median")
+            if abs(d_ev) >= exp_thr:
+                hints.append(f"exposure {'brighter' if d_ev > 0 else 'darker'} by {d_ev:+.2f} EV vs scene median")
+            else:
+                hints.append(f"highlights {'brighter' if d_hi > 0 else 'darker'} by {d_hi:+.2f} EV vs scene median")
             params.extend(["environment.tonemap_exposure", "light.light_energy"])
         if abs(d_ti) >= tint_thr:
             flags.append("tint_outlier")
@@ -2212,7 +2294,7 @@ def multi_cam_consistency(frames, names: list[str] | None = None, *, compact: bo
             outliers.append(dict(
                 camera=c["camera"],
                 flags=flags,
-                deltas=dict(median_ev=d_ev, tint_ev=d_ti, warmth_ev=d_wa, sat_median=d_sa),
+                deltas=dict(median_ev=d_ev, p90_ev=d_hi, tint_ev=d_ti, warmth_ev=d_wa, sat_median=d_sa),
                 instruction=f"Match {c['camera']} to scene continuity: " + "; ".join(hints) + ".",
                 params=list(dict.fromkeys(params)),
             ))
@@ -2670,8 +2752,10 @@ class SceneToneMatch:
             status="warning" if redundant_pairs else "ok",
         )
 
-    def audit(self, frame, reference=None, *, compact: bool = False) -> dict:
-        """Full 5-layer scene audit (lighting health + optics + color + composition + texture; + paired checks with reference)."""
+    def audit(self, frame, reference=None, *, concept_reference=None, compact: bool = False) -> dict:
+        """Full 5-layer scene audit (lighting health + optics + color + composition + texture;
+        + paired checks with same-camera `reference`; + cross-domain layout match with `concept_reference`).
+        """
         cur = load_frame(frame)
         seg = self.segment(cur)
         fc = self.cfg.get("fog", {})
@@ -2693,6 +2777,11 @@ class SceneToneMatch:
         out["composition"] = comp
         if comp["status"] != "ok":
             out["issues"].append("composition")
+        if concept_reference is not None:
+            vm = self.visual_match(concept_reference, cur)
+            out["visual_match"] = vm
+            if vm["match_score"] < 60.0:
+                out["issues"].append("concept_layout_mismatch")
         brief = director_brief(out)
         if compact:
             return brief
