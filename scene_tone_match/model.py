@@ -904,13 +904,6 @@ def composition_audit(image, seg: dict) -> dict:
     top = float(g[:300].sum()) / total
     left = float(g[:, :480].sum()) / total
 
-    # CPU-only left-right visual weight balance (0..100, 100 = 50/50 balanced)
-    gx_b = np.abs(y[:, 2:] - y[:, :-2])[1:-1, :]
-    gy_b = np.abs(y[2:, :] - y[:-2, :])[:, 1:-1]
-    g_b = np.hypot(gx_b, gy_b)
-    left_share = float(g_b[:, :479].sum()) / (float(g_b.sum()) + 1e-8)
-    lr_balance = round(100.0 * max(0.0, 1.0 - abs(left_share - 0.5) * 2.0), 1)
-
     flags = []
     if near >= 0.72 or (density < 0.015 and far < 0.05):
         flags.append("blocked_camera")

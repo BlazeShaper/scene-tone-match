@@ -14,6 +14,7 @@ import scene_tone_match as stm
 from scene_tone_match import (
     audit_frame,
     color_audit,
+    composition_audit,
     contrast_delta,
     detect_defects,
     director_brief,
@@ -274,3 +275,20 @@ def test_mcp_server_jsonrpc_handshake_and_tool_call(tmp_path: Path):
     payload = json.loads(r_call["result"]["content"][0]["text"])
     assert payload["schema_version"] == "1.0"
     assert payload["status"] == "ok"
+
+
+def test_composition_audit_framing_flags():
+    pil = _to_pil(_make_scene(25))
+    # Balanced 3-band depth & surface classes -> ok
+    classes = np.zeros((30, 48), dtype="i4")
+    classes[:10, :] = 2
+    classes[10:20, :] = 1
+    depth = np.zeros((30, 48), dtype="i4")
+    depth[:10, :] = 2
+    depth[10:20, :] = 1
+    r_ok = composition_audit(pil, {"classes": classes, "depth": depth})
+    assert r_ok["status"] == "ok" and r_ok["flags"] == []
+
+    # Blocked camera (near >= 0.72) -> warning
+    r_blk = composition_audit(pil, {"classes": classes, "depth": np.zeros((30, 48), dtype="i4")})
+    assert r_blk["status"] == "warning" and "blocked_camera" in r_blk["flags"]
