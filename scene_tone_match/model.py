@@ -1266,12 +1266,22 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
     order = np.argsort(-logits, kind="stable")
     pred = classes[int(order[0])]
     clean_idx = classes.index("clean") if "clean" in classes else 0
-    q_score = round(float(100.0 * probs[clean_idx]), 2)
     loc_cls, bbox, _, n_chk, box_chk, n_mag, mag_frac = _localize_texture_defect(im)
+    gate_vetoed = None
     if pred == "checkerboard_uv" and n_chk < 2:
+        gate_vetoed = pred
         pred = classes[int(order[1])]
-    if pred == "missing_magenta" and n_mag < 2 and mag_frac < 0.005:
+    elif pred == "missing_magenta" and n_mag < 2 and mag_frac < 0.005:
+        gate_vetoed = pred
         pred = classes[int(order[1])]
+    if gate_vetoed is not None:
+        v_idx = classes.index(gate_vetoed)
+        adj = probs.copy()
+        adj[v_idx] = 0.0
+        s_adj = float(adj.sum())
+        if s_adj > 1e-8:
+            probs = adj / s_adj
+    q_score = round(float(100.0 * probs[clean_idx]), 2)
     if loc_cls is not None and pred in ("clean", "untextured_clay"):
         return dict(
             status="defect",
@@ -1281,7 +1291,7 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
             quality_score=round(min(q_score, 15.0), 2),
             probabilities={c: round(float(p), 4) for c, p in zip(classes, probs)},
         )
-    return dict(
+    res = dict(
         status="ok" if pred == "clean" else "defect",
         predicted=pred,
         localized=False,
@@ -1289,6 +1299,9 @@ def texture_audit(image, weights: str | Path = WEIGHTS) -> dict:
         quality_score=q_score,
         probabilities={c: round(float(p), 4) for c, p in zip(classes, probs)},
     )
+    if gate_vetoed is not None:
+        res["gate_vetoed"] = gate_vetoed
+    return res
 
 
 def optics_audit(image) -> dict:
@@ -1583,7 +1596,10 @@ def saturation_delta(before, after, *, patch: int = 12, r_min: float = 0.90,
             return 0.0, True
         if sd < 0.0:
             fd, fal = fog_delta(pil1, pil2)
-            if fal and fd >= 0.05:
+            # True fog attenuates luminance contrast; pure oversaturation->clean keeps luma std flat.
+            y1_sd = float((im1 @ _LUMA_709).std())
+            y2_sd = float((im2 @ _LUMA_709).std())
+            if fal and fd >= 0.05 and y2_sd < y1_sd * 0.97:
                 return 0.0, True
         if abs(sd) < 0.70:
             td, tal = tone_delta(pil1, pil2)
@@ -1601,11 +1617,362 @@ def recommend_saturation(reference, current, tau: float = 0.30, **kw) -> dict:
                 action={0: "keep", 1: "more saturated", -1: "less saturated"}[step])
 
 
+_ACTION_HINTS = {
+    "defocus_blur": (
+        "optics", "defect", 10,
+        ["camera.dof_blur", "camera.focus_distance", "post_process.blur"],
+        "Sharpen camera focus or disable excessive full-frame DoF / blur.",
+    ),
+    "high_noise": (
+        "optics", "defect", 12,
+        ["renderer.samples", "renderer.denoiser", "camera.iso"],
+        "Increase render sample count or enable temporal/spatial denoising to remove high-ISO noise.",
+    ),
+    "fireflies": (
+        "optics", "defect", 15,
+        ["renderer.indirect_clamp", "material.roughness", "renderer.firefly_clamp"],
+        "Clamp specular/indirect radiance spikes to eliminate hot-pixel fireflies.",
+    ),
+    "banding": (
+        "optics", "defect", 20,
+        ["renderer.debanding", "viewport.use_hdr_2d", "post_process.dither"],
+        "Enable 8-bit debanding / dithering or higher-bit-depth render buffers to smooth gradient steps.",
+    ),
+    "broken_frame": (
+        "defects", "defect", 5,
+        ["camera.current", "environment.tonemap_exposure", "renderer.frame_capture"],
+        "Frame is blank, all-black, or blown out; verify active camera, lights, and render capture.",
+    ),
+    "camera_shift": (
+        "defects", "defect", 8,
+        ["camera.global_transform", "camera.fov"],
+        "Camera pose or FOV shifted significantly relative to reference; restore camera transform before tuning look-dev.",
+    ),
+    "geometry_defect": (
+        "defects", "defect", 18,
+        ["scene.mesh_visibility", "node.transform"],
+        "Restore missing or misplaced 3D geometry inside the flagged pixel bbox.",
+    ),
+    "local_light_defect": (
+        "defects", "defect", 22,
+        ["light.visible", "light.light_energy", "light.omni_range"],
+        "Restore or brighten the dead/dimmed local light illuminating the flagged bbox.",
+    ),
+    "missing_magenta": (
+        "texture", "defect", 24,
+        ["material.albedo_texture", "material.albedo_color"],
+        "Replace missing-texture magenta placeholder material with a valid albedo texture.",
+    ),
+    "checkerboard_uv": (
+        "texture", "defect", 25,
+        ["material.albedo_texture", "mesh.uv1"],
+        "Replace debug UV checkerboard texture with the intended surface material.",
+    ),
+    "untextured_clay": (
+        "texture", "defect", 28,
+        ["material.albedo_texture", "material.roughness_texture", "material.normal_texture"],
+        "Add PBR albedo, roughness, or normal detail to eliminate flat untextured clay surfaces.",
+    ),
+    "blocked_camera": (
+        "composition", "warning", 30,
+        ["camera.position", "camera.near"],
+        "Move camera clear of near foreground obstruction blocking the frame.",
+    ),
+    "sky_heavy": (
+        "composition", "warning", 32,
+        ["camera.rotation_x", "camera.position_y"],
+        "Pitch camera slightly down so ground/subjects anchor the lower frame.",
+    ),
+    "floor_heavy": (
+        "composition", "warning", 33,
+        ["camera.rotation_x", "camera.position_y"],
+        "Pitch camera slightly up to open horizon/structure depth.",
+    ),
+    "flat_depth": (
+        "composition", "warning", 35,
+        ["camera.position", "scene.foreground_props"],
+        "Add foreground/midground depth layering to separate near, mid, and far planes.",
+    ),
+    "horizon_tilt": (
+        "optics", "warning", 36,
+        ["camera.rotation_z"],
+        "Level camera roll angle back toward 0 deg.",
+    ),
+    "crushed_shadows": (
+        "light_health", "warning", 40,
+        ["environment.ambient_light_energy", "environment.tonemap_exposure", "light.shadow_bias"],
+        "Lift deep shadows or add subtle fill light to recover crushed black detail.",
+    ),
+    "blown_highlights": (
+        "light_health", "warning", 41,
+        ["environment.tonemap_exposure", "environment.tonemap_mode", "light.light_energy"],
+        "Lower exposure or switch to AgX/ACES tonemapping to recover clipped highlights.",
+    ),
+    "underexposed": (
+        "light_health", "warning", 42,
+        ["environment.tonemap_exposure", "light.light_energy"],
+        "Increase exposure or key light intensity; overall frame is too dark.",
+    ),
+    "overexposed": (
+        "light_health", "warning", 43,
+        ["environment.tonemap_exposure", "light.light_energy"],
+        "Reduce exposure or key light intensity; overall frame is too bright.",
+    ),
+    "flat_contrast": (
+        "light_health", "warning", 44,
+        ["environment.adjustment_contrast", "light.light_energy"],
+        "Increase global contrast or directional key-to-fill light separation.",
+    ),
+    "green_cast": (
+        "color", "warning", 46,
+        ["environment.color_correction", "light.color", "white_balance.tint"],
+        "Remove unnatural green tint by shifting white balance toward magenta.",
+    ),
+    "purple_cast": (
+        "color", "warning", 47,
+        ["environment.color_correction", "light.color", "white_balance.tint"],
+        "Remove unnatural purple/magenta tint by shifting white balance toward green.",
+    ),
+    "lifted_blacks": (
+        "color", "warning", 48,
+        ["environment.fog_density", "environment.ambient_light_energy", "environment.adjustment_contrast"],
+        "Lower milky black floor (reduce foreground fog/ambient lift) to anchor true shadows.",
+    ),
+    "flat_lighting": (
+        "color", "warning", 49,
+        ["light.light_energy", "environment.ambient_light_energy", "environment.adjustment_contrast"],
+        "Strengthen key-to-fill lighting ratio so subjects have clear 3D modeling.",
+    ),
+    "oversaturated": (
+        "color", "warning", 50,
+        ["environment.adjustment_saturation", "material.albedo_color"],
+        "Lower global saturation or tone down gamut-clipped neon colors.",
+    ),
+    "desaturated": (
+        "color", "warning", 51,
+        ["environment.adjustment_saturation", "environment.fog_density"],
+        "Increase saturation or reduce desaturating haze for livelier color separation.",
+    ),
+}
+
+
+def director_brief(report: dict) -> dict:
+    """Convert a full `audit_frame` or `SceneToneMatch.audit` dict into a compact, model-agnostic,
+    root-cause-prioritized Director of Photography brief (`schema_version: 1.0`).
+
+    Deduplicates single-frame and paired signals on the same axis, suppresses cascading optical
+    fallout (e.g., false `camera_shift`, `untextured_clay`, or `fog` caused by `defocus_blur` or
+    `high_noise`), and emits concrete engine parameter hints for automated look-dev agents.
+    """
+    optics = report.get("optics") or {}
+    color = report.get("color") or {}
+    health = report.get("light_health") or {}
+    tex = report.get("texture") or {}
+    defects = report.get("defects")
+    comp = report.get("composition")
+
+    opt_flags = list(optics.get("flags", []))
+    col_flags = list(color.get("flags", []))
+    hl_flags = list(health.get("flags", []))
+    comp_flags = list(comp.get("flags", [])) if comp else []
+
+    severe_optics = any(f in opt_flags for f in ("defocus_blur", "high_noise"))
+    def_type = defects["defect_type"] if defects and defects.get("status") != "ok" else None
+    broken_or_cam = def_type in ("broken_frame", "camera_shift") and not severe_optics
+
+    sat_r = report.get("saturation")
+    tint_r = report.get("tint")
+    tone_r = report.get("tone")
+    exp_r = report.get("exposure")
+    cnt_r = report.get("contrast")
+    fog_r = report.get("fog")
+
+    strong_desat = bool(sat_r and sat_r.get("aligned") and sat_r.get("step", 0) == 1 and abs(sat_r.get("delta", 0.0)) >= 0.8)
+
+    items = []
+    fallout_optics = []
+    fallout_desat = []
+    fallout_cam = []
+
+    def add_item(code, *, instruction=None, bbox=None, step=None, delta=None, layer=None, severity=None, rank=None, params=None):
+        meta = _ACTION_HINTS.get(code)
+        lay = layer or (meta[0] if meta else "general")
+        sev = severity or (meta[1] if meta else "warning")
+        rk = rank if rank is not None else (meta[2] if meta else 60)
+        prm = params if params is not None else (list(meta[3]) if meta else [])
+        inst = instruction or (meta[4] if meta else f"Address {code}.")
+        entry = dict(_rank=rk, severity=sev, layer=lay, code=code, instruction=inst, params=prm)
+        if bbox is not None:
+            entry["bbox"] = bbox
+        if step is not None:
+            entry["step"] = int(step)
+        if delta is not None:
+            entry["delta"] = round(float(delta), 4)
+        items.append(entry)
+
+    # 1. Optical defects (highest root-cause priority when defocus/noise corrupts downstream layers)
+    for fl in opt_flags:
+        extra = ""
+        if fl == "defocus_blur":
+            extra = f" (sharpness_ratio={optics.get('sharpness_ratio')} < 0.25)"
+        elif fl == "high_noise":
+            extra = f" (noise_sigma={optics.get('noise_sigma')} >= 0.028)"
+        elif fl == "fireflies":
+            extra = f" (firefly_frac={optics.get('firefly_frac')})"
+        elif fl == "banding":
+            extra = f" (banding_density={optics.get('banding_density')} <= 0.42)"
+        elif fl == "horizon_tilt":
+            extra = f" (roll_deg={optics.get('roll_deg')} deg)"
+        add_item(fl, instruction=_ACTION_HINTS[fl][4].rstrip(".") + extra + ".")
+
+    # 2. Scene / geometry defects (suppress false camera_shift caused by blur/noise)
+    if def_type is not None:
+        if severe_optics and def_type == "camera_shift":
+            fallout_optics.append("defect:camera_shift")
+        else:
+            bbox = defects.get("bbox")
+            extra = f" ({round(float(defects.get('affected_pct', 0.0)), 1)}% of frame)" if def_type in ("geometry_defect", "local_light_defect") else ""
+            add_item(def_type, instruction=_ACTION_HINTS[def_type][4].rstrip(".") + extra + ".", bbox=bbox)
+
+    # 3. Texture / material defects (suppress untextured_clay fallout from blur/noise or pure desaturation)
+    if tex.get("status") != "ok":
+        t_pred = tex.get("predicted", "untextured_clay")
+        if t_pred == "untextured_clay" and severe_optics:
+            fallout_optics.append("texture:untextured_clay")
+        elif t_pred == "untextured_clay" and strong_desat:
+            fallout_desat.append("texture:untextured_clay")
+        else:
+            add_item(t_pred, bbox=tex.get("bbox"))
+
+    # 4. Framing composition
+    for fl in comp_flags:
+        if fl in _ACTION_HINTS:
+            add_item(fl)
+
+    # 5. Paired Look-Dev Adjustments (exposure, contrast, fog, tone, saturation, tint)
+    paired_merged_tint = False
+    paired_merged_sat = False
+    if not broken_or_cam:
+        if exp_r and exp_r.get("step", 0) != 0:
+            act = "Increase" if exp_r["step"] > 0 else "Decrease"
+            add_item("exposure", layer="lighting", severity="warning", rank=45,
+                     params=["environment.tonemap_exposure", "light.light_energy"],
+                     instruction=f"{act} exposure ({exp_r['action']}, delta={exp_r['delta']:+.2f} EV).",
+                     step=exp_r["step"], delta=exp_r["delta"])
+        if cnt_r and cnt_r.get("step", 0) != 0:
+            act = "Increase" if cnt_r["step"] > 0 else "Decrease"
+            add_item("contrast", layer="lighting", severity="warning", rank=46,
+                     params=["environment.adjustment_contrast"],
+                     instruction=f"{act} contrast ({cnt_r['action']}, delta={cnt_r['delta']:+.2f}).",
+                     step=cnt_r["step"], delta=cnt_r["delta"])
+        if fog_r and fog_r.get("step", 0) != 0:
+            if severe_optics:
+                fallout_optics.append("fog")
+            else:
+                add_item("fog", layer="lighting", severity="warning", rank=47,
+                         params=["environment.fog_density", "environment.volumetric_fog_density"],
+                         instruction=f"Adjust fog: {fog_r['action']} (delta={fog_r['delta']:+.3f}).",
+                         step=fog_r["step"], delta=fog_r["delta"])
+        if tint_r and tint_r.get("step", 0) != 0:
+            paired_merged_tint = True
+            cast_note = f", single-frame tint={color.get('tint_ev'):+.2f} EV" if ("green_cast" in col_flags or "purple_cast" in col_flags) else ""
+            add_item("tint_shift", layer="color", severity="warning", rank=46,
+                     params=["environment.color_correction", "light.color", "white_balance.tint"],
+                     instruction=f"Adjust white-balance tint: {tint_r['action']} (delta={tint_r['delta']:+.2f} EV{cast_note}).",
+                     step=tint_r["step"], delta=tint_r["delta"])
+        if sat_r and sat_r.get("step", 0) != 0:
+            paired_merged_sat = True
+            add_item("saturation_shift", layer="color", severity="warning", rank=48,
+                     params=["environment.adjustment_saturation"],
+                     instruction=f"Adjust color saturation: {sat_r['action']} (delta={sat_r['delta']:+.2f}).",
+                     step=sat_r["step"], delta=sat_r["delta"])
+        if tone_r and tone_r.get("step", 0) != 0:
+            if strong_desat and abs(tone_r.get("delta", 0.0)) < 0.25:
+                fallout_desat.append("tone")
+            elif paired_merged_tint and abs(tone_r.get("delta", 0.0)) < 0.15:
+                pass  # minor R-B residual under strong green/magenta cast
+            else:
+                add_item("tone", layer="lighting", severity="warning", rank=49,
+                         params=["light.color", "environment.color_correction", "white_balance.temperature"],
+                         instruction=f"Adjust color temperature: {tone_r['action']} (delta={tone_r['delta']:+.2f} EV).",
+                         step=tone_r["step"], delta=tone_r["delta"])
+    else:
+        for nm, r_obj in (("exposure", exp_r), ("contrast", cnt_r), ("fog", fog_r), ("tone", tone_r), ("saturation", sat_r), ("tint", tint_r)):
+            if r_obj and r_obj.get("step", 0) != 0:
+                fallout_cam.append(nm)
+
+    # 6. Remaining single-frame lighting health & color advisories (not already merged)
+    for fl in hl_flags:
+        if fl in _ACTION_HINTS:
+            add_item(fl)
+    for fl in col_flags:
+        if fl in ("green_cast", "purple_cast") and paired_merged_tint:
+            continue
+        if fl in ("desaturated", "oversaturated") and paired_merged_sat:
+            continue
+        if fl in _ACTION_HINTS:
+            add_item(fl)
+
+    # Attach suppressed fallout notes onto the responsible root-cause action
+    items.sort(key=lambda x: x["_rank"])
+    if fallout_optics:
+        for it in items:
+            if it["code"] in ("defocus_blur", "high_noise"):
+                it["suppressed_fallout"] = fallout_optics
+                break
+    if fallout_desat:
+        for it in items:
+            if it["code"] == "saturation_shift":
+                it["suppressed_fallout"] = fallout_desat
+                break
+    if fallout_cam:
+        for it in items:
+            if it["code"] in ("broken_frame", "camera_shift"):
+                it["suppressed_fallout"] = fallout_cam
+                break
+
+    actions = []
+    for idx, it in enumerate(items, 1):
+        it.pop("_rank", None)
+        actions.append(dict(priority=idx, **it))
+
+    has_defect = any(a["severity"] == "defect" for a in actions)
+    status = "defect" if has_defect else ("warning" if actions else "ok")
+
+    # Unified 0..100 Director score
+    pen = 0.0
+    for a in actions:
+        pen += 35.0 if a["severity"] == "defect" else 15.0
+    score = round(float(np.clip(100.0 - pen, 0.0, 100.0)), 1)
+
+    if not actions:
+        verdict = "Frame passes all checks; no changes needed."
+    elif len(actions) == 1:
+        verdict = actions[0]["instruction"]
+    else:
+        top = actions[0]
+        extra_codes = ", ".join(a["code"] for a in actions[1:3])
+        more = f" (+{len(actions) - 3} more)" if len(actions) > 3 else ""
+        verdict = f"Priority 1 ({top['code']}): {top['instruction']} Also check: {extra_codes}{more}."
+
+    return dict(
+        schema_version="1.0",
+        status=status,
+        score=score,
+        verdict=verdict,
+        actions=actions,
+    )
+
+
 def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float = 0.15,
                 contrast_tau: float = 0.08, tone_tau: float = 0.08,
                 sat_tau: float = 0.30, tint_tau: float = 0.18,
-                weights: str | Path = WEIGHTS) -> dict:
-    """CPU-only multi-layer scene audit (lighting health + optics + color + texture; + paired checks with reference)."""
+                compact: bool = False, weights: str | Path = WEIGHTS) -> dict:
+    """CPU-only multi-layer scene audit (lighting health + optics + color + texture; + paired checks with reference).
+
+    Always includes an agent-ready `schema_version`, `score`, `verdict`, and prioritized `actions`
+    list. Pass `compact=True` to return only the concise Director brief (~75% fewer tokens).
+    """
     cur = load_frame(frame)
     health = light_health(cur)
     optics = optics_audit(cur)
@@ -1646,13 +2013,11 @@ def audit_frame(frame, reference=None, *, fog_tau: float = 0.035, exp_tau: float
             issues.append("saturation")
         if tint_r["step"] != 0:
             issues.append("tint")
-    has_defect = any(
-        i.startswith(("defect:", "texture:"))
-        or (i.startswith("optics:") and i != "optics:horizon_tilt")
-        for i in issues
-    )
     out["issues"] = issues
-    out["status"] = "defect" if has_defect else ("warning" if issues else "ok")
+    brief = director_brief(out)
+    if compact:
+        return brief
+    out.update(brief)
     return out
 
 
@@ -2030,28 +2395,33 @@ class SceneToneMatch:
             status="warning" if redundant_pairs else "ok",
         )
 
-    def audit(self, frame, reference=None) -> dict:
-        """Full 4-layer scene audit (lighting health + composition + texture; + defects/exposure/contrast/fog/tone with reference)."""
+    def audit(self, frame, reference=None, *, compact: bool = False) -> dict:
+        """Full 5-layer scene audit (lighting health + optics + color + composition + texture; + paired checks with reference)."""
         cur = load_frame(frame)
         seg = self.segment(cur)
         fc = self.cfg.get("fog", {})
         ec = self.cfg.get("exposure", {})
         cc = self.cfg.get("contrast", {})
         tc = self.cfg.get("tone_pairwise", {})
+        colc = self.cfg.get("color", {})
         out = audit_frame(
             cur, reference,
             fog_tau=float(fc.get("tau", 0.035)),
             exp_tau=float(ec.get("tau", 0.15)),
             contrast_tau=float(cc.get("tau", 0.08)),
             tone_tau=float(tc.get("tau", 0.08)),
+            sat_tau=float(colc.get("sat_tau", 0.30)),
+            tint_tau=float(colc.get("tint_tau", 0.18)),
             weights=self.weights_dir,
         )
         comp = composition_audit(cur, seg)
         out["composition"] = comp
         if comp["status"] != "ok":
             out["issues"].append("composition")
-        has_defect = any(i.startswith(("defect:", "texture:")) for i in out["issues"])
-        out["status"] = "defect" if has_defect else ("warning" if out["issues"] else "ok")
+        brief = director_brief(out)
+        if compact:
+            return brief
+        out.update(brief)
         return out
 
     # ---------- decisions

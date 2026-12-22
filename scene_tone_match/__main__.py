@@ -98,17 +98,23 @@ def main():
     au = sub.add_parser("audit"); au.add_argument("frame")
     au.add_argument("--reference", help="optional same-camera reference frame")
     au.add_argument("--cpu-only", action="store_true", help="CPU-only audit (skip composition)")
+    au.add_argument("--compact", action="store_true", help="emit concise agent-ready Director brief (~75% fewer tokens)")
     au.add_argument("--fog-tau", type=float, default=0.035)
     au.add_argument("--exp-tau", type=float, default=0.15)
     au.add_argument("--contrast-tau", type=float, default=0.08)
     au.add_argument("--tone-tau", type=float, default=0.08)
+    au.add_argument("--sat-tau", type=float, default=0.30)
+    au.add_argument("--tint-tau", type=float, default=0.18)
     sc = sub.add_parser("scan"); sc.add_argument("ref_folder"); sc.add_argument("cur_folder")
     sc.add_argument("--fog-tau", type=float, default=0.035)
     sc.add_argument("--exp-tau", type=float, default=0.15)
     sc.add_argument("--contrast-tau", type=float, default=0.08)
     sc.add_argument("--tone-tau", type=float, default=0.08)
+    sc.add_argument("--sat-tau", type=float, default=0.30)
+    sc.add_argument("--tint-tau", type=float, default=0.18)
     sc.add_argument("--fog-only", action="store_true", help="CPU-only fog scan (no DINOv2 needed)")
-    sc.add_argument("--cpu-only", action="store_true", help="CPU-only defects + texture + exposure + contrast + fog + tone + health scan")
+    sc.add_argument("--cpu-only", action="store_true", help="CPU-only 5-layer scan (no DINOv2 needed)")
+    sc.add_argument("--compact", action="store_true", help="emit concise agent-ready Director briefs per flagged frame")
     sc.add_argument("--out", help="optional JSON output path")
     s = sub.add_parser("segment"); s.add_argument("frame"); s.add_argument("--out", default="masks.png")
     st = sub.add_parser("style"); st.add_argument("reference")
@@ -174,7 +180,8 @@ def main():
     if a.cmd == "audit" and a.cpu_only:
         print(json.dumps(audit_frame(a.frame, a.reference, fog_tau=a.fog_tau,
                                      exp_tau=a.exp_tau, contrast_tau=a.contrast_tau,
-                                     tone_tau=a.tone_tau), indent=1))
+                                     tone_tau=a.tone_tau, sat_tau=a.sat_tau,
+                                     tint_tau=a.tint_tau, compact=a.compact), indent=1))
         return
     if a.cmd == "scan":
         ref_dir, cur_dir = Path(a.ref_folder), Path(a.cur_folder)
@@ -186,35 +193,37 @@ def main():
             m.set_tau(json.loads(Path(a.cal).read_text(encoding="utf-8"))["tau"])
         flagged, clean = [], []
         for name, rp, cp in pairs:
-            fr = recommend_fog(rp, cp, tau=a.fog_tau)
             if a.fog_only:
+                fr = recommend_fog(rp, cp, tau=a.fog_tau)
                 issue = "fog" if fr["step"] != 0 else None
                 entry = dict(frame=name, issue=issue, fog=fr)
             else:
-                dr = detect_defects(rp, cp)
-                tx = texture_audit(cp)
-                er = recommend_exposure(rp, cp, tau=a.exp_tau)
-                cr = recommend_contrast(rp, cp, tau=a.contrast_tau)
-                tr = m.recommend(rp, cp) if m is not None else recommend_tone(rp, cp, tau=a.tone_tau)
-                hr = light_health(cp)
-                if dr["status"] != "ok":
-                    issue = dr["defect_type"]
-                elif tx["status"] != "ok":
-                    issue = tx["predicted"]
-                elif er["step"] != 0:
-                    issue = "exposure"
-                elif cr["step"] != 0:
-                    issue = "contrast"
-                elif fr["step"] != 0:
-                    issue = "fog"
-                elif tr and tr["step"] != 0:
-                    issue = "tone"
+                res = audit_frame(
+                    cp, rp, fog_tau=a.fog_tau, exp_tau=a.exp_tau,
+                    contrast_tau=a.contrast_tau, tone_tau=a.tone_tau,
+                    sat_tau=a.sat_tau, tint_tau=a.tint_tau,
+                )
+                if m is not None:
+                    res["tone"] = m.recommend(rp, cp)
+                    from .model import director_brief
+                    res.update(director_brief(res))
+                acts = res["actions"]
+                issue = acts[0]["code"] if acts else None
+                if a.compact:
+                    entry = dict(frame=name, status=res["status"], score=res["score"],
+                                 verdict=res["verdict"], actions=acts)
                 else:
-                    issue = None
-                entry = dict(frame=name, issue=issue, defects=dr, texture=tx,
-                             exposure=er, contrast=cr, fog=fr, tone=tr, health=hr)
+                    entry = dict(frame=name, issue=issue, status=res["status"],
+                                 score=res["score"], verdict=res["verdict"], actions=acts,
+                                 defects=res["defects"], texture=res["texture"],
+                                 optics=res["optics"], color=res["color"],
+                                 exposure=res["exposure"], contrast=res["contrast"],
+                                 fog=res["fog"], tone=res["tone"],
+                                 saturation=res["saturation"], tint=res["tint"],
+                                 health=res["light_health"])
             (flagged if issue else clean).append(entry)
-        report = dict(total=len(pairs), flagged=len(flagged), clean=len(clean), issues=flagged)
+        report = dict(schema_version="1.0", total=len(pairs), flagged=len(flagged),
+                      clean=len(clean), issues=flagged)
         if a.out:
             Path(a.out).write_text(json.dumps(report, indent=1), encoding="utf-8")
         print(json.dumps(report, indent=1))
@@ -236,7 +245,7 @@ def main():
         m.set_exposure_tau(a.exp_tau)
         m.set_contrast_tau(a.contrast_tau)
         m.set_pairwise_tone_tau(a.tone_tau)
-        print(json.dumps(m.audit(a.frame, a.reference), indent=1))
+        print(json.dumps(m.audit(a.frame, a.reference, compact=a.compact), indent=1))
     elif a.cmd == "calibrate":
         fs = sorted(f for f in Path(a.folder).iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg"))
         r = m.calibrate(fs)

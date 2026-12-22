@@ -25,6 +25,7 @@ from .model import (
     recommend_saturation,
     tint_delta,
     recommend_tint,
+    director_brief,
     audit_frame,
 )
 from .style import StyleReader, SETTINGS
@@ -38,6 +39,7 @@ __all__ = [
     "saturation_delta", "recommend_saturation",
     "tint_delta", "recommend_tint",
     "light_health", "detect_defects", "composition_audit",
-    "texture_features", "texture_audit", "optics_audit", "color_audit", "audit_frame",
+    "texture_features", "texture_audit", "optics_audit", "color_audit",
+    "director_brief", "audit_frame",
 ]
-__version__ = "0.18.0"
+__version__ = "0.19.0"

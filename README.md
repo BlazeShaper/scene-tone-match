@@ -51,9 +51,9 @@ pip install git+https://github.com/BlazeShaper/scene-tone-match
 **2. Run it in 30 seconds:**
 
 ```bash
-# All-in-one single-frame or paired audit (add --cpu-only to skip DINOv2)
+# All-in-one single-frame or paired audit (add --cpu-only to skip DINOv2, --compact for ~75% fewer tokens)
 scene-tone-match audit current.png --reference reference.png
-scene-tone-match audit current.png --reference reference.png --cpu-only
+scene-tone-match audit current.png --reference reference.png --cpu-only --compact
 
 # Individual CPU-only checks (~2-15 ms, no DINOv2 download)
 scene-tone-match detect-defects reference.png current.png
@@ -73,13 +73,35 @@ scene-tone-match composition frame.png
 scene-tone-match visual-match concept_reference.png render_hero.png
 scene-tone-match camera-diversity showcase_shots/
 
-# Scan an entire folder of build screenshots against references
-scene-tone-match scan ref_shots/ build_shots/ --cpu-only
+# Scan an entire folder of build screenshots against references (add --compact for concise agent briefs)
+scene-tone-match scan ref_shots/ build_shots/ --cpu-only --compact
 scene-tone-match --cal cal.json scan ref_shots/ build_shots/
 
 # Read 5 art-style settings & layout/depth masks
 scene-tone-match style examples/mine_neutral.png
 scene-tone-match segment examples/mine_neutral.png --out masks.png
+```
+
+Example `audit --cpu-only --compact` Director brief on an out-of-focus frame (root-cause prioritized, cascading false `camera_shift` / `untextured_clay` / `fog` fallout suppressed automatically; `-75 %` tokens vs full raw JSON):
+
+```json
+{
+ "schema_version": "1.0",
+ "status": "defect",
+ "score": 65.0,
+ "verdict": "Sharpen camera focus or disable excessive full-frame DoF / blur (sharpness_ratio=0.071 < 0.25).",
+ "actions": [
+  {
+   "priority": 1,
+   "severity": "defect",
+   "layer": "optics",
+   "code": "defocus_blur",
+   "instruction": "Sharpen camera focus or disable excessive full-frame DoF / blur (sharpness_ratio=0.071 < 0.25).",
+   "params": ["camera.dof_blur", "camera.focus_distance", "post_process.blur"],
+   "suppressed_fallout": ["defect:camera_shift", "texture:untextured_clay", "fog"]
+  }
+ ]
+}
 ```
 
 Example `detect-defects` output on a missing 3D prop:
