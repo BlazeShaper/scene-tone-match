@@ -1,6 +1,8 @@
 # Results history
 
-Each stage was tested on worlds that were held out from training and selection. The test ran after a lock file was written. Acceptance criteria were fixed before testing. Raw numbers are in [results/](results/).
+Through `0.22.0`, these 53 stages cover 34 third-party Godot 4 worlds, 1 full PBR game with 240+ camera poses, 29 procedural worlds, and 15 non-Godot cinematography scenes.
+
+The log includes selection runs, locked blind tests, regression checks, and rejected approaches. Blind tests used criteria set before evaluation on held-out data. The [JSON records](results/) start at `h8` and run through `h30`.
 
 ## Stage 1: surface class and depth bands (frozen DINOv2 + ridge head)
 - Test worlds: forest and gothic castle (60 frames).
@@ -552,6 +554,6 @@ Target: close 4 real-world failure modes exposed by a live 4-camera Godot 4.6 cl
   - `pytest -v`: **11/11 PASS (15.5 s)**; locked regressions **0 regressions** (Stage 34 `61/64` & `118/120`, Stage 44 `neon/mag/lh 48/48`, Stage 47 `neon 16/16` & `mag_mid 15/16`, Stages 48–49 `15/15`, `unseen4 + Stage 51` `32/32`, `AB_9` `9/9`). Shipped in `0.22.0`.
 
 ## Next steps
-- More real games, and human preference judgements.
-- Develop a different-world reference mode that only gives advice and leaves every step to user approval.
-- Use function-based surface labels that are consistent across all worlds, then measure stage 1 again on fresh worlds.
+- Test more games and engines, and compare the results with human judgments.
+- Evaluate how well `audit --concept` identifies layout differences across worlds and art styles.
+- Use consistent surface labels across worlds and repeat Stage 1 on fresh worlds.
