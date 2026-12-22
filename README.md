@@ -1,8 +1,8 @@
 # scene-tone-match
 
-Five-layer local 3D & cinematography visual quality auditor for game and render frames: lighting/atmosphere, 3D scene defects, framing composition, material/texture quality, and optics/focus/color grading.
+Fast, local, zero-API-cost **3D visual QA and technical defect detector** for game and render frames across five layers: lighting/atmosphere, 3D scene defects, framing composition, material/texture quality, and optics/focus/color/continuity.
 
-Audit 3D scenes and renders across dozens of cameras at **$0 API cost**: catch missing or floating 3D objects, dead local lights, missing-magenta / UV-checkerboard / untextured-clay materials, out-of-focus blur, high-ISO noise, path-tracing fireflies, 8-bit gradient banding, broken green/magenta white-balance casts, milky lifted blacks, saturation drift, blocked or tilted cameras, and exposure / contrast / fog / tone regressions locally in milliseconds.
+Use it as a local CI gate or automated look-dev companion alongside real 3D assets to catch technical regressions across dozens of cameras at **$0 API cost**: missing or moved 3D objects, dead local lights, missing-magenta (full-scene, single-prop, and thin distant posts) / UV-checkerboard / organic UV tiling / untextured-clay materials, out-of-focus blur, high-ISO noise, path-tracing fireflies, 8-bit gradient banding, ACES/Filmic highlight plateaus, broken green/magenta white-balance casts, milky lifted blacks, saturation drift, multi-camera exposure/color continuity breaks, blocked or tilted cameras, and exposure / contrast / fog / tone regressions locally in milliseconds.
 
 ![closed-loop tone and fog correction](examples/closed_loop_demo.png)
 *Left: target reference. Middle: cold, low-fog initial Godot 4.6 render. Right: after 2 JSON-only steps driven solely by `scene-tone-match` (`tone: 0.566 -> 1.350`, fog gap cut by 94 %, zero intermediate image inspection).*
@@ -363,10 +363,12 @@ Frames can be file paths or PIL images (resized internally to `960 x 600`; 16:10
 
 ## Honest limits
 
-- **Same-camera references for paired checks:** `detect_defects`, `recommend_fog`, `recommend_exposure`, `recommend_contrast`, and `recommend_tone` require same-camera pairs; unaligned frames are flagged as `camera_shift` or `aligned=False`.
+- **Technical QA detector, not an aesthetic art director:** `scene-tone-match` checks physical, optical, material, and regression signals — it does **not** judge artistic taste, 3D modeling craft, or photorealism. A scene built from crude primitive shapes with no technical signal defects can still score `100/100`. Pair it with real 3D assets and human or vision-model art review for aesthetic look-dev.
+- **Same-camera references for paired checks:** `detect_defects`, `recommend_fog`, `recommend_exposure`, `recommend_contrast`, `recommend_tone`, `recommend_saturation`, and `recommend_tint` require same-camera pairs; unaligned frames are flagged as `camera_shift` or `aligned=False` (use `audit --concept` / `visual_match` for cross-domain concept layout checks).
 - **Single-material stylized scenes and `texture_audit`:** `untextured_clay` relies on low chromaticity micro-gradient and 2D albedo diversity; intentionally monochrome clay-render or flat-shaded minimalist art styles will score low on `texture_audit`.
+- **Perspective-foreshortened micro-tiling:** `tiling_audit` reliably catches large/mid-period (`>= 32 px`) organic UV repetition with zero false alarms on architectural blinds/tiles, but remains conservative on very small (`~18 px`) perspective-foreshortened ground tiles.
 - **Smooth / PBR lighting for fog:** `fog_delta` relies on Koschmieder patch linearity; heavy post-fog stylization (strong contrast/saturation boosts or un-fogged ink outlines) can degrade it.
-- **Validated across 10 real 3D worlds + 29 procedural worlds:** Tested across 240+ held-out poses of one full Godot 4.6 PBR game plus **9 independent third-party Godot 4 3D worlds** (`truck_town`, `platformer`, `global_illumination`, `lights_and_shadows`, `volumetric_fog`, `graphics_settings` [PolyHaven PBR], `material_testers`, `tonemap_color_correction`, `decals`). Unity/Unreal engines and human preference studies are not yet measured.
+- **Validated across 34 third-party Godot 4 3D worlds, 1 full PBR game (240+ poses), 29 procedural worlds, and 15 non-Godot cinematography scenes:** Unity/Unreal engines and human preference studies are not yet measured.
 - **Honest cross-world limits remaining:** Single-frame uncalibrated `tone()` remains unreliable on arbitrary third-party worlds without `calibrate` (use calibration-free pairwise `recommend_tone` whenever a same-camera reference exists), and intentionally flat/untextured concrete/CSG worlds can trigger `untextured_clay` or heavy-fog `geometry_defect` warnings.
 - **Style labels on real games:** Absolute `style.tone` and `style.fog` labels reflect the procedural training palette; use calibrated `recommend` and `recommend_fog` for real games.
 
